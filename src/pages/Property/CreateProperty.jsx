@@ -1,0 +1,140 @@
+import React, { useState } from 'react';
+import Toast from '../../components/Toast';
+import useToast from '../../hooks/useToast';
+import { isValidUrl } from '../../helper/validators';
+
+const CreateProperty = ({ navigate, onCreateProperty }) => {
+  const [propertyName, setPropertyName] = useState('');
+  const [websiteUrl, setWebsiteUrl] = useState('');
+  const [environment, setEnvironment] = useState('Production');
+  const { toast, showToast, hideToast } = useToast();
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (propertyName.trim() === '' || websiteUrl.trim() === '') {
+      showToast({ message: 'Please fill all the fields', type: 'error' });
+      return;
+    }
+
+    if (!isValidUrl(websiteUrl.trim())) {
+      showToast({ message: 'Please enter a valid URL (e.g. https://example.com)', type: 'error' });
+      return;
+    }
+
+    // Clean the website URL for the crawler (extract hostname)
+    let domain = websiteUrl
+      .trim()
+      .replace(/^(https?:\/\/)?(www\.)?/, '')
+      .split('/')[0];
+
+    showToast({ message: 'Property created successfully', type: 'success' });
+
+    // Trigger parent callback to save the new property details
+    if (onCreateProperty) {
+      onCreateProperty(domain);
+    }
+
+    // Redirect to verification method dashboard
+    navigate('/property/verify');
+  };
+
+  return (
+    <div className="min-h-screen bg-background text-on-background flex flex-col justify-center items-center px-gutter py-12 relative overflow-hidden cyber-grid">
+      {/* Dynamic background glow */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-secondary-container/5 rounded-full blur-[120px] pointer-events-none"></div>
+
+      {/* Main split-column card container */}
+      <div className="w-full max-w-5xl bg-surface-container-low border border-outline-variant rounded-xl shadow-2xl overflow-hidden relative z-10 grid grid-cols-1 md:grid-cols-2">
+
+        {/* Left Column: Information & Visual Graphic */}
+        <div className="p-8 md:p-12 flex flex-col justify-between border-b md:border-b-0 md:border-r border-outline-variant bg-surface-container-lowest/30 backdrop-blur-md">
+          <div>
+            {/* Header chip icon */}
+            <div className="w-12 h-12 bg-surface-container border border-outline-variant rounded-xl flex items-center justify-center mb-6 text-secondary shadow-[0_0_15px_rgba(0,68,235,0.15)]">
+              <span className="material-symbols-outlined text-[24px]">memory</span>
+            </div>
+
+            <h2 className="font-headline-xl text-headline-xl text-on-surface mb-4">Create a Property</h2>
+            <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Connect your website, verify ownership, and enable comprehensive crawling & monitoring. Establish your secure perimeter in seconds.
+            </p>
+          </div>
+
+          {/* High-Tech Circuit visual card container */}
+          <div className="mt-8 md:mt-12 h-44 rounded-lg border border-outline-variant bg-surface relative overflow-hidden flex items-center justify-center group select-none">
+            {/* Glowing cyan circuit background graphic */}
+            <div className="absolute inset-0 bg-cover bg-center opacity-25 group-hover:opacity-40 transition-opacity duration-300" style={{ backgroundImage: `url('https://lh3.googleusercontent.com/aida-public/AB6AXuAsn_5t7BUGpo_uiYpbzA5J-axMp9GxcrTYhxDHYYy1OQ8jCXeob5_DapYd5hR6cnfDEF_4V_ca_0j9NhS9sWM8omjVNcNJ49EebCtkHCwDxbPPo1VwTuckmqQeYpuotCGaEcBdTo833Glm-SPm3vPhqUvvXj78nh_PMmjUkmJvXO2avvRFonfmYGQ3SuOrSMQmvUnUZSf0_bDkBzu8qtFzQgVm_2LjDKIcq_iog2u918eNEsY-j-sdQlKRoM_tH6zPxG3lMx7iYjpE')` }}></div>
+
+            {/* Glassmorphic circuit HUD elements */}
+            <div className="absolute inset-0 flex flex-col justify-end p-4 bg-gradient-to-t from-surface-container-lowest to-transparent">
+              <div className="flex justify-between items-center bg-surface-container-high/85 border border-outline-variant rounded p-3 backdrop-blur-md">
+                <div className="flex gap-2.5 items-center">
+                  <span className="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse"></span>
+                  <span className="font-label-sm text-[12px] text-on-surface uppercase tracking-wider font-mono">Securing Gateway #4</span>
+                </div>
+                <span className="material-symbols-outlined text-tertiary text-[18px]">verified</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Interactive Form */}
+        <div className="p-8 md:p-12 flex flex-col justify-center">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+
+            {/* Property Name Input */}
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider font-mono">Property Name</label>
+              <input
+                type="text"
+
+                placeholder="e.g. Acme Corp Primary App"
+                value={propertyName}
+                onChange={(e) => setPropertyName(e.target.value)}
+                className="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded focus:outline-none focus:border-secondary text-sm font-mono text-on-surface transition-colors"
+              />
+            </div>
+
+            {/* Website URL Input */}
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider font-mono">Website URL</label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px] select-none">language</span>
+                <input
+                  type="text"
+
+                  placeholder="https://example.com"
+                  value={websiteUrl}
+                  onChange={(e) => setWebsiteUrl(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2.5 bg-surface border border-outline-variant rounded focus:outline-none focus:border-secondary text-sm font-mono text-on-surface transition-colors"
+                />
+              </div>
+            </div>
+
+
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              className="w-full mt-4 bg-secondary-container text-on-secondary-container hover:bg-secondary hover:text-on-secondary transition-all py-3 rounded-lg font-label-md text-label-md cursor-pointer glow-accent font-semibold flex items-center justify-center gap-2 transform hover:-translate-y-0.5 active:translate-y-0"
+            >
+              <span className="material-symbols-outlined text-[18px]">public</span>
+              <span>Create Property</span>
+            </button>
+
+          </form>
+        </div>
+
+      </div>
+
+      <Toast
+        message={toast.message}
+        type={toast.type}
+        isVisible={toast.isVisible}
+        onClose={hideToast}
+      />
+    </div>
+  );
+};
+
+export default CreateProperty;

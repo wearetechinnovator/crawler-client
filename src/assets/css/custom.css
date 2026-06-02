@@ -1,0 +1,162 @@
+/* Cyber Grid Background Pattern */
+.cyber-grid {
+  background-image:
+    linear-gradient(to right, rgba(144, 144, 150, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(144, 144, 150, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+  position: relative;
+}
+
+/* Radical gradient fade for the grid background */
+.cyber-grid::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 30%, transparent 20%, var(--color-background) 80%);
+  pointer-events: none;
+}
+
+/* Premium Glow Accent */
+.glow-accent {
+  box-shadow: 0 0 35px rgba(0, 68, 235, 0.15), 0 0 10px rgba(0, 68, 235, 0.1);
+  transition: all 0.3s ease;
+}
+
+.glow-accent:hover {
+  box-shadow: 0 0 45px rgba(0, 68, 235, 0.25), 0 0 15px rgba(0, 68, 235, 0.15);
+}
+
+/* Micro animations */
+@keyframes scanning-laser {
+  0% {
+    top: 0%;
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+.scanning-laser-line {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-secondary) 50%, transparent);
+  box-shadow: 0 0 12px var(--color-secondary);
+  position: absolute;
+  left: 0;
+  right: 0;
+  animation: scanning-laser 4s linear infinite;
+  pointer-events: none;
+}
+
+/* Custom Scrollbar for high-tech Terminal Log */
+.terminal-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.terminal-scroll::-webkit-scrollbar-track {
+  background: rgba(3, 20, 39, 0.5);
+}
+
+.terminal-scroll::-webkit-scrollbar-thumb {
+  background: rgba(144, 144, 150, 0.2);
+  border-radius: 3px;
+}
+
+.terminal-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(144, 144, 150, 0.4);
+}
+
+/* Keyframe for rotating radar dots */
+@keyframes radar-pulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.1;
+  }
+
+  50% {
+    opacity: 0.6;
+  }
+
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.radar-glow::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--color-tertiary);
+  animation: radar-pulse 2s infinite ease-out;
+  top: 0;
+  left: 0;
+}
+
+/* Fade In animation for list logs */
+@keyframes fadeInLog {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.log-entry {
+  animation: fadeInLog 0.25s ease forwards;
+}
+
+
+
+.export-toast-container {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  width: auto;
+  max-width: 90%;
+}
+
+.export-toast-content {
+  background-color: #0f172a;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50px;
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+}
+
+.export-toast-icon {
+  color: #10b981;
+  font-size: 18px;
+}
+
+.export-toast-text {
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  letter-spacing: 0.2px;
+}

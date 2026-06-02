@@ -1,17 +1,20 @@
-import React, { useState, useEffect } from 'react';
+import { Routes, Route, useNavigate, useLocation } from "react-router-dom";
+import React, { useState, useEffect, Suspense } from 'react';
 import TopNavBar from './components/TopNavBar';
 import LandingPage from './pages/LandingPage/LandingPage';
 import Footer from './components/Footer';
-import SignIn from './pages/Auth/SignIn';
-import SignUp from './pages/Auth/SignUp';
-import CreateProperty from './pages/Property/CreateProperty';
-import VerificationMethod from './pages/Property/VerificationMethod';
-import Dashboard from './pages/Dashboard/Dashboard';
-import PropertiesView from './components/PropertiesView';
-import EmbedBotView from './components/EmbedBotView';
-import ApiEventsView from './components/ApiEventsView';
-import ConsoleStreamView from './components/ConsoleStreamView';
-import AnalyticsView from './components/AnalyticsView';
+const SignIn = React.lazy(() => import("./pages/Auth/SignIn"));
+const SignUp = React.lazy(() => import("./pages/Auth/SignUp"));
+const CreateProperty = React.lazy(() => import("./pages/Property/CreateProperty"));
+const VerificationMethod = React.lazy(() => import("./pages/Property/VerificationMethod"));
+const Dashboard = React.lazy(() => import("./pages/Dashboard/Dashboard"));
+const PropertiesView = React.lazy(() => import("./components/PropertiesView"));
+const EmbedBotView = React.lazy(() => import("./components/EmbedBotView"));
+const ApiEventsView = React.lazy(() => import("./components/ApiEventsView"));
+const ConsoleStreamView = React.lazy(() => import("./components/ConsoleStreamView"));
+const AnalyticsView = React.lazy(() => import("./components/AnalyticsView"));
+
+
 
 function App() {
   const [darkMode, setDarkMode] = useState(() => {
@@ -49,123 +52,29 @@ function App() {
   };
 
   // State-based router views
-  const renderRoute = () => {
-    if (currentPath === '/signin') {
-      return <SignIn navigate={navigate} />;
-    }
-    if (currentPath === '/signup') {
-      return <SignUp navigate={navigate} />;
-    }
-    if (currentPath === '/property/create') {
-      return (
-        <CreateProperty
-          navigate={navigate}
-          onCreateProperty={(domain) => setCustomDomain(domain)}
-        />
-      );
-    }
-    if (currentPath === '/property/verify') {
-      return (
-        <VerificationMethod
-          navigate={navigate}
-          domain={customDomain}
-          onCreateProperty={(domain) => setCustomDomain(domain)}
-        />
-      );
-    }
-    if (currentPath === '/dashboard') {
-      return (
-        <Dashboard
-          navigate={navigate}
-          domain={customDomain}
-          activeTab="dashboard"
-          darkMode={darkMode}
-          onToggleDarkMode={() => setDarkMode(!darkMode)}
-        />
-      );
-    }
-    if (currentPath === '/properties') {
-      return (
-        <Dashboard
-          navigate={navigate}
-          domain={customDomain}
-          activeTab="properties"
-          darkMode={darkMode}
-          onToggleDarkMode={() => setDarkMode(!darkMode)}
-        >
-          <PropertiesView navigate={navigate} customDomain={customDomain} />
-        </Dashboard>
-      );
-    }
-    if (currentPath === '/api') {
-      return (
-        <Dashboard
-          navigate={navigate}
-          domain={customDomain}
-          activeTab="api"
-          darkMode={darkMode}
-          onToggleDarkMode={() => setDarkMode(!darkMode)}
-        >
-          <ApiEventsView />
-        </Dashboard>
-      );
-    }
-    if (currentPath === '/logs') {
-      return (
-        <Dashboard
-          navigate={navigate}
-          domain={customDomain}
-          activeTab="logs"
-          darkMode={darkMode}
-          onToggleDarkMode={() => setDarkMode(!darkMode)}
-        >
-          <ConsoleStreamView />
-        </Dashboard>
-      );
-    }
-    if (currentPath === '/embed') {
-      return (
-        <Dashboard
-          navigate={navigate}
-          domain={customDomain}
-          activeTab="embed"
-          darkMode={darkMode}
-          onToggleDarkMode={() => setDarkMode(!darkMode)}
-        >
-          <EmbedBotView domain={customDomain} />
-        </Dashboard>
-      );
-    }
-    if (currentPath === '/analytics') {
-      return (
-        <Dashboard
-          navigate={navigate}
-          domain={customDomain}
-          activeTab="analytics"
-          darkMode={darkMode}
-          onToggleDarkMode={() => setDarkMode(!darkMode)}
-        >
-          <AnalyticsView />
-        </Dashboard>
-      );
-    }
-
-    // Default Home / Landing Page layout
-    return (
-      <>
-        <TopNavBar
-          onGetStartedClick={handleGetStarted}
-          darkMode={darkMode}
-          onToggleDarkMode={() => setDarkMode(!darkMode)}
-          navigate={navigate}
-        />
-        <LandingPage navigate={navigate} customDomain={customDomain} />
-        <Footer />
-      </>
-    );
-  };
-
-  return <>{renderRoute()}</>;
+  return (
+    <Suspense fallback={<div className="grid place-items-center w-full min-h-screen">
+      <div className="flex flex-row gap-2">
+        <div className="w-4 h-4 rounded-full bg-blue-700 animate-bounce"></div>
+        <div className="w-4 h-4 rounded-full bg-blue-700 animate-bounce [animation-delay:-.3s]"></div>
+        <div className="w-4 h-4 rounded-full bg-blue-700 animate-bounce [animation-delay:-.5s]"></div>
+      </div>
+    </div>}>
+      <Routes>
+        <Route path="/" element={<SignIn />} />
+        <Route path="/signin" element={<SignIn />} />
+        <Route path="/signup" element={<SignUp />} />
+        <Route path="/create-property" element={<CreateProperty />} />
+        <Route path="/verification-method" element={<VerificationMethod />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/properties" element={<PropertiesView />} />
+        <Route path="/embed-bot" element={<EmbedBotView />} />
+        <Route path="/api-events" element={<ApiEventsView />} />
+        <Route path="/console-stream" element={<ConsoleStreamView />} />
+        <Route path="/analytics" element={<AnalyticsView />} />
+      </Routes>
+    </Suspense>
+  )
 }
 
 export default App;

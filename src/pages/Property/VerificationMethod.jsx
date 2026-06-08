@@ -118,10 +118,7 @@ const VerificationMethod = () => {
 									<p className="text-body-sm text-on-surface-variant text-[13px]">Upload this verification hash file to your web server's primary public folder directory.</p>
 
 									<div className="bg-surface-container border border-outline-variant p-4 rounded-lg flex items-center justify-between font-mono text-[12px]">
-										<div>
-											<span className="text-on-surface font-semibold block">verification.json</span>
-											<span className="text-[10px] text-on-surface-variant block mt-0.5">SHA256: vs_hash_a9b1c78e3c45fd</span>
-										</div>
+										<span className="text-on-surface font-semibold block">crawlbot-ai.json</span>
 										<button
 											onClick={() => downloadFile()}
 											className="bg-surface hover:bg-surface-container border border-outline-variant px-3 py-1.5 rounded cursor-pointer transition-colors flex items-center gap-1.5"
@@ -149,7 +146,7 @@ const VerificationMethod = () => {
 									Verify Connection
 								</button>
 								<button
-									onClick={() => navigate('/')}
+									onClick={() => navigate('/dashboard')}
 									className="border border-outline-variant text-on-surface hover:bg-surface-container transition-colors px-8 py-3 rounded-lg font-label-md text-label-md cursor-pointer"
 								>
 									Complete Later

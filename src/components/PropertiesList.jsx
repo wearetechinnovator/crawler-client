@@ -1,0 +1,134 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { FaCaretDown } from "react-icons/fa";
+import { AiOutlineSearch } from "react-icons/ai";
+import { BsFillGridFill } from "react-icons/bs";
+import { useNavigate } from 'react-router-dom';
+import useToast from '../hooks/useToast';
+import Toast from './Toast';
+import Cookies from 'js-cookie';
+
+
+
+const PropertiesList = () => {
+    const token = Cookies.get('crawlid');
+    const navigate = useNavigate();
+    const [open, setOpen] = useState(false);
+    const [allProperties, setAllProperties] = useState([]);
+    const [filterProperties, setFilterProperties] = useState([]);
+    const [currentProperties, setCurrentProperties] = useState(null);
+    const { toast, showToast, hideToast } = useToast();
+    const [searchTxt, setSearchTxt] = useState('');
+    const ulRef = useRef(null);
+
+
+    
+    useEffect(() => {
+        (async () => {
+            try {
+                const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/get-all-properties`;
+                const req = await fetch(URL, { headers: { "x-crawler": token } })
+                const res = await req.json();
+                if (req.status !== 200) {
+                    showToast({ message: re.err, type: 'error' });
+                    return;
+                }
+
+                setAllProperties(res.data);
+                setFilterProperties(res.data);
+                
+
+                const getCurrentPropertyId = localStorage.getItem("current-prop");
+
+                // If No Property set, then set first one as a current;
+                if(!getCurrentPropertyId){
+                    setCurrentProperties(res.data[0]);
+                    localStorage.setItem("current-prop", res.data[0]._id);
+                    return;
+                }
+
+                // If already set then set this as a current property;
+                const currentPropertyData = res.data.find((p)=>p._id === getCurrentPropertyId);
+                setCurrentProperties(currentPropertyData);
+                localStorage.setItem("current-prop", currentPropertyData._id);
+
+            } catch (err) {
+                console.log(err);
+                showToast({ message: "Something went wrong!", type: 'error' });
+            }
+        })()
+    }, [])
+
+    const onSearchProperties = (e) => {
+        const text = e.target.value;
+        setSearchTxt(text);
+
+        if(text === ""){
+            setFilterProperties(allProperties);
+            return;
+        }
+
+        const searchResult =  filterProperties.filter(p => p.name.toLowerCase().includes(text.toLowerCase()));
+        setFilterProperties(searchResult);
+    }
+
+    const switchProperty=(pData)=>{
+        setCurrentProperties(pData);
+        localStorage.setItem("current-prop", pData._id);
+
+        location.reload();
+    }
+
+    return (
+        <div className='relative group z-999'>
+            <p className='text-[10px] text-indigo-500 px-1 uppercase'>Properties</p>
+            <div onClick={() => setOpen(!open)}
+                className='flex items-center gap-1 text-xs hover:bg-gray-200 rounded px-1 cursor-pointer'>
+                <span>{currentProperties?.name}</span>
+                <FaCaretDown />
+            </div>
+
+            <div className={`absolute bg-surface-container left-0 top-full mt-1 border border-outline-variant rounded-lg shadow-xl opacity-0 transition-all duration-200  transform origin-top-right scale-95 z-999 ${open && 'scale-100 opacity-100'}`}>
+                <div className='relative m-2'>
+                    <AiOutlineSearch className='absolute top-1.75 left-2' />
+                    <input
+                        type="search"
+                        placeholder='Find your Properties'
+                        className='border border-gray-400 rounded px-6 py-1 outline-none text-[13px]'
+                        onChange={onSearchProperties}
+                        value={searchTxt}
+                    />
+                </div>
+
+                <ul className='text-xs max-h-30 overflow-auto' ref={ulRef}>
+                    {
+                        filterProperties?.map((p, _) => {
+                            return (
+                                <li key={p._id}
+                                    onClick={() => switchProperty(p)}
+                                    className={`p-2 hover:bg-gray-300 cursor-pointer 
+                                    ${currentProperties?._id === p?._id ? 'border-l-3 border-indigo-500 bg-indigo-100' : ''}`}>
+                                    {p.name}
+                                </li>
+                            )
+                        })
+                    }
+                </ul>
+
+                <button
+                    onClick={() => navigate("/properties")}
+                    className='text-blue-500 cursor-pointer mt-1 w-full p-2 py-3 text-xs text-blue flex items-center gap-1 justify-center border-t border-gray-300'>
+                    <BsFillGridFill />
+                    <span>View all Properties</span>
+                </button>
+            </div>
+            <Toast
+                message={toast.message}
+                type={toast.type}
+                isVisible={toast.isVisible}
+                onClose={hideToast}
+            />
+        </div>
+    )
+}
+
+export default PropertiesList;

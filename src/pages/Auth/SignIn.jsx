@@ -47,10 +47,13 @@ const SignIn = () => {
 				return
 			}
 
-			const token = res.data.token;
-			Cookies.set("crawlid", token);
-			showToast({ message: 'Login successful', type: 'success' })
+			Cookies.set("crawlid", res.data.token);
+			if (res.data.properties_count > 0) {
+				return navigate('/dashboard');
+			}
+
 			navigate('/create-property');
+
 		} catch (err) {
 			showToast({ message: "Something went wrong", type: 'error' })
 			return

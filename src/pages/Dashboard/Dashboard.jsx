@@ -26,6 +26,7 @@ const Dashboard = ({ domain }) => {
 	};
 
 
+	// Get current Property Data;
 	useEffect(() => {
 		(async () => {
 			try {
@@ -35,13 +36,11 @@ const Dashboard = ({ domain }) => {
 				const req = await fetch(URL, { headers: { "x-crawler": token } })
 				const res = await req.json();
 				if (req.status !== 200) {
-					showToast({ message: re.err, type: 'error' });
+					showToast({ message: res.err, type: 'error' });
 					return;
 				}
 
 				setPropertyData(res.data);
-				console.log(res)
-
 			} catch (err) {
 				console.log(err)
 				showToast({ message: "Something went wrong!", type: 'error' });
@@ -63,7 +62,7 @@ const Dashboard = ({ domain }) => {
 			<main className="grow flex flex-col min-h-screen overflow-y-auto bg-surface-container-lowest/20">
 				<Navbar />
 
-				<div className="p-6 flex flex-col gap-5 max-w-5xl">
+				<div className="p-6 flex flex-col gap-5 w-full items-center">
 					{/* Green Alert Banner */}
 					{/* <div className="bg-emerald-950/15 border border-emerald-500/25 rounded-lg p-4 flex items-start gap-3.5 shadow-lg animate-in fade-in duration-300">
 						<div className="w-5 h-5 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center shrink-0 text-emerald-400 mt-0.5 select-none">
@@ -78,7 +77,7 @@ const Dashboard = ({ domain }) => {
 					</div> */}
 
 					{/* Grid Area: Domain details & latency indicator */}
-					<div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+					<div className="w-full">
 						{/* Target Domain Card */}
 						<div className="md:col-span-2 bg-surface-container border border-outline-variant rounded-xl p-5 shadow-md flex flex-col justify-between">
 							<div>
@@ -102,40 +101,21 @@ const Dashboard = ({ domain }) => {
 									<span className="text-[9px] text-on-surface-variant uppercase font-bold opacity-60">Initial Endpoints</span>
 									<div className="flex items-center gap-1.5 text-on-surface font-semibold">
 										<span className="material-symbols-outlined text-[14px] text-outline select-none">lan</span>
-										<span>24 discovered</span>
+										<span>{propertyData?.total_endpoints} discovered</span>
 									</div>
 								</div>
 							</div>
 						</div>
-
-						{/* Optimal Shield Latency Card */}
-						<div className="content__center__card relative overflow-hidden">
-							{/* Concentric rings in background */}
-							<div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
-								<div className="w-32 h-32 rounded-full border border-secondary/30 animate-pulse"></div>
-								<div className="w-20 h-20 rounded-full border border-secondary/25 absolute"></div>
-							</div>
-
-							<div className="w-14 h-14 rounded-full bg-secondary/10 border border-secondary/25 flex items-center justify-center text-secondary relative mb-3 shadow-[0_0_20px_rgba(0,68,235,0.08)]">
-								<span className="material-symbols-outlined text-[24px]">shield</span>
-							</div>
-
-							<h3 className="text-sm font-bold text-on-surface">Optimal</h3>
-							<span className="text-[10px] font-mono text-on-surface-variant mt-1 font-semibold">
-								Connection Latency: 12ms
-							</span>
-						</div>
-
 					</div>
 
 					{/* Bottom Callout: Start scan */}
-					<div className="content__center__card">
+					<div className="content__center__card w-full">
 						<h3 className="text-[13px] font-bold text-on-surface mb-2 font-mono uppercase tracking-wider">
-							Ready to analyze your attack surface?
+							READY TO BUILD YOUR AI KNOWLEDGE BASE?
 						</h3>
 
 						<p className="text-[12px] text-on-surface-variant leading-relaxed max-w-xl mb-5 opacity-90">
-							The agent is installed and returning heartbeat signals. Initiate your first automated security crawl to identify exposed endpoints and potential vulnerabilities.
+							Your website is connected and ready. Start a crawl to collect pages and content that will train your AI assistant to provide accurate, context-aware answers.
 						</p>
 
 						<div className="flex gap-3 items-center select-none">

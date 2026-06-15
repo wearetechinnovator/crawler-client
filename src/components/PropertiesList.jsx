@@ -6,10 +6,13 @@ import { useNavigate } from 'react-router-dom';
 import useToast from '../hooks/useToast';
 import Toast from './Toast';
 import Cookies from 'js-cookie';
+import { add } from '../store/propertySlice';
+import { useDispatch } from 'react-redux'
 
 
 
 const PropertiesList = () => {
+    const dispatch = useDispatch();
     const token = Cookies.get('crawlid');
     const navigate = useNavigate();
     const [open, setOpen] = useState(false);
@@ -21,7 +24,7 @@ const PropertiesList = () => {
     const ulRef = useRef(null);
 
 
-    
+
     useEffect(() => {
         (async () => {
             try {
@@ -35,19 +38,19 @@ const PropertiesList = () => {
 
                 setAllProperties(res.data);
                 setFilterProperties(res.data);
-                
+                dispatch(add(res.data));
 
                 const getCurrentPropertyId = localStorage.getItem("current-prop");
 
                 // If No Property set, then set first one as a current;
-                if(!getCurrentPropertyId){
+                if (!getCurrentPropertyId) {
                     setCurrentProperties(res.data[0]);
                     localStorage.setItem("current-prop", res.data[0]._id);
                     return;
                 }
 
                 // If already set then set this as a current property;
-                const currentPropertyData = res.data.find((p)=>p._id === getCurrentPropertyId);
+                const currentPropertyData = res.data.find((p) => p._id === getCurrentPropertyId);
                 setCurrentProperties(currentPropertyData);
                 localStorage.setItem("current-prop", currentPropertyData._id);
 
@@ -62,16 +65,16 @@ const PropertiesList = () => {
         const text = e.target.value;
         setSearchTxt(text);
 
-        if(text === ""){
+        if (text === "") {
             setFilterProperties(allProperties);
             return;
         }
 
-        const searchResult =  filterProperties.filter(p => p.name.toLowerCase().includes(text.toLowerCase()));
+        const searchResult = filterProperties.filter(p => p.name.toLowerCase().includes(text.toLowerCase()));
         setFilterProperties(searchResult);
     }
 
-    const switchProperty=(pData)=>{
+    const switchProperty = (pData) => {
         setCurrentProperties(pData);
         localStorage.setItem("current-prop", pData._id);
 

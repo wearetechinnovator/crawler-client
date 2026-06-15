@@ -5,43 +5,17 @@ import { useNavigate } from 'react-router-dom';
 import useToast from '../../hooks/useToast';
 import Toast from '../../components/Toast';
 import Cookies from 'js-cookie';
+import { useSelector } from 'react-redux';
 
 
 const PropertiesView = ({ customDomain }) => {
 	const token = Cookies.get('crawlid');
 	const navigate = useNavigate();
 	const { toast, showToast, hideToast } = useToast();
-	const [properties, setProperties] = useState([]);
-	const [loading, setLoading] = useState(false);
+	const properties = useSelector((state) => state.property);
 
 
 
-	useEffect(() => {
-		(async () => {
-			try {
-				setLoading(true);
-				const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/get-all-properties`;
-				const req = await fetch(URL, {
-					headers: {
-						"x-crawler": token
-					}
-				})
-				const res = await req.json();
-				if (req.status !== 200) {
-					showToast({ message: re.err, type: 'error' });
-					return;
-				}
-
-				setProperties(res.data);
-				console.log(res.data[0]);
-
-			} catch (err) {
-				showToast({ message: "Something went wrong!", type: 'error' });
-			} finally {
-				setLoading(false);
-			}
-		})()
-	}, [])
 
 
 	return (
@@ -59,7 +33,7 @@ const PropertiesView = ({ customDomain }) => {
 							</p>
 						</div>
 						<button
-							onClick={() => navigate("//create-property")}
+							onClick={() => navigate("/create-property")}
 							className="bg-secondary text-white hover:bg-secondary-container hover:text-on-secondary-container transition-all px-4 py-2 rounded font-mono text-[12px] font-semibold flex items-center gap-1.5 cursor-pointer shadow-md shadow-secondary/15 transform hover:-translate-y-0.5 active:translate-y-0 shrink-0 w-fit"
 						>
 							<span className="material-symbols-outlined text-[15px]">add</span>
@@ -72,7 +46,7 @@ const PropertiesView = ({ customDomain }) => {
 						{properties.map((prop) => (
 							<div
 								key={prop._id}
-								className={`bg-surface-container border rounded-xl p-5 flex flex-col justify-between min-h-55 transition-all duration-300`}
+								className={`bg-surface-container border border-gray-200 rounded-xl p-5 flex flex-col justify-between min-h-55 transition-all duration-300`}
 							>
 								<div>
 									{/* Card Title Block */}
@@ -80,8 +54,10 @@ const PropertiesView = ({ customDomain }) => {
 										<h3 className="text-sm font-bold text-on-surface truncate pr-2" title={prop.name}>
 											{prop.name}
 										</h3>
-										<button className="text-on-surface-variant hover:text-on-surface p-1 rounded hover:bg-surface-container-high/50 cursor-pointer flex items-center justify-center">
-											<span className="material-symbols-outlined text-[16px]">more_vert</span>
+										<button 
+										onClick={()=>navigate(`/property-setting/${prop._id}`)}
+										className="text-on-surface-variant hover:text-on-surface p-1 rounded hover:bg-surface-container-high/50 cursor-pointer flex items-center justify-center">
+											<span className="material-symbols-outlined text-[16px]">settings</span>
 										</button>
 									</div>
 
@@ -141,18 +117,12 @@ const PropertiesView = ({ customDomain }) => {
 											View Logs
 										</button>
 									) : (
-										<div className="grid grid-cols-2 gap-2.5">
+										<div className="w-full">
 											<button
 												onClick={() => navigate('/')}
-												className="border border-outline-variant text-on-surface hover:bg-surface-container transition-colors py-1.5 rounded font-mono text-[12px] font-semibold cursor-pointer text-center block"
+												className="w-full bg-white border border-gray-200 text-gray-400 hover:text-black hover:border-[#222] transition-all py-1.5 rounded font-mono text-[12px] font-semibold cursor-pointer text-center block"
 											>
 												View Dashboard
-											</button>
-											<button
-												onClick={() => { }}
-												className="border border-outline-variant text-on-surface hover:bg-surface-container transition-colors py-1.5 rounded font-mono text-[12px] font-semibold cursor-pointer text-center block"
-											>
-												Settings
 											</button>
 										</div>
 									)}

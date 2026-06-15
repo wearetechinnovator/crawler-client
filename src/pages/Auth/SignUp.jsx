@@ -109,8 +109,6 @@ const SignUp = () => {
 
 				{/* Card Block */}
 				<div className="w-full bg-surface-container border border-outline-variant rounded-xl shadow-2xl relative overflow-hidden">
-					<div className="h-0.5 w-full bg-linear-to-r from-secondary to-tertiary"></div>
-
 					<form onSubmit={handleSubmit} className="p-8 flex flex-col gap-4">
 						{/* Full Name Field */}
 						<div className="flex flex-col gap-1">

@@ -95,15 +95,26 @@ const VerificationMethod = () => {
 				{verificationState === 'editing' ? (
 					<>
 						{/* Success Header Pill */}
-						<div className="w-14 h-14 bg-tertiary/10 border border-tertiary/20 rounded-full flex items-center justify-center mb-6 shadow-[0_0_20px_rgba(78,222,163,0.15)] shrink-0 animate-bounce">
-							<span className="material-symbols-outlined text-tertiary text-[28px] select-none font-bold">check</span>
-						</div>
+						{
+							!Object.keys(state).includes("from") && (
+								<div className="w-14 h-14 bg-tertiary/10 border border-tertiary/20 rounded-full flex items-center justify-center mb-6 shadow-[0_0_20px_rgba(78,222,163,0.15)] shrink-0 animate-bounce">
+									<span className="material-symbols-outlined text-tertiary text-[28px] select-none font-bold">check</span>
+								</div>
+							)
+						}
+
 
 						{/* Title Block */}
 						<div className="text-center mb-10 shrink-0">
-							<h2 className="font-headline-lg text-headline-lg text-on-surface font-semibold mb-2">Property Successfully Created</h2>
+							{
+								!Object.keys(state).includes("from") && (
+									<h2 className="font-headline-lg text-headline-lg text-on-surface font-semibold mb-2">Property Successfully Created</h2>
+								)
+							}
+							
 							<p className="text-body-sm text-on-surface-variant max-w-xl leading-relaxed text-sm">
-								Your property <span className="text-secondary font-semibold font-mono">"{state.name || 'Acme Corp'}"</span> is ready for crawl. Follow the steps below to verify ownership and enable crawling.
+								Your property <span className="text-secondary font-semibold font-mono">
+									"{state.name || 'Acme Corp'}"</span> is ready for crawl. Follow the steps below to verify ownership and enable crawling.
 							</p>
 						</div>
 

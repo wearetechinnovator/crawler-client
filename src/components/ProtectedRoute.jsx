@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import Cookies from 'js-cookie';
 
 const ProtectedRoute = () => {
+    const location = useLocation();
+    const navigate = useNavigate();
     const [loading, setLoading] = useState(true);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
 
@@ -19,6 +21,12 @@ const ProtectedRoute = () => {
                     body: JSON.stringify({ token })
                 })
                 const res = await req.json();
+
+                if (res.valid) {
+                    if (location.pathname !== "/create-property" && res.property_count === 0) {
+                        navigate("/create-property");
+                    }
+                }
 
                 setIsAuthenticated(res.valid);
             } catch (error) {

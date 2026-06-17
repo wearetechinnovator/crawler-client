@@ -5,12 +5,17 @@ import Cookies from 'js-cookie';
 import useToast from '../../hooks/useToast';
 import Toast from '../../components/Toast';
 import { io } from "socket.io-client";
-import { useSelector } from 'react-redux'
+import { useSelector } from 'react-redux';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { FaCircleCheck } from "react-icons/fa6";
+
 
 
 
 const ConsoleStreamView = () => {
 	const token = Cookies.get('crawlid');
+	const navigate = useNavigate();
+	const { state } = useLocation();
 	const [grepQuery, setGrepQuery] = useState('');
 	const [isLive, setIsLive] = useState(true);
 	const terminalEndRef = useRef(null);
@@ -18,47 +23,55 @@ const ConsoleStreamView = () => {
 	const { toast, showToast, hideToast } = useToast();
 	const [logs, setLogs] = useState([]);
 	const [crawlStatus, setCrawlStatus] = useState('Crawling...');
-	const [currentProperty, setCurrentProperty] = useState({});
-	const currentPropertyId = localStorage.getItem("current-prop");
-	const property = useSelector((state) => state.property.find(
+	const [currentPropertyId, setCurrentPropertyId] = useState('');
+	const property = useSelector((state) => state.property.properties.find(
 		(p) => p._id.toString() === currentPropertyId.toString()
 	));
+	const dialogRef = useRef(null)
 
 
 
 
+	// Set propertyid. first check state if not found then get from localhost;
 	useEffect(() => {
-		(async () => {
-			try {
-				setLoading(true);
-				setLogs([]);
-				const currentPropertyId = localStorage.getItem("current-prop");
-				const URL = `${import.meta.env.VITE_API_URL}/api/v1/web/crawl`;
-				const req = await fetch(URL, {
-					method: "POST",
-					headers: {
-						"Content-Type": 'application/json'
-					},
-					body: JSON.stringify({ token, propertyId: currentPropertyId })
-				})
-				const res = await req.json();
-				if (req.status !== 200) {
-					setCrawlStatus("Failed");
-					showToast({ message: res.err, type: 'error' });
-					return;
-				}
+		const propertyId = state?.propertyId;
+		const currentPropertyId = localStorage.getItem("current-prop");
+		setCurrentPropertyId(propertyId || currentPropertyId);
+	}, [])
 
-				setCrawlStatus("Crawled");
 
-			} catch (err) {
-				console.log(err);
-
+	const crawl = async () => {
+		try {
+			setLoading(true);
+			setLogs([]);
+			const currentPropertyId = localStorage.getItem("current-prop");
+			const URL = `${import.meta.env.VITE_API_URL}/api/v1/web/crawl`;
+			const req = await fetch(URL, {
+				method: "POST",
+				headers: {
+					"Content-Type": 'application/json'
+				},
+				body: JSON.stringify({ token, propertyId: currentPropertyId })
+			})
+			const res = await req.json();
+			if (req.status !== 200) {
 				setCrawlStatus("Failed");
-				showToast({ message: "Something went wrong!", type: 'error' });
-			} finally {
-				setLoading(false);
+				showToast({ message: res.err, type: 'error' });
+				return;
 			}
-		})()
+
+			setCrawlStatus("Crawled");
+			dialogRef.current.showModal()
+
+		} catch (err) {
+			setCrawlStatus("Failed");
+			showToast({ message: "Something went wrong!", type: 'error' });
+		} finally {
+			setLoading(false);
+		}
+	}
+	useEffect(() => {
+		crawl();
 	}, [])
 
 
@@ -95,8 +108,15 @@ const ConsoleStreamView = () => {
 					{/* Title block */}
 					<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 						<div>
-							<h1 className="text-xl font-bold text-on-surface tracking-tight font-sans">
-								{crawlStatus}
+							<h1 className="text-xl font-bold text-on-surface tracking-tight font-sans flex items-center">
+								{
+									loading && (
+										<span className="text-secondary font-semibold flex items-center gap-1">
+											<span className="material-symbols-outlined text-[14px] animate-spin">sync</span>
+										</span>
+									)
+								}
+								<span>{crawlStatus}</span>
 							</h1>
 							<p className="text-[12px] text-on-surface-variant mt-0.5 opacity-85 font-sans leading-relaxed">
 								Live event monitoring and system diagnostics.
@@ -157,6 +177,32 @@ const ConsoleStreamView = () => {
 				isVisible={toast.isVisible}
 				onClose={hideToast}
 			/>
+			<dialog ref={dialogRef} className='bg-white rounded-xl w-sm mx-auto mt-20 shadow-2xl transition border-none outline-none'>
+				<div className='p-4 flex flex-col items-center justify-between gap-3'>
+					<FaCircleCheck size={30} className='text-green-700' />
+					<h1 className='font-semibold'>Crawl Successfully Completed</h1>
+					<p className='text-xs text-center max-w-75 text-gray-500'>
+						The automation engine has finished processing your property. All data is ready for review.
+					</p>
+					<div className='w-full flex items-center gap-4 justify-center mt-2'>
+						<button
+							onClick={() => navigate("/dashboard")}
+							className='w-20 rounded bg-gray-300 hover:bg-gray-200 py-2 text-xs cursor-pointer'
+						>
+							OK
+						</button>
+						<button
+							onClick={() => {
+								dialogRef.current.close();
+								crawl();
+							}}
+							className='w-20 rounded bg-blue-400 hover:bg-blue-300 py-2 text-xs text-white cursor-pointer'
+						>
+							Re-Crawl
+						</button>
+					</div>
+				</div>
+			</dialog>
 		</div>
 
 	);

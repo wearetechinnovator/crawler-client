@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Chat from './Chat';
 
 
 const Sidebar = ({ activeTab, setActiveTab }) => {
@@ -100,6 +101,11 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
 					</button>
 				</div>
 			)}
+			
+			{/* ================== */}
+			{/* ChaBox */}
+			{/* =================== */}
+			<Chat/>
 		</aside>
 	);
 };

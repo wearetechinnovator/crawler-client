@@ -12,7 +12,7 @@ const PropertiesView = ({ customDomain }) => {
 	const token = Cookies.get('crawlid');
 	const navigate = useNavigate();
 	const { toast, showToast, hideToast } = useToast();
-	const properties = useSelector((state) => state.property);
+	const properties = useSelector((state) => state.property.properties);
 
 
 

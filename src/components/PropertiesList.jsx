@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import useToast from '../hooks/useToast';
 import Toast from './Toast';
 import Cookies from 'js-cookie';
-import { add } from '../store/propertySlice';
+import { add, addCurrentPropertyId } from '../store/propertySlice';
 import { useDispatch } from 'react-redux'
 
 
@@ -45,6 +45,8 @@ const PropertiesList = () => {
                 // If No Property set, then set first one as a current;
                 if (!getCurrentPropertyId) {
                     setCurrentProperties(res.data[0]);
+                    
+                    dispatch(addCurrentPropertyId(res.data[0]._id));
                     localStorage.setItem("current-prop", res.data[0]._id);
                     return;
                 }
@@ -52,6 +54,8 @@ const PropertiesList = () => {
                 // If already set then set this as a current property;
                 const currentPropertyData = res.data.find((p) => p._id === getCurrentPropertyId);
                 setCurrentProperties(currentPropertyData);
+
+                dispatch(addCurrentPropertyId(res.data[0]._id));
                 localStorage.setItem("current-prop", currentPropertyData._id);
 
             } catch (err) {
@@ -90,7 +94,10 @@ const PropertiesList = () => {
                 <FaCaretDown />
             </div>
 
-            <div className={`absolute bg-surface-container left-0 top-full mt-1 border border-outline-variant rounded-lg shadow-xl opacity-0 transition-all duration-200  transform origin-top-right scale-95 z-999 ${open && 'scale-100 opacity-100'}`}>
+            <div
+                className={`absolute bg-surface-container left-0 top-full mt-1 border border-outline-variant rounded-lg shadow-xl transition-all duration-200 transform origin-top-right z-50
+                ${open ? 'block scale-100' : 'hidden scale-95'}`}
+            >
                 <div className='relative m-2'>
                     <AiOutlineSearch className='absolute top-1.75 left-2' />
                     <input

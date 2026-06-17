@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import Cookies from 'js-cookie';
 import useToast from '../../hooks/useToast';
 import Toast from '../../components/Toast';
+import { useSelector } from 'react-redux';
 
 
 
@@ -20,20 +21,20 @@ const Dashboard = ({ domain }) => {
 	const [loading, setLoading] = useState(false);
 	const { toast, showToast, hideToast } = useToast();
 	const [propertyData, setPropertyData] = useState();
+	const propertyId = useSelector((state) => state.property.currentPropertyId);
 
-	const handleStartCrawl = () => {
-		navigate('/');
-	};
+
 
 
 	// Get current Property Data;
 	useEffect(() => {
+		if (!propertyId) return;
+
 		(async () => {
 			try {
 				setLoading(true);
-				const currentPropertyId = localStorage.getItem("current-prop");
-				const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/get-properties/${currentPropertyId}`;
-				const req = await fetch(URL, { headers: { "x-crawler": token } })
+				const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/get-properties/${propertyId}`;
+				const req = await fetch(URL, { headers: { "x-crawler": token } });
 				const res = await req.json();
 				if (req.status !== 200) {
 					showToast({ message: res.err, type: 'error' });
@@ -42,13 +43,12 @@ const Dashboard = ({ domain }) => {
 
 				setPropertyData(res.data);
 			} catch (err) {
-				console.log(err)
 				showToast({ message: "Something went wrong!", type: 'error' });
 			} finally {
 				setLoading(false);
 			}
 		})()
-	}, [])
+	}, [propertyId])
 
 
 
@@ -63,23 +63,10 @@ const Dashboard = ({ domain }) => {
 				<Navbar />
 
 				<div className="p-6 flex flex-col gap-5 w-full items-center">
-					{/* Green Alert Banner */}
-					{/* <div className="bg-emerald-950/15 border border-emerald-500/25 rounded-lg p-4 flex items-start gap-3.5 shadow-lg animate-in fade-in duration-300">
-						<div className="w-5 h-5 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center shrink-0 text-emerald-400 mt-0.5 select-none">
-							<span className="material-symbols-outlined text-[13px] font-bold">check</span>
-						</div>
-						<div>
-							<h3 className="text-[13px] font-bold text-emerald-400">Property Connected Successfully</h3>
-							<p className="text-[12px] text-on-surface-variant mt-0.5 leading-relaxed">
-								The domain has been verified and instrumentation is active. VulneraScan is now monitoring incoming traffic.
-							</p>
-						</div>
-					</div> */}
-
 					{/* Grid Area: Domain details & latency indicator */}
 					<div className="w-full">
 						{/* Target Domain Card */}
-						<div className="md:col-span-2 bg-surface-container border border-outline-variant rounded-xl p-5 shadow-md flex flex-col justify-between">
+						<div className="md:col-span-2 bg-white border border-outline-variant rounded-xl p-5 shadow-md flex flex-col justify-between">
 							<div>
 								<div className="flex justify-between items-start mb-2.5 select-none">
 									<span className="text-[10px] font-mono text-on-surface-variant uppercase tracking-wider font-semibold opacity-75">
@@ -128,7 +115,7 @@ const Dashboard = ({ domain }) => {
 							</button>
 
 							<button
-								onClick={handleStartCrawl}
+								onClick={null}
 								className="border border-outline-variant text-on-surface hover:bg-surface-container transition-colors px-4 py-2 rounded font-mono text-[12px] cursor-pointer"
 							>
 								<span className="material-symbols-outlined text-[15px] align-middle mr-1.5">settings</span>

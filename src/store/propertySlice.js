@@ -8,15 +8,25 @@ import { createSlice } from '@reduxjs/toolkit';
 
 const propertySlice = createSlice({
     name: 'property slice',
-    initialState: [],
+    initialState: {
+        properties: [],
+        currentPropertyId: ''
+    },
     reducers: {
         add: (state, action) => {
-            const property = action.payload; // incoming property arr;
-            return state = [...property];
+            state.properties = action.payload;
+        },
+
+        clearAll: (state) => {
+            state.properties = [];
+        },
+
+        addCurrentPropertyId: (state, action) => {
+            state.currentPropertyId = action.payload;
         }
     }
 })
 
 
-export const { add } = propertySlice.actions;
+export const { add, clearAll, addCurrentPropertyId } = propertySlice.actions;
 export default propertySlice.reducer;

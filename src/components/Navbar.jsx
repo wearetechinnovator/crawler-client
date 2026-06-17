@@ -2,6 +2,8 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import Cookies from 'js-cookie';
 import PropertiesList from './PropertiesList';
+import { FaCircleUser } from "react-icons/fa6";
+
 
 
 
@@ -10,24 +12,33 @@ const Navbar = ({ darkMode }) => {
 
     const logout = () => {
         Cookies.remove("crawlid");
+
+        window.localStorage.removeItem('current-prop'); // Clear current property id;
+        window.sessionStorage.clear(); // Clear current chats;
+
         return navigate("/");
     }
 
     return (
         <nav className="navbar">
-            <PropertiesList/>
+            <PropertiesList />
             <div className='nav__actions'>
                 {/* Profile Dropdown Container */}
                 <div className="relative group select-none py-2">
                     {/* Circular Profile Avatar */}
-                    <div className="w-8 h-8 rounded-full bg-blue-400 text-gray-600 flex items-center justify-center text-[11px] font-bold font-mono shadow-[0_0_10px_rgba(0,68,235,0.3)] cursor-pointer transition-transform duration-200 hover:scale-105">
-                        <span className="material-symbols-outlined text-[7px]">person</span>
+                    <div className='flex items-center gap-3 cursor-pointer '>
+                        <div>
+                            <p className='text-xs font-semibold'>Sourav Bishai</p>
+                            <p className='text-[9px] text-gray-500 text-end'>Admin</p>
+                        </div>
+                        <FaCircleUser size={30} className='text-gray-400' />
                     </div>
+
 
                     {/* Dropdown Menu */}
                     <div className="absolute right-0 top-full mt-1 w-36 bg-surface-container border border-outline-variant rounded-lg shadow-xl py-1 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 z-50 transform origin-top-right scale-95 group-hover:scale-100">
                         <button
-                            onClick={() => { }}
+                            onClick={() => navigate("/profile")}
                             className="w-full px-3 py-2 text-left text-xs font-semibold text-on-surface hover:bg-surface-container-high hover:text-secondary flex items-center gap-2 cursor-pointer transition-colors"
                         >
                             <span className="material-symbols-outlined text-[15px]">person</span>
@@ -45,7 +56,7 @@ const Navbar = ({ darkMode }) => {
                 </div>
 
                 {/* Theme Toggle Button */}
-                <button
+                {/* <button
                     onClick={() => { }}
                     className="theme__btn"
                     title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
@@ -53,7 +64,7 @@ const Navbar = ({ darkMode }) => {
                     <span className="material-symbols-outlined text-[18px]">
                         {darkMode ? 'light_mode' : 'dark_mode'}
                     </span>
-                </button>
+                </button> */}
             </div>
         </nav>
     );

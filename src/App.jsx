@@ -16,6 +16,7 @@ const EmbedBotView = React.lazy(() => import("./components/EmbedBotView"));
 const ApiEventsView = React.lazy(() => import("./components/ApiEventsView"));
 const ConsoleStreamView = React.lazy(() => import("./pages/Crawl/ConsoleStreamView"));
 const AnalyticsView = React.lazy(() => import("./components/AnalyticsView"));
+const Profile = React.lazy(() => import("./pages/Auth/Profile"));
 
 
 
@@ -63,11 +64,15 @@ function App() {
 
 
         <Route element={<ProtectedRoute />}>
-          <Route path="/create-property" element={<CreateProperty />} />
-          <Route path="/verification-method" element={<VerificationMethod />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/profile" element={<Profile />} />
+
+
+          <Route path="/create-property" element={<CreateProperty />} />
           <Route path="/properties" element={<PropertiesView />} />
           <Route path="/property-setting/:id" element={<PropertySetting />} />
+
+          <Route path="/verification-method" element={<VerificationMethod />} />
           <Route path="/embed-bot" element={<EmbedBotView />} />
           <Route path="/crawl" element={<ConsoleStreamView />} />
         </Route>

@@ -92,7 +92,7 @@ const CreateProperty = () => {
 					</div>
 
 					{/* High-Tech Circuit visual card container */}
-					<div className="mt-8 md:mt-12 h-44 rounded-lg border border-outline-variant bg-surface relative overflow-hidden flex items-center justify-center group select-none">
+					<div className="mt-8 md:mt-12 h-44 rounded-lg border border-outline-variant bg-surface relative overflow-hidden flex items-center justify-center group  ">
 						{/* Glowing cyan circuit background graphic */}
 						<div className="absolute inset-0 bg-cover bg-center opacity-25 group-hover:opacity-40 transition-opacity duration-300" style={{ backgroundImage: `url('https://lh3.googleusercontent.com/aida-public/AB6AXuAsn_5t7BUGpo_uiYpbzA5J-axMp9GxcrTYhxDHYYy1OQ8jCXeob5_DapYd5hR6cnfDEF_4V_ca_0j9NhS9sWM8omjVNcNJ49EebCtkHCwDxbPPo1VwTuckmqQeYpuotCGaEcBdTo833Glm-SPm3vPhqUvvXj78nh_PMmjUkmJvXO2avvRFonfmYGQ3SuOrSMQmvUnUZSf0_bDkBzu8qtFzQgVm_2LjDKIcq_iog2u918eNEsY-j-sdQlKRoM_tH6zPxG3lMx7iYjpE')` }}></div>
 
@@ -127,7 +127,7 @@ const CreateProperty = () => {
 						<div className="flex flex-col gap-1.5">
 							<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider font-mono">Website URL</label>
 							<div className="relative">
-								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px] select-none">language</span>
+								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]  ">language</span>
 								<input
 									type="text"
 									placeholder="https://example.com"

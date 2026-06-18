@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Chat from './Chat';
+import Cookies from 'js-cookie';
 
 
 const Sidebar = ({ activeTab, setActiveTab }) => {
@@ -14,13 +15,17 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
 
 
 
-	const logout = () => {
-		Cookies.remove("crawlid");
-		return navigate("/");
-	}
+	 const logout = () => {
+			Cookies.remove("crawlid");
+	
+			window.localStorage.removeItem('current-prop'); // Clear current property id;
+			window.sessionStorage.clear(); // Clear current chats;
+	
+			return navigate("/");
+		}
 
 	return (
-		<aside className={`bg-surface-container border-r border-outline-variant flex flex-col shrink-0 select-none transition-all duration-300 ease-in-out ${isCollapsed ? 'w-16' : 'w-56'
+		<aside className={`bg-surface-container border-r border-outline-variant flex flex-col shrink-0   transition-all duration-300 ease-in-out ${isCollapsed ? 'w-16' : 'w-56'
 			}`}>
 			{/* Sidebar Header */}
 			{isCollapsed ? (
@@ -83,7 +88,7 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
 			{isCollapsed ? (
 				<div className="p-3 border-t border-outline-variant/50 flex flex-col items-center gap-2 shrink-0">
 					<button
-						onClick={onClick = { logout }}
+						onClick={logout}
 						className="text-on-surface-variant hover:text-error transition-colors p-1.5 rounded hover:bg-surface-container-high/60 flex items-center justify-center cursor-pointer"
 						title="Sign Out"
 					>

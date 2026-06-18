@@ -31,7 +31,7 @@ const AnalyticsView = () => {
   ];
 
   return (
-    <div className="p-6 flex flex-col gap-5 w-full max-w-6xl animate-in fade-in duration-300 font-mono select-none">
+    <div className="p-6 flex flex-col gap-5 w-full max-w-6xl animate-in fade-in duration-300 font-mono  ">
 
       {/* Title block */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -54,7 +54,7 @@ const AnalyticsView = () => {
               <option value="7days">Last 7 Days</option>
               <option value="30days">Last 30 Days</option>
             </select>
-            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[14px] pointer-events-none select-none">arrow_drop_down</span>
+            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[14px] pointer-events-none  ">arrow_drop_down</span>
           </div>
 
           <button
@@ -151,7 +151,7 @@ const AnalyticsView = () => {
                     <div className="bg-indigo-500 w-full transition-all" style={{ height: `${medHeight}%` }}></div>
                     <div className="bg-slate-500 w-full transition-all" style={{ height: `${lowHeight}%` }}></div>
                   </div>
-                  <span className="text-[10px] text-on-surface-variant font-semibold mt-2 select-none">{d.day}</span>
+                  <span className="text-[10px] text-on-surface-variant font-semibold mt-2  ">{d.day}</span>
                 </div>
               );
             })}
@@ -215,7 +215,7 @@ const AnalyticsView = () => {
 
       {/* Bottom Section: Search Engine Trending Keywords */}
       <div className="w-full bg-surface-container border border-outline-variant rounded-xl shadow-lg overflow-hidden mt-2">
-        <div className="h-9 bg-surface-container-lowest/50 border-b border-outline-variant/50 px-4 flex items-center justify-between shrink-0 select-none">
+        <div className="h-9 bg-surface-container-lowest/50 border-b border-outline-variant/50 px-4 flex items-center justify-between shrink-0  ">
           <span className="text-[10px] text-on-surface-variant uppercase font-bold opacity-80">
             Search Engine Trending Keywords
           </span>
@@ -223,7 +223,7 @@ const AnalyticsView = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-[11px] font-mono whitespace-nowrap">
             <thead>
-              <tr className="border-b border-outline-variant bg-surface-container-lowest/30 text-[10px] text-on-surface-variant uppercase font-bold select-none opacity-85">
+              <tr className="border-b border-outline-variant bg-surface-container-lowest/30 text-[10px] text-on-surface-variant uppercase font-bold   opacity-85">
                 <th className="py-2.5 px-4 font-semibold">Engine</th>
                 <th className="py-2.5 px-4 font-semibold">Trending Query</th>
                 <th className="py-2.5 px-4 font-semibold text-right">Volume</th>

@@ -114,7 +114,7 @@ const SignUp = () => {
 						<div className="flex flex-col gap-1">
 							<label className="text-[11px] font-semibold text-on-surface uppercase tracking-wider font-mono">Full Name</label>
 							<div className="relative">
-								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px] select-none">person</span>
+								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]  ">person</span>
 								<input
 									type="text"
 									placeholder="Ada Lovelace"
@@ -129,7 +129,7 @@ const SignUp = () => {
 						<div className="flex flex-col gap-1">
 							<label className="text-[11px] font-semibold text-on-surface uppercase tracking-wider font-mono">Phone Number</label>
 							<div className="relative">
-								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px] select-none">phone</span>
+								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]  ">phone</span>
 								<input
 									type="text"
 									placeholder="Number"
@@ -152,7 +152,7 @@ const SignUp = () => {
 						<div className="flex flex-col gap-1">
 							<label className="text-[11px] font-semibold text-on-surface uppercase tracking-wider font-mono">Password</label>
 							<div className="relative">
-								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px] select-none">lock</span>
+								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]  ">lock</span>
 								<input
 									type={showPassword ? "text" : "password"}
 									placeholder="••••••••"
@@ -165,7 +165,7 @@ const SignUp = () => {
 									onClick={() => setShowPassword(!showPassword)}
 									className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface cursor-pointer flex items-center justify-center"
 								>
-									<span className="material-symbols-outlined text-[18px] select-none">
+									<span className="material-symbols-outlined text-[18px]  ">
 										{showPassword ? 'visibility_off' : 'visibility'}
 									</span>
 								</button>
@@ -176,7 +176,7 @@ const SignUp = () => {
 						<div className="flex flex-col gap-1">
 							<label className="text-[11px] font-semibold text-on-surface uppercase tracking-wider font-mono">Confirm Password</label>
 							<div className="relative">
-								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px] select-none">lock</span>
+								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]  ">lock</span>
 								<input
 									type={showConfirmPassword ? "text" : "password"}
 									placeholder="••••••••"
@@ -189,7 +189,7 @@ const SignUp = () => {
 									onClick={() => setShowConfirmPassword(!showConfirmPassword)}
 									className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface cursor-pointer flex items-center justify-center"
 								>
-									<span className="material-symbols-outlined text-[18px] select-none">
+									<span className="material-symbols-outlined text-[18px]  ">
 										{showConfirmPassword ? 'visibility_off' : 'visibility'}
 									</span>
 								</button>
@@ -199,7 +199,7 @@ const SignUp = () => {
 						{/* Submit Button */}
 						<button
 							type="submit"
-							className={`w-full mt-2 py-2.5 rounded font-label-md text-label-md transition-all font-semibold select-none bg-secondary-container text-on-secondary-container hover:bg-secondary hover:text-on-secondary cursor-pointer glow-accent`}
+							className={`w-full mt-2 py-2.5 rounded font-label-md text-label-md transition-all font-semibold   bg-secondary-container text-on-secondary-container hover:bg-secondary hover:text-on-secondary cursor-pointer glow-accent`}
 						>
 							{loading && <Loader />} Create Account
 						</button>

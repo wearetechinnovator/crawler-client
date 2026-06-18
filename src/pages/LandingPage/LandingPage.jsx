@@ -179,7 +179,7 @@ const LandingPage = ({ navigate, customDomain }) => {
           <div className="relative w-full h-[400px] lg:h-[500px] rounded-xl border border-outline-variant bg-surface-container-low overflow-hidden glow-accent shadow-2xl flex flex-col">
             
             {/* Faux browser header */}
-            <div className="h-10 border-b border-outline-variant bg-surface flex items-center px-4 gap-2 shrink-0 select-none">
+            <div className="h-10 border-b border-outline-variant bg-surface flex items-center px-4 gap-2 shrink-0  ">
               <div className="flex gap-1.5">
                 <div className="w-3 h-3 rounded-full bg-outline-variant"></div>
                 <div className="w-3 h-3 rounded-full bg-outline-variant"></div>
@@ -214,7 +214,7 @@ const LandingPage = ({ navigate, customDomain }) => {
                   ></div>
                   
                   {/* Overlay UI Elements */}
-                  <div className="absolute inset-x-0 bottom-0 top-10 p-6 flex flex-col gap-4 z-10 justify-start select-none">
+                  <div className="absolute inset-x-0 bottom-0 top-10 p-6 flex flex-col gap-4 z-10 justify-start  ">
                     <div 
                       onClick={() => setStage(1)}
                       className="bg-surface-container-high border border-outline-variant rounded p-4 flex justify-between items-center cursor-pointer transition-all duration-300 hover:border-secondary hover:translate-x-1"

@@ -20,7 +20,7 @@ const TopNavBar = ({ onGetStartedClick, darkMode, onToggleDarkMode, navigate }) 
         {/* Logo */}
         <div 
           onClick={() => navigate('/')}
-          className="font-headline-md text-headline-md font-bold text-on-surface dark:text-on-surface tracking-tight cursor-pointer select-none"
+          className="font-headline-md text-headline-md font-bold text-on-surface dark:text-on-surface tracking-tight cursor-pointer  "
         >
           VulneraScan
         </div>
@@ -47,7 +47,7 @@ const TopNavBar = ({ onGetStartedClick, darkMode, onToggleDarkMode, navigate }) 
             className="text-on-surface-variant hover:text-on-surface p-2 rounded-full hover:bg-surface-container transition-colors cursor-pointer flex items-center justify-center mr-1"
             aria-label="Toggle Theme"
           >
-            <span className="material-symbols-outlined text-[20px] select-none">
+            <span className="material-symbols-outlined text-[20px]  ">
               {darkMode ? 'light_mode' : 'dark_mode'}
             </span>
           </button>
@@ -101,7 +101,7 @@ const TopNavBar = ({ onGetStartedClick, darkMode, onToggleDarkMode, navigate }) 
               className="text-on-surface-variant hover:text-on-surface p-2 rounded-full hover:bg-surface-container transition-colors cursor-pointer flex items-center justify-center"
               aria-label="Toggle Theme"
             >
-              <span className="material-symbols-outlined text-[20px] select-none">
+              <span className="material-symbols-outlined text-[20px]  ">
                 {darkMode ? 'light_mode' : 'dark_mode'}
               </span>
             </button>

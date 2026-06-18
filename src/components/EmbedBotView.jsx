@@ -18,7 +18,7 @@ const EmbedBotView = ({ domain }) => {
   };
 
   return (
-    <div className="p-6 flex flex-col gap-6 w-full max-w-6xl animate-in fade-in duration-300 font-mono select-none">
+    <div className="p-6 flex flex-col gap-6 w-full max-w-6xl animate-in fade-in duration-300 font-mono  ">
       {/* Title block */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -42,7 +42,7 @@ const EmbedBotView = ({ domain }) => {
 
           {/* Card 1: HTML Container */}
           <div className="bg-surface-container border border-outline-variant rounded-xl p-5 shadow-sm flex flex-col gap-3">
-            <div className="flex justify-between items-center select-none">
+            <div className="flex justify-between items-center  ">
               <div className="flex items-center gap-2">
                 <span className="w-5 h-5 rounded-full bg-surface-container-high border border-outline-variant/60 flex items-center justify-center text-[10px] font-bold">1</span>
                 <span className="text-sm font-bold text-on-surface font-sans">HTML Container</span>
@@ -67,7 +67,7 @@ const EmbedBotView = ({ domain }) => {
 
           {/* Card 2: Container Styling */}
           <div className="bg-surface-container border border-outline-variant rounded-xl p-5 shadow-sm flex flex-col gap-3">
-            <div className="flex justify-between items-center select-none">
+            <div className="flex justify-between items-center  ">
               <div className="flex items-center gap-2">
                 <span className="w-5 h-5 rounded-full bg-surface-container-high border border-outline-variant/60 flex items-center justify-center text-[10px] font-bold">2</span>
                 <span className="text-sm font-bold text-on-surface font-sans">Container Styling</span>
@@ -155,7 +155,7 @@ const EmbedBotView = ({ domain }) => {
 
       {/* Card 3: Initialization Script (below the split-layout) */}
       <div className="bg-surface-container border border-outline-variant rounded-xl p-5 shadow-sm flex flex-col gap-3 w-full mt-2">
-        <div className="flex justify-between items-center select-none">
+        <div className="flex justify-between items-center  ">
           <div className="flex items-center gap-2">
             <span className="w-5 h-5 rounded-full bg-surface-container-high border border-outline-variant/60 flex items-center justify-center text-[10px] font-bold">3</span>
             <span className="text-sm font-bold text-on-surface font-sans">Initialization Script</span>

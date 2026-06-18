@@ -92,7 +92,7 @@ const SignIn = () => {
 						<div className="flex flex-col gap-1.5">
 							<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider font-mono">Phone Number</label>
 							<div className="relative">
-								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px] select-none">phone</span>
+								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]  ">phone</span>
 								<input
 									type="text"
 									placeholder="Number"
@@ -118,7 +118,7 @@ const SignIn = () => {
 								<button type="button" className="text-[11px] font-mono text-secondary hover:underline cursor-pointer">Forgot?</button>
 							</div>
 							<div className="relative">
-								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px] select-none">key</span>
+								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]  ">key</span>
 								<input
 									type="password"
 									placeholder="••••••••"

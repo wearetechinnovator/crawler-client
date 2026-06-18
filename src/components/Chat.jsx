@@ -18,6 +18,7 @@ import { useSelector } from 'react-redux';
 
 const Chat = () => {
     const token = Cookies.get('crawlid');
+    const propertyId = localStorage.getItem('current-prop');
     const { toast, showToast, hideToast } = useToast();
     const [chatOpen, setChatOpen] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -80,6 +81,10 @@ const Chat = () => {
 
 
     const sendQuery = async () => {
+        if(!query){
+            return showToast({ message: "Please ask anything..", type: 'error' });
+        }
+
         setChats((pv) => {
             return [...pv, { type: 'user', chat: query }]
         })
@@ -93,11 +98,11 @@ const Chat = () => {
                 headers: {
                     "Content-Type": 'application/json'
                 },
-                body: JSON.stringify({ token, query })
+                body: JSON.stringify({ token, query, propertyId: propertyId })
             })
             const res = await req.json();
             if (req.status !== 200) {
-                showToast({ message: "Something went wrong!", type: 'error' });
+                showToast({ message: res.err, type: 'error' });
             }
 
             await typeMessage(res.data);
@@ -170,7 +175,7 @@ const Chat = () => {
                         </div>
 
                         <div className="chat__footer">
-                            <div className='w-full flex items-center justify-between border rounded-xl p-2 border-gray-200'>
+                            <div className='w-full flex items-center justify-between border rounded-xl p-2 border-gray-200 focus-within:border-blue-500'>
                                 <input type="text"
                                     placeholder='Ask a question...'
                                     className='border-none outline-none text-sm w-[90%]'

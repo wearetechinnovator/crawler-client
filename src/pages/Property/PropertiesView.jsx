@@ -25,7 +25,7 @@ const PropertiesView = ({ customDomain }) => {
 				<Navbar />
 				<div className="p-6 flex flex-col gap-6 w-full max-w-6xl animate-in fade-in duration-300">
 					{/* Header Panel Grid */}
-					<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 select-none">
+					<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4  ">
 						<div>
 							<h1 className="text-xl font-bold text-on-surface tracking-tight">Properties</h1>
 							<p className="text-[12px] text-on-surface-variant mt-0.5 opacity-80">
@@ -50,7 +50,7 @@ const PropertiesView = ({ customDomain }) => {
 							>
 								<div>
 									{/* Card Title Block */}
-									<div className="flex justify-between items-start mb-1 select-none">
+									<div className="flex justify-between items-start mb-1  ">
 										<h3 className="text-sm font-bold text-on-surface truncate pr-2" title={prop.name}>
 											{prop.name}
 										</h3>
@@ -68,7 +68,7 @@ const PropertiesView = ({ customDomain }) => {
 									</div>
 
 									{/* Grid Metrics Rows */}
-									<div className="flex flex-col gap-2.5 font-mono text-[12px] border-t border-outline-variant/30 pt-3.5 mb-4 select-none">
+									<div className="flex flex-col gap-2.5 font-mono text-[12px] border-t border-outline-variant/30 pt-3.5 mb-4  ">
 										{/* Status Row */}
 										<div className="flex justify-between items-center">
 											<span className="text-on-surface-variant opacity-75">Verification Status</span>
@@ -101,7 +101,7 @@ const PropertiesView = ({ customDomain }) => {
 								</div>
 
 								{/* Bottom Card Actions */}
-								<div className="w-full shrink-0 select-none">
+								<div className="w-full shrink-0  ">
 									{prop.status === 'Not Connected' ? (
 										<button
 											onClick={null}

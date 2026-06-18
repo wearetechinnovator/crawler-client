@@ -68,7 +68,7 @@ const Dashboard = ({ domain }) => {
 						{/* Target Domain Card */}
 						<div className="md:col-span-2 bg-white border border-outline-variant rounded-xl p-5 shadow-md flex flex-col justify-between">
 							<div>
-								<div className="flex justify-between items-start mb-2.5 select-none">
+								<div className="flex justify-between items-start mb-2.5  ">
 									<span className="text-[10px] font-mono text-on-surface-variant uppercase tracking-wider font-semibold opacity-75">
 										Target Domain
 									</span>
@@ -87,7 +87,7 @@ const Dashboard = ({ domain }) => {
 								<div className="flex flex-col gap-0.5">
 									<span className="text-[9px] text-on-surface-variant uppercase font-bold opacity-60">Initial Endpoints</span>
 									<div className="flex items-center gap-1.5 text-on-surface font-semibold">
-										<span className="material-symbols-outlined text-[14px] text-outline select-none">lan</span>
+										<span className="material-symbols-outlined text-[14px] text-outline  ">lan</span>
 										<span>{propertyData?.total_endpoints} discovered</span>
 									</div>
 								</div>
@@ -105,7 +105,7 @@ const Dashboard = ({ domain }) => {
 							Your website is connected and ready. Start a crawl to collect pages and content that will train your AI assistant to provide accurate, context-aware answers.
 						</p>
 
-						<div className="flex gap-3 items-center select-none">
+						<div className="flex gap-3 items-center  ">
 							<button
 								onClick={() => navigate("/crawl")}
 								className="bg-secondary text-white hover:bg-secondary-container hover:text-on-secondary-container transition-all px-4 py-2 rounded font-mono text-[12px] font-semibold flex items-center gap-1.5 cursor-pointer shadow-md shadow-secondary/15 transform hover:-translate-y-0.5 active:translate-y-0"

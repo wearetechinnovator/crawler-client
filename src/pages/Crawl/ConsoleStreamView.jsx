@@ -104,7 +104,7 @@ const ConsoleStreamView = () => {
 			<Sidebar activeTab={'dashboard'} />
 			<main className="grow flex flex-col min-h-screen overflow-y-auto bg-surface-container-lowest/20">
 				<Navbar />
-				<div className="p-6 flex flex-col gap-5 w-full max-w-6xl animate-in fade-in duration-300 font-mono select-none">
+				<div className="p-6 flex flex-col gap-5 w-full max-w-6xl animate-in fade-in duration-300 font-mono  ">
 					{/* Title block */}
 					<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 						<div>
@@ -128,7 +128,7 @@ const ConsoleStreamView = () => {
 					<div className="w-full bg-[#010813] border border-outline-variant rounded-xl overflow-hidden shadow-2xl flex flex-col min-h-115">
 
 						{/* Terminal Header Bar */}
-						<div className="bg-[#0b101b] h-10 border-b border-outline-variant/30 flex items-center justify-between px-4 shrink-0 select-none">
+						<div className="bg-[#0b101b] h-10 border-b border-outline-variant/30 flex items-center justify-between px-4 shrink-0  ">
 							{/* Faux OS buttons */}
 							<div className="flex gap-2">
 								<div className="w-3 h-3 rounded-full bg-outline-variant/60"></div>
@@ -149,7 +149,7 @@ const ConsoleStreamView = () => {
 								{
 									logs?.map((l, _) => {
 										return (
-											<div key={_} className="flex items-center gap-4 text-slate-500 select-none">
+											<div key={_} className="flex items-center gap-4 text-slate-500  ">
 												<span>[2026-05-26 14:32:18.118]</span>
 												<span className="w-14 text-indigo-400 font-bold">[CRAWL]</span>
 												<span className="text-slate-300">

@@ -55,7 +55,7 @@ const PropertiesList = () => {
                 const currentPropertyData = res.data.find((p) => p._id === getCurrentPropertyId);
                 setCurrentProperties(currentPropertyData);
 
-                dispatch(addCurrentPropertyId(res.data[0]._id));
+                dispatch(addCurrentPropertyId(currentPropertyData._id));
                 localStorage.setItem("current-prop", currentPropertyData._id);
 
             } catch (err) {
@@ -81,6 +81,7 @@ const PropertiesList = () => {
     const switchProperty = (pData) => {
         setCurrentProperties(pData);
         localStorage.setItem("current-prop", pData._id);
+        dispatch(addCurrentPropertyId(pData._id));
 
         location.reload();
     }

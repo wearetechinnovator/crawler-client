@@ -98,7 +98,7 @@ const VerificationMethod = () => {
 						{
 							!Object.keys(state).includes("from") && (
 								<div className="w-14 h-14 bg-tertiary/10 border border-tertiary/20 rounded-full flex items-center justify-center mb-6 shadow-[0_0_20px_rgba(78,222,163,0.15)] shrink-0 animate-bounce">
-									<span className="material-symbols-outlined text-tertiary text-[28px] select-none font-bold">check</span>
+									<span className="material-symbols-outlined text-tertiary text-[28px]   font-bold">check</span>
 								</div>
 							)
 						}
@@ -147,7 +147,7 @@ const VerificationMethod = () => {
 						</div>
 
 						{/* Bottom Actions Area */}
-						<div className="w-full flex flex-col items-center gap-4 mt-8 shrink-0 select-none">
+						<div className="w-full flex flex-col items-center gap-4 mt-8 shrink-0  ">
 							<p className="text-[12px] font-mono text-on-surface-variant">Once integrated, click "Verify Connection" to start your first scan.</p>
 							<div className="flex gap-4 items-center">
 								<button
@@ -186,14 +186,14 @@ const VerificationMethod = () => {
 							{/* Status Visual Icons */}
 							{verificationState === 'waiting' && (
 								<div className="w-24 h-24 rounded-full border-2 border-dashed border-secondary/40 flex items-center justify-center mb-6 relative animate-spin">
-									<span className="material-symbols-outlined text-secondary text-[40px] animate-pulse select-none">satellite_alt</span>
+									<span className="material-symbols-outlined text-secondary text-[40px] animate-pulse  ">satellite_alt</span>
 									<div className="absolute inset-0 rounded-full border-2 border-transparent border-t-secondary animate-spin"></div>
 								</div>
 							)}
 
 							{verificationState === 'failed' && (
 								<div className="w-24 h-24 rounded-full bg-error/10 border-2 border-error/30 flex items-center justify-center mb-6 shadow-[0_0_20px_rgba(239,68,68,0.15)] animate-in zoom-in duration-300">
-									<span className="material-symbols-outlined text-error text-[40px] select-none">warning</span>
+									<span className="material-symbols-outlined text-error text-[40px]  ">warning</span>
 								</div>
 							)}
 
@@ -201,7 +201,7 @@ const VerificationMethod = () => {
 								<div className="w-24 h-24 rounded-full bg-emerald-500/10 border-2 border-emerald-500/30 flex items-center justify-center mb-6 relative shadow-[0_0_20px_rgba(16,185,129,0.15)] animate-in zoom-in duration-300">
 									<div className="absolute -inset-2 rounded-full border border-emerald-500/20 animate-ping duration-1000"></div>
 									<div className="absolute -inset-4 rounded-full border border-emerald-500/10 animate-ping duration-1500"></div>
-									<span className="material-symbols-outlined text-emerald-400 text-[40px] font-bold select-none">check</span>
+									<span className="material-symbols-outlined text-emerald-400 text-[40px] font-bold  ">check</span>
 								</div>
 							)}
 
@@ -233,7 +233,7 @@ const VerificationMethod = () => {
 						</div>
 
 						{/* Connection Status Page Buttons */}
-						<div className="w-full flex flex-col items-center gap-4 mt-8 shrink-0 select-none">
+						<div className="w-full flex flex-col items-center gap-4 mt-8 shrink-0  ">
 							<div className="flex gap-4 items-center">
 								{verificationState === 'success' ? (
 									<button

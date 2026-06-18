@@ -7,6 +7,8 @@ import Toast from '../../components/Toast';
 import useToast from '../../hooks/useToast';
 import Cookies from 'js-cookie';
 import { FaCircleUser } from "react-icons/fa6";
+import { useSelector, useDispatch } from 'react-redux';
+import { add } from '../../store/profileSlice';
 
 
 
@@ -15,9 +17,11 @@ const Profile = () => {
     const token = Cookies.get("crawlid");
     const { toast, showToast, hideToast } = useToast();
     const [loading, setLoading] = useState(false);
+    const dispatch = useDispatch();
+    const profileData = useSelector(state => state.profile);
     const [base64Data, setBase64Data] = useState('');
-    const [genaralData, setGenarelData] = useState({
-        fullName: '', profile: '', phoneNumber: '', remove_photo: false
+    const [generalData, setGenarelData] = useState({
+        fullName: '', profile: '', phoneNumber: '', removeImg: false
     })
     const [securityData, setSecurityData] = useState({
         currentPass: '', newPass: '', confirmPass: ''
@@ -27,34 +31,12 @@ const Profile = () => {
 
     // Get Profile data;
     useEffect(() => {
-        (async () => {
-            try {
-                setLoading(true);
-                const URL = `${import.meta.env.VITE_API_URL}/api/v1/users/get-user`;
-                const req = await fetch(URL, {
-                    headers: {
-                        "x-crawler": token
-                    },
-                })
-                const res = await req.json();
-                if (req.status !== 200) {
-                    return showToast({ message: res.err, type: 'error' });
-                }
-
-                const data = res.data;
-                setGenarelData({
-                    fullName: data.name,
-                    phoneNumber: data.phone,
-                    profile: data.profile_img
-                })
-
-            } catch (err) {
-                return showToast({ message: 'Something went wrong', type: 'error' });
-            } finally {
-                setLoading(false);
-            }
-        })()
-    }, [])
+        setGenarelData({
+            fullName: profileData.name,
+            phoneNumber: profileData.phone,
+            profile: profileData.profile_img
+        })
+    }, [profileData])
 
     const updatePassword = async () => {
         if (!securityData.currentPass)
@@ -127,12 +109,12 @@ const Profile = () => {
             }
         };
 
-        setGenarelData({...genaralData, remove_photo: false});
+        setGenarelData({ ...generalData, removeImg: false });
         input.click();
     }
 
     const updateProfile = async () => {
-        if (!genaralData.fullName)
+        if (!generalData.fullName)
             return showToast({ message: "FullName can't be blank", type: 'error' });
 
 
@@ -146,14 +128,21 @@ const Profile = () => {
                 },
                 body: JSON.stringify({
                     token,
-                    name: genaralData.fullName,
-                    profile_img: base64Data
+                    name: generalData.fullName,
+                    profile_img: base64Data,
+                    removeImg: generalData.removeImg
                 })
             })
             const res = await req.json();
             if (req.status !== 200) {
                 return showToast({ message: res.err, type: 'error' });
             }
+
+            // Change in store;
+            dispatch(add({
+                name: res.data.name,
+                profile_img: res.data.profile_img
+            }));
 
             return showToast({ message: res.msg, type: 'success' });
 
@@ -185,7 +174,7 @@ const Profile = () => {
                                 </div>
                                 <div className='mt-3 flex items-center gap-4'>
                                     {
-                                        (!genaralData.profile && !base64Data) ? (
+                                        (!generalData.profile && !base64Data) ? (
                                             <FaCircleUser size={90} className='text-gray-200' />
                                         ) : (
                                             base64Data ? (
@@ -195,7 +184,7 @@ const Profile = () => {
                                                 />
                                             ) :
                                                 <img
-                                                    src={`${import.meta.env.VITE_API_URL}/public/${genaralData.profile}`}
+                                                    src={`${import.meta.env.VITE_API_URL}/public/${generalData.profile}`}
                                                     className='h-22.5 w-22.5 rounded-full border-2 border-blue-200'
                                                 />
                                         )
@@ -214,7 +203,7 @@ const Profile = () => {
                                             <button
                                                 onClick={() => {
                                                     setBase64Data('');
-                                                    setGenarelData({ ...genaralData, profile: '', remove_photo: true });
+                                                    setGenarelData({ ...generalData, profile: '', removeImg: true });
                                                 }}
                                                 className='hover:bg-red-100 font-semibold rounded-md px-2 py-1.5 text-xs text-red-700 cursor-pointer'>
                                                 Remove
@@ -229,8 +218,8 @@ const Profile = () => {
                                         <label className='text-xs block text-gray-600 font-semibold'>Full Name</label>
                                         <input type="text"
                                             className='mt-1 w-full border border-gray-300 outline-none rounded-md px-3 py-2 text-xs'
-                                            value={genaralData.fullName}
-                                            onChange={(e) => setGenarelData({ ...genaralData, fullName: e.target.value })}
+                                            value={generalData.fullName}
+                                            onChange={(e) => setGenarelData({ ...generalData, fullName: e.target.value })}
                                         />
                                     </div>
                                     <div className='w-full'>
@@ -239,7 +228,7 @@ const Profile = () => {
                                         </label>
                                         <input type="text"
                                             className='mt-1 w-full border border-gray-300 outline-none rounded-md px-3 py-2 text-xs bg-gray-100'
-                                            value={genaralData.phoneNumber}
+                                            value={generalData.phoneNumber}
                                             disabled
                                         />
                                     </div>

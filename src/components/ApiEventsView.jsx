@@ -136,7 +136,7 @@ const ApiEventsView = () => {
   });
 
   return (
-    <div className="p-6 flex flex-col gap-5 w-full max-w-6xl animate-in fade-in duration-300 font-mono select-none">
+    <div className="p-6 flex flex-col gap-5 w-full max-w-6xl animate-in fade-in duration-300 font-mono  ">
       
       {/* Title & Subtitle block */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -247,7 +247,7 @@ const ApiEventsView = () => {
               <option value="agent-aws">agent-aws-eu-west-1</option>
               <option value="admin-cli">admin-cli-usr_admin</option>
             </select>
-            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[14px] pointer-events-none select-none">arrow_drop_down</span>
+            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[14px] pointer-events-none  ">arrow_drop_down</span>
           </div>
 
           <button className="border border-outline-variant text-on-surface-variant hover:text-on-surface p-1.5 rounded hover:bg-surface-container transition-colors cursor-pointer flex items-center justify-center">
@@ -261,7 +261,7 @@ const ApiEventsView = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-[11px] font-mono whitespace-nowrap">
             <thead>
-              <tr className="border-b border-outline-variant bg-surface-container-lowest/50 text-[10px] text-on-surface-variant uppercase font-bold select-none opacity-80">
+              <tr className="border-b border-outline-variant bg-surface-container-lowest/50 text-[10px] text-on-surface-variant uppercase font-bold   opacity-80">
                 <th className="py-2.5 px-4 font-semibold">Timestamp</th>
                 <th className="py-2.5 px-4 font-semibold">Event Type</th>
                 <th className="py-2.5 px-4 font-semibold">Source</th>
@@ -303,7 +303,7 @@ const ApiEventsView = () => {
         </div>
 
         {/* Table Pagination Footer */}
-        <div className="border-t border-outline-variant/40 bg-surface-container-lowest/20 py-2.5 px-4 flex items-center justify-between text-[11px] text-on-surface-variant select-none">
+        <div className="border-t border-outline-variant/40 bg-surface-container-lowest/20 py-2.5 px-4 flex items-center justify-between text-[11px] text-on-surface-variant  ">
           <div className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
             <span>Showing latest {filteredEvents.length} events. Stream is connected.</span>

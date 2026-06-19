@@ -18,7 +18,7 @@ import { useSelector } from 'react-redux';
 
 const Chat = () => {
     const token = Cookies.get('crawlid');
-    const propertyId = localStorage.getItem('current-prop');
+    const propertyId = window.localStorage.getItem('current-prop');
     const { toast, showToast, hideToast } = useToast();
     const [chatOpen, setChatOpen] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -27,7 +27,7 @@ const Chat = () => {
         chat: "Hello! I'm your CrawlBot AI assistant. How can I help optimize your property settings today?"
     };
     const [chats, setChats] = useState(() => {
-        const savedChats = sessionStorage.getItem("chats");
+        const savedChats = sessionStorage.getItem(`chat_${propertyId}`);
         if (savedChats) {
             return JSON.parse(savedChats);
         }
@@ -36,9 +36,8 @@ const Chat = () => {
     });
     const [query, setQuery] = useState('');
     const chatBodyRef = useRef(null);
-    const propId = window.localStorage.getItem('current-prop');
     const property = useSelector((state) => state.property.properties.find(
-        (p) => p._id.toString() === propId?.toString()
+        (p) => p._id.toString() === propertyId?.toString()
     ));
 
 
@@ -54,7 +53,7 @@ const Chat = () => {
     // Save to Session storage
     useEffect(() => {
         const allChats = JSON.stringify(chats);
-        window.sessionStorage.setItem('chats', allChats);
+        window.sessionStorage.setItem(`chat_${propertyId}`, allChats);
     }, [chats])
 
 
@@ -81,7 +80,7 @@ const Chat = () => {
 
 
     const sendQuery = async () => {
-        if(!query){
+        if (!query) {
             return showToast({ message: "Please ask anything..", type: 'error' });
         }
 
@@ -92,13 +91,19 @@ const Chat = () => {
 
         try {
             setLoading(true);
+            const chatHistory = sessionStorage.getItem(`chat_${propertyId}`);
             const URL = `${import.meta.env.VITE_API_URL}/api/v1/web/query`;
             const req = await fetch(URL, {
                 method: "POST",
                 headers: {
                     "Content-Type": 'application/json'
                 },
-                body: JSON.stringify({ token, query, propertyId: propertyId })
+                body: JSON.stringify({
+                    token,
+                    query,
+                    history: chatHistory,
+                    propertyId: propertyId
+                })
             })
             const res = await req.json();
             if (req.status !== 200) {

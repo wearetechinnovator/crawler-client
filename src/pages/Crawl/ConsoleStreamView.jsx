@@ -28,6 +28,7 @@ const ConsoleStreamView = () => {
 		(p) => p._id.toString() === currentPropertyId.toString()
 	));
 	const dialogRef = useRef(null)
+	const [siteInfo, setSiteInfo] = useState(null); //Data from Socket;
 
 
 
@@ -92,6 +93,10 @@ const ConsoleStreamView = () => {
 			})
 		});
 
+		socket.on("siteInfo", (data) => {
+			setSiteInfo(data);
+		})
+
 		return () => {
 			socket.disconnect();
 		};
@@ -104,7 +109,7 @@ const ConsoleStreamView = () => {
 			<Sidebar activeTab={'dashboard'} />
 			<main className="grow flex flex-col min-h-screen overflow-y-auto bg-surface-container-lowest/20">
 				<Navbar />
-				<div className="p-6 flex flex-col gap-5 w-full max-w-6xl animate-in fade-in duration-300 font-mono  ">
+				<div className="p-6 flex flex-col gap-5 w-full max-w-6xl animate-in fade-in duration-300 font-mono ">
 					{/* Title block */}
 					<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 						<div>
@@ -125,15 +130,15 @@ const ConsoleStreamView = () => {
 					</div>
 
 					{/* Terminal Sandbox Panel */}
-					<div className="w-full bg-[#010813] border border-outline-variant rounded-xl overflow-hidden shadow-2xl flex flex-col min-h-115">
+					<div className="w-full bg-[#010813] border border-outline-variant rounded-xl overflow-hidden shadow-2xl flex flex-col min-h-110">
 
 						{/* Terminal Header Bar */}
-						<div className="bg-[#0b101b] h-10 border-b border-outline-variant/30 flex items-center justify-between px-4 shrink-0  ">
+						<div className="bg-[#0b101b] h-10 border-b border-outline-variant/30 flex items-center justify-between px-4 shrink-0">
 							{/* Faux OS buttons */}
 							<div className="flex gap-2">
-								<div className="w-3 h-3 rounded-full bg-outline-variant/60"></div>
-								<div className="w-3 h-3 rounded-full bg-outline-variant/60"></div>
-								<div className="w-3 h-3 rounded-full bg-outline-variant/60"></div>
+								<div className="w-3 h-3 rounded-full bg-red-500"></div>
+								<div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+								<div className="w-3 h-3 rounded-full bg-green-500"></div>
 							</div>
 							{/* Live WS connection pill */}
 							<div className="flex items-center gap-2">
@@ -141,6 +146,29 @@ const ConsoleStreamView = () => {
 								<span className="text-[10px] text-emerald-400 font-mono">{property?.website_url}</span>
 							</div>
 						</div>
+
+						{/* Page title, and favicon */}
+						{
+							siteInfo && (
+								<div className='w-full p-2 bg-[#1E293B] flex items-center justify-between'>
+									<div className='flex items-center gap-3'>
+										<img src={siteInfo.favicon}
+											alt=""
+											className='h-8 bg-[#353F4F] p-1 rounded'
+										/>
+										<h1 className='text-xs text-white'>{siteInfo.title}</h1>
+									</div>
+									<div className='flex items-center gap-3'>
+										<div className='p-1 px-2 text-xs rounded border border-green-500 text-green-500 bg-[#1D3842]'>
+											200 OK
+										</div>
+										<div className='p-1 px-2 text-xs rounded border border-blue-400 text-blue-400 bg-[#1D3842]'>
+											TEXT/HTML
+										</div>
+									</div>
+								</div>
+							)
+						}
 
 						{/* Terminal Box Body */}
 						<div className="grow p-5 font-mono text-[11px] leading-relaxed text-slate-200 overflow-y-auto max-h-105 terminal-scroll relative">

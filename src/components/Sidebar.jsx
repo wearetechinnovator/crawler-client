@@ -2,30 +2,37 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Chat from './Chat';
 import Cookies from 'js-cookie';
+import { ImEmbed } from "react-icons/im";
+import { MdSpaceDashboard } from "react-icons/md";
+import { TbWorld } from "react-icons/tb";
+import { LuLink } from "react-icons/lu";
+
+
 
 
 const Sidebar = ({ activeTab, setActiveTab }) => {
 	const [isCollapsed, setIsCollapsed] = useState(false);
 	const navigate = useNavigate();
 	const navItems = [
-		{ id: 'dashboard', label: 'Dashboard', icon: 'dashboard', link: '/' },
-		{ id: 'properties', label: 'Properties', icon: 'globe', link: '/properties' },
-		{ id: 'embed', label: 'Embed', icon: 'link', link: '/embed-bot' },
+		{ id: 'dashboard', label: 'Dashboard', icon: MdSpaceDashboard, link: '/' },
+		{ id: 'properties', label: 'Properties', icon: TbWorld, link: '/properties' },
+		{ id: 'embed', label: 'Embed', icon: ImEmbed, link: '/embed-bot' },
+		{ id: 'webhooks', label: 'Webhooks', icon: LuLink, link: '/webhooks' },
 	];
 
 
 
-	 const logout = () => {
-			Cookies.remove("crawlid");
-	
-			window.localStorage.removeItem('current-prop'); // Clear current property id;
-			window.sessionStorage.clear(); // Clear current chats;
-	
-			return navigate("/");
-		}
+	const logout = () => {
+		Cookies.remove("crawlid");
+
+		window.localStorage.removeItem('current-prop'); // Clear current property id;
+		window.sessionStorage.clear(); // Clear current chats;
+
+		return navigate("/");
+	}
 
 	return (
-		<aside className={`bg-surface-container border-r border-outline-variant flex flex-col shrink-0   transition-all duration-300 ease-in-out ${isCollapsed ? 'w-16' : 'w-56'
+		<aside className={`bg-surface-container border-r border-outline-variant flex flex-col shrink-0 transition-all duration-300 ease-in-out ${isCollapsed ? 'w-16' : 'w-50'
 			}`}>
 			{/* Sidebar Header */}
 			{isCollapsed ? (
@@ -60,7 +67,7 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
 			)}
 
 			{/* Sidebar Nav section */}
-			<div className="p-3 flex flex-col gap-4 grow overflow-y-auto overflow-x-hidden">
+			<div className=" flex flex-col gap-4 grow overflow-y-auto overflow-x-hidden">
 				<div>
 					<aside className="flex flex-col gap-1">
 						{navItems.map((item) => (
@@ -68,15 +75,13 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
 								key={item.id}
 								to={item.link}
 								title={isCollapsed ? item.label : undefined}
-								className={`w-full py-2 rounded-md text-[13px] font-mono flex items-center gap-3 transition-all cursor-pointer ${isCollapsed ? 'justify-center px-0' : 'px-3'
+								className={`w-full py-2 text-[14px] font-mono flex items-center gap-3 transition-all cursor-pointer ${isCollapsed ? 'justify-center px-0' : 'px-3'
 									} ${activeTab === item.id
-										? 'bg-secondary text-white dark:text-white font-semibold shadow-md shadow-secondary/15'
+										? 'bg-blue-600 text-white dark:text-white font-semibold shadow-md shadow-secondary/15'
 										: 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/40'
 									}`}
 							>
-								<span className="material-symbols-outlined text-[18px] shrink-0">
-									{item.icon}
-								</span>
+								<item.icon size={20}/>
 								{!isCollapsed && <span className="truncate">{item.label}</span>}
 							</Link>
 						))}
@@ -106,11 +111,11 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
 					</button>
 				</div>
 			)}
-			
+
 			{/* ================== */}
 			{/* ChaBox */}
 			{/* =================== */}
-			<Chat/>
+			<Chat />
 		</aside>
 	);
 };

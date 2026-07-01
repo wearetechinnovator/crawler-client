@@ -17,6 +17,9 @@ const ApiEventsView = React.lazy(() => import("./components/ApiEventsView"));
 const ConsoleStreamView = React.lazy(() => import("./pages/Crawl/ConsoleStreamView"));
 const AnalyticsView = React.lazy(() => import("./components/AnalyticsView"));
 const Profile = React.lazy(() => import("./pages/Auth/Profile"));
+const Embed = React.lazy(() => import("./pages/Embed/Embed"));
+const Webhook = React.lazy(() => import("./pages/Webhooks/Webhook"));
+const AddWebhook = React.lazy(() => import("./pages/Webhooks/AddWebhook"));
 
 
 
@@ -73,7 +76,9 @@ function App() {
           <Route path="/property-setting/:id" element={<PropertySetting />} />
 
           <Route path="/verification-method" element={<VerificationMethod />} />
-          <Route path="/embed-bot" element={<EmbedBotView />} />
+          <Route path="/embed-bot" element={<Embed />} />
+          <Route path="/webhooks" element={<Webhook />} />
+          <Route path="/webhooks-add" element={<AddWebhook />} />
           <Route path="/crawl" element={<ConsoleStreamView />} />
         </Route>
       </Routes>

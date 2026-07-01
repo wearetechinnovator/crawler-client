@@ -11,14 +11,13 @@ import { add } from '../store/profileSlice'
 
 
 
-const Navbar = ({ darkMode }) => {
+const Navbar = () => {
     const dispatch = useDispatch();
     const token = Cookies.get("crawlid");
     const navigate = useNavigate();
     const profileData = useSelector(state => state.profile);
     const [userData, setUserData] = useState({});
     const { toast, showToast, hideToast } = useToast();
-
 
 
     // Get Profile data;
@@ -68,9 +67,9 @@ const Navbar = ({ darkMode }) => {
             <PropertiesList />
             <div className='nav__actions'>
                 {/* Profile Dropdown Container */}
-                <div className="relative group   py-2">
+                <div className="relative group py-2">
                     {/* Circular Profile Avatar */}
-                    <div className='flex items-center gap-3 cursor-pointer '>
+                    <div className='flex items-center gap-3 cursor-pointer bg-whtie'>
                         <div>
                             <p className='text-xs font-semibold'>{userData?.name}</p>
                             <p className='text-[9px] text-gray-500 text-end'>Admin</p>
@@ -107,17 +106,6 @@ const Navbar = ({ darkMode }) => {
                         </button>
                     </div>
                 </div>
-
-                {/* Theme Toggle Button */}
-                {/* <button
-                    onClick={() => { }}
-                    className="theme__btn"
-                    title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
-                >
-                    <span className="material-symbols-outlined text-[18px]">
-                        {darkMode ? 'light_mode' : 'dark_mode'}
-                    </span>
-                </button> */}
             </div>
             <Toast
                 message={toast.message}

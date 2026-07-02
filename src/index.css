@@ -668,24 +668,43 @@ main {
   border-radius: 6px;
   padding: 10px;
 }
+.webhook__payload__table{
+  width: 100%;
+}
+.webhook__payload__table tr td{
+  padding: 10px;
+  border: 1px solid rgb(231, 231, 231);
+}
 
 .badge {
-  padding: 2px 6px;
-  border-radius: 10px;
-  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .badge-green {
-  background-color: #a0eebc;
-  color: rgb(255, 255, 255);
+  background-color: #a0eebc8f;
+  color: rgba(0, 128, 0, 0.726);
 }
 
 .badge-red {
-  background-color: #f87171;
-  color: white;
+  background-color: #f8717133;
+  color: tomato;
+}
+.badge-yellow {
+  background-color: #facc152a;
+  color: rgb(156, 156, 7);
+}
+.badge-blue {
+  background-color: rgba(0, 0, 255, 0.096);
+  color: rgba(61, 61, 255, 0.959);
+}
+.badge-teal {
+  background-color: teal;
+  color: teal;
 }
 
-.badge-yellow {
-  background-color: #facc15;
-  color: white;
+.section__card{
+  @apply w-full mt-3 bg-white border border-gray-100 rounded-lg shadow p-4;
 }

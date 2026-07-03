@@ -1,9 +1,20 @@
 import Navbar from '@/components/Navbar'
 import Sidebar from '@/components/Sidebar'
 import { Switch } from '@/components/ui/switch';
-import React, { useState } from 'react';
+import React, { use, useState } from 'react';
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { coldarkDark } from "react-syntax-highlighter/dist/esm/styles/prism";
+import {
+    Drawer,
+    DrawerClose,
+    DrawerContent,
+    DrawerDescription,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+    DrawerTrigger,
+} from "@/components/ui/drawer";
+
 
 import { FaLink } from 'react-icons/fa6';
 import { RiInformation2Fill } from "react-icons/ri";
@@ -17,47 +28,142 @@ import { FaRegTrashCan } from "react-icons/fa6";
 import { AiOutlineReload } from "react-icons/ai";
 import { MdOutlineHPlusMobiledata } from "react-icons/md";
 import { FaRegSave } from "react-icons/fa";
+import { IoEyeOff } from "react-icons/io5";
+import { useNavigate } from 'react-router-dom';
 
 
 
 
 
-const payload = {
-    customer_name: "john Doe",
-    email: "john@example.com",
-    phone: "+91 9876543210",
-    company: "Acme Pvt Ltd",
-    lead_source: "Website",
-    amount: 2500
-};
-
+const HTTP_METHOD = ['post', 'patch', 'put', 'delete'];
 const AddWebhook = () => {
-    const payloadSchema = {
-        field_name: '', type: '', is_required: '', default: ''
-    }
-    const headerSchema = {
-        header_name: '', header_value: ''
-    }
-    const [data, setData] = useState({
-        webhook_name: '', description: '', status: false,
-        webhook_url: '', http_method: '', payload_format: '',
-        authentication_type: '', secret_token: '', signature_header_name: '',
-        payload: [payloadSchema], header: [headerSchema]
+    const navigate = useNavigate();
+    const [loading, setLoading] = useState(false);
+    const [secretShow, setSecretShow] = useState(true);
+    const [payloadData, setPayloadData] = useState({
+        field_name: '', type: 'string', is_required: 'no', default: '', index: null
     })
+    const [payloadPreview, setPayloadPreview] = useState({})
+    const [headerData, setHeaderData] = useState({
+        header_name: '', header_value: '', index: null
+    })
+    const [data, setData] = useState({
+        webhook_name: '', description: '', status: true,
+        webhook_url: '', http_method: 'post', payload_format: 'json',
+        authentication_type: 'signature', secret_token: '', signature_header_name: 'X-CrawlBot',
+        payload: [], header: []
+    })
+    const [payloadDrawer, setPayloadDrawer] = useState(false);
+    const [headerDrawer, setHeaderDrawer] = useState(false);
 
 
-    function generateToken(length = 32) {
-        const chars =
-            'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
-        let token = '';
-
-        for (let i = 0; i < length; i++) {
-            token += chars.charAt(Math.floor(Math.random() * chars.length));
+    const addPayloadData = () => {
+        if (payloadData.index === null) {
+            setData(prev => ({
+                ...prev,
+                payload: [...prev.payload, payloadData]
+            }));
+        } else {
+            setData(prev => ({
+                ...prev,
+                payload: prev.payload.map((item, index) =>
+                    index === payloadData.index
+                        ? payloadData
+                        : item
+                )
+            }));
         }
 
-        return token;
+        if (payloadData.index !== null) setPayloadDrawer(false);
+
+        setPayloadData({
+            field_name: '', type: 'string', is_required: 'no', default: '', index: null
+        });
+    };
+
+    const deletePayloaData = async (idx) => {
+        setData(pv => {
+            return {
+                ...pv,
+                payload: pv.payload.filter((_, i) => i !== idx)
+            }
+        })
     }
+
+    const addHeaderData = () => {
+        if (headerData.index === null) {
+            setData(prev => ({
+                ...prev,
+                header: [...prev.header, headerData]
+            }));
+        } else {
+            setData(prev => ({
+                ...prev,
+                header: prev.header.map((item, index) =>
+                    index === headerData.index
+                        ? headerData
+                        : item
+                )
+            }));
+        }
+
+        if (headerData.index !== null) setHeaderDrawer(false);
+
+        setHeaderData({
+            header_name: '', header_value: '', index: null
+        });
+    };
+
+    const deleteHeaderData = async (idx) => {
+        setData(pv => {
+            return {
+                ...pv,
+                header: pv.header.filter((_, i) => i !== idx)
+            }
+        })
+    }
+
+    const reloadPayloadPreview = async () => {
+        const payload = data.payload;
+        const preview = payload.reduce((acc, p) => {
+            acc[p.field_name] = p.default ? p.default : "";
+            return acc;
+        }, {});
+
+        setPayloadPreview(preview);
+    };
+
+    function generateToken() {
+        const len = 32
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ@$%&_abcdefghijklmnopqrstuvwxyz0123456789';
+        let secret = '';
+
+        for (let i = 0; i < len; i++) {
+            secret += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+
+        if (data.authentication_type === "bearer_token") {
+            setData({ ...data, secret_token: `Bearer ${secret}` });
+            return;
+        }
+
+        setData({ ...data, secret_token: secret });
+    }
+
+
+    const saveWebhook = async () => {
+        try {
+
+        } catch (err) {
+
+        }
+    }
+
+    const testWebhook = async () => {
+
+    }
+
 
 
     return (
@@ -100,7 +206,13 @@ const AddWebhook = () => {
                                         <label htmlFor="webhook-name" className='text-xs font-semibold'>
                                             Webhook Name*
                                         </label>
-                                        <input type="text" id='webhook-name' placeholder='My Webhook' className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
+                                        <input
+                                            type="text"
+                                            id='webhook-name'
+                                            placeholder='My Webhook'
+                                            className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
+                                            value={data.webhook_name}
+                                            onChange={(e) => setData({ ...data, webhook_name: e.target.value })}
                                         />
                                     </div>
                                     <div className='mt-2'>
@@ -110,9 +222,9 @@ const AddWebhook = () => {
 
                                         <div className='flex items-center gap-2 mt-1'>
                                             <Switch
-                                                checked={true}
+                                                checked={data.status}
                                                 onCheckedChange={(v) => {
-                                                    console.log(v)
+                                                    setData({ ...data, status: v })
                                                 }}
                                                 className="
                                                     border-0
@@ -142,6 +254,8 @@ const AddWebhook = () => {
                                             type="text" id='webhook-description'
                                             placeholder='Describe your webhook'
                                             className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
+                                            value={data.description}
+                                            onChange={(e) => setData({ ...data, description: e.target.value })}
                                         />
                                     </div>
                                 </div>
@@ -164,7 +278,13 @@ const AddWebhook = () => {
                                         <label htmlFor="webhook-name" className='text-xs font-semibold'>
                                             Endpoint URL*
                                         </label>
-                                        <input type="text" id='webhook-name' placeholder='https://example.com/webhook' className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
+                                        <input
+                                            type="text"
+                                            id='webhook-name'
+                                            placeholder='https://example.com/webhook'
+                                            className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
+                                            value={data.webhook_url}
+                                            onChange={(e) => setData({ ...data, webhook_url: e.target.value })}
                                         />
                                     </div>
                                     <div className='mt-3'>
@@ -172,18 +292,37 @@ const AddWebhook = () => {
                                             Payload Format
                                         </label>
                                         <div className='w-full flex mt-1 gap-2'>
-                                            <div className='px-3 py-3 text-xs font-semibold border border-gray-200 rounded hover:bg-gray-100 w-full flex items-center gap-2'>
+                                            <div
+                                                className={`px-3 py-3 text-xs font-semibold border rounded w-full flex items-center gap-2 cursor-pointer transition-colors
+                                                    ${data.payload_format === 'json'
+                                                        ? 'border-blue-500 bg-blue-50'
+                                                        : 'border-gray-200 hover:bg-gray-100'
+                                                    }`}
+                                                onClick={() => setData({ ...data, payload_format: 'json' })}
+                                            >
                                                 <LuFileJson size={20} />
+
                                                 <div>
                                                     JSON
-                                                    <p className='text-[10px] text-gray-500'>application/json</p>
+                                                    <p className="text-[10px] text-gray-500">
+                                                        application/json
+                                                    </p>
                                                 </div>
                                             </div>
-                                            <div className='px-3 py-3 text-xs font-semibold border border-gray-200 rounded hover:bg-gray-100 w-full flex items-center gap-2'>
+
+                                            <div
+                                                className={`px-3 py-3 text-xs font-semibold border rounded w-full flex items-center gap-2 cursor-pointer transition-colors
+                                                    ${data.payload_format === 'form_data'
+                                                        ? 'border-blue-500 bg-blue-50'
+                                                        : 'border-gray-200 hover:bg-gray-100'
+                                                    }`}
+                                                onClick={() => setData({ ...data, payload_format: 'form_data' })}
+                                            >
                                                 <FaWpforms size={20} />
+
                                                 <div>
                                                     Form Data
-                                                    <p className='text-[10px] text-gray-500'>
+                                                    <p className="text-[10px] text-gray-500">
                                                         application/x-www-form-urlencoded
                                                     </p>
                                                 </div>
@@ -203,12 +342,10 @@ const AddWebhook = () => {
                                         <select
                                             id='webhook-description'
                                             className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
-                                            value={'POST'}
+                                            value={data.http_method}
+                                            onChange={(e) => setData({ ...data, http_method: e.target.value })}
                                         >
-                                            <option value="POST">POST</option>
-                                            <option value="PUT">PUT</option>
-                                            <option value="PATCH">PATCH</option>
-                                            <option value="DELETE">DELETE</option>
+                                            {HTTP_METHOD.map((m, _) => <option value={m}>{m.toUpperCase()}</option>)}
                                         </select>
                                     </div>
                                 </div>
@@ -228,63 +365,126 @@ const AddWebhook = () => {
                                 <div className='w-full'>
                                     <p className='text-xs font-semibold'>Authentication Type *</p>
 
-                                    <div className='mt-3 flex items-start gap-2'>
-                                        <input type="radio" name="authType" />
-                                        <div>
-                                            <p className='text-xs font-semibold'>Signature (Recommended)</p>
-                                            <p className='text-[10px] text-gray-500'>
+                                    <div className="mt-3 flex items-start gap-2">
+                                        <input
+                                            type="radio"
+                                            name="authType"
+                                            value="signature"
+                                            id='signature'
+                                            checked={data.authentication_type === "signature"}
+                                            onChange={(e) =>
+                                                setData({
+                                                    ...data,
+                                                    authentication_type: e.target.value,
+                                                    secret_token: data.secret_token ? `${data.secret_token?.split(" ")[1]}` : ''
+                                                })
+                                            }
+                                        />
+
+                                        <label htmlFor='signature'>
+                                            <p className="text-xs font-semibold">
+                                                Signature (Recommended)
+                                            </p>
+                                            <p className="text-[10px] text-gray-500">
                                                 Secure your webhook with a signature.
                                             </p>
-                                        </div>
+                                        </label>
                                     </div>
-                                    <div className='mt-3 flex items-start gap-2'>
-                                        <input type="radio" name="authType" />
-                                        <div>
-                                            <p className='text-xs font-semibold'>Bearer Token</p>
-                                            <p className='text-[10px] text-gray-500'>
+
+                                    <div className="mt-3 flex items-start gap-2">
+                                        <input
+                                            type="radio"
+                                            name="authType"
+                                            value="bearer_token"
+                                            id='bearer_token'
+                                            checked={data.authentication_type === "bearer_token"}
+                                            onChange={(e) =>
+                                                setData({
+                                                    ...data,
+                                                    authentication_type: e.target.value,
+                                                    secret_token: data.secret_token ? `Bearer ${data.secret_token}` : ''
+                                                })
+                                            }
+                                        />
+
+                                        <label htmlFor='bearer_token'>
+                                            <p className="text-xs font-semibold">Bearer Token</p>
+                                            <p className="text-[10px] text-gray-500">
                                                 Send a secret token in the Authorization header of the request.
                                             </p>
-                                        </div>
+                                        </label>
                                     </div>
-                                    <div className='mt-3 flex items-start gap-2'>
-                                        <input type="radio" name="authType" />
-                                        <div>
-                                            <p className='text-xs font-semibold'>No Authentication</p>
-                                            <p className='text-[10px] text-gray-500'>
+
+                                    <div className="mt-3 flex items-start gap-2">
+                                        <input
+                                            type="radio"
+                                            name="authType"
+                                            value="none"
+                                            id='authNone'
+                                            checked={data.authentication_type === "none"}
+                                            onChange={(e) =>
+                                                setData({
+                                                    ...data,
+                                                    authentication_type: e.target.value,
+                                                    secret_token: ''
+                                                })
+                                            }
+                                        />
+
+                                        <label htmlFor='authNone'>
+                                            <p className="text-xs font-semibold">No Authentication</p>
+                                            <p className="text-[10px] text-gray-500">
                                                 Do not authenticate the webhook.
                                             </p>
-                                        </div>
+                                        </label>
                                     </div>
                                 </div>
 
-                                <div className='w-full'>
-                                    <div>
-                                        <p className='text-xs font-semibold'>Secret token *</p>
-                                        <div className='flex items-center gap-2 mt-1 relative'>
-                                            <input type="text"
-                                                placeholder='Enter your secret token'
-                                                className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
-                                            />
-                                            <LuEye className='absolute right-24 top-3.5 cursor-pointer' />
-                                            <button
-                                                className='mt-2 bg-yellow-50 border border-yellow-200 rounded-md text-yellow-600 px-3 py-2 text-xs font-semibold cursor-pointer'
-                                            >
-                                                Generate
-                                            </button>
+                                {
+                                    ["signature", "bearer_token"].includes(data.authentication_type) && (
+                                        <div className='w-full'>
+                                            <div>
+                                                <p className='text-xs font-semibold'>Secret token *</p>
+                                                <div className='flex items-center gap-2 mt-1 relative'>
+                                                    <input
+                                                        type={secretShow ? "text" : "password"}
+                                                        placeholder='Enter your secret token'
+                                                        className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
+                                                        value={data.secret_token}
+                                                        onChange={(e) => setData({ ...data, secret_token: e.target.value })}
+                                                    />
+                                                    {
+                                                        secretShow ?
+                                                            <LuEye className='absolute right-24 top-3.5 cursor-pointer' onClick={() => setSecretShow(!secretShow)} /> :
+                                                            <IoEyeOff className='absolute right-24 top-3.5 cursor-pointer' onClick={() => setSecretShow(!secretShow)} />
+                                                    }
+                                                    <button
+                                                        onClick={generateToken}
+                                                        className='mt-1 bg-yellow-50 border border-yellow-200 rounded text-yellow-600 px-3 py-2 text-xs font-semibold cursor-pointer'
+                                                    >
+                                                        Generate
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            {
+                                                data.authentication_type === "signature" && (
+                                                    <div className='mt-5'>
+                                                        <p className='text-xs font-semibold'>Signature Header Name *</p>
+                                                        <input type="text"
+                                                            placeholder='Enter your signature header name'
+                                                            className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
+                                                            value={data.signature_header_name}
+                                                            onChange={(e) => setData({ ...data, signature_header_name: e.target.value })}
+                                                        />
+                                                        <p className='text-[10px] text-gray-500 mt-1'>
+                                                            The header name we will use to send the signature in the webhook request.
+                                                        </p>
+                                                    </div>
+                                                )
+                                            }
                                         </div>
-                                    </div>
-
-                                    <div className='mt-5'>
-                                        <p className='text-xs font-semibold'>Signature Header Name *</p>
-                                        <input type="text"
-                                            placeholder='Enter your signature header name'
-                                            className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
-                                        />
-                                        <p className='text-[10px] text-gray-500 mt-1'>
-                                            The header name we will use to send the signature in the webhook request.
-                                        </p>
-                                    </div>
-                                </div>
+                                    )
+                                }
                             </div>
                         </section>
 
@@ -304,6 +504,7 @@ const AddWebhook = () => {
                                 </div>
                                 <button
                                     className='text-xs bg-blue-50 border border-blue-100 text-blue-600 px-3 py-1 rounded font-semibold cursor-pointer'
+                                    onClick={() => setPayloadDrawer(true)}
                                 >
                                     + Add Fields
                                 </button>
@@ -322,72 +523,49 @@ const AddWebhook = () => {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr>
-                                            <td>customer_name</td>
-                                            <td><span className='badge badge-blue'>String</span></td>
-                                            <td><span className='badge badge-green'>Yes</span></td>
-                                            <td>-</td>
-                                            <td align='center'>
-                                                <div className='flex items-center justify-center gap-4'>
-                                                    <div className='cursor-pointer'>
-                                                        <MdEdit
-                                                            className='text-teal-600'
-                                                            size={15}
-                                                        />
-                                                    </div>
-                                                    <div className='cursor-pointer'>
-                                                        <FaRegTrashCan
-                                                            className='text-red-400'
-                                                            size={15}
-                                                        />
-                                                    </div>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td className='py-2 px-3'>phone</td>
-                                            <td><span className='badge badge-yellow'>Number</span></td>
-                                            <td><span className='badge badge-green'>Yes</span></td>
-                                            <td>-</td>
-                                            <td align='center'>
-                                                <div className='flex items-center justify-center gap-4'>
-                                                    <div className='cursor-pointer'>
-                                                        <MdEdit
-                                                            className='text-teal-600'
-                                                            size={15}
-                                                        />
-                                                    </div>
-                                                    <div className='cursor-pointer'>
-                                                        <FaRegTrashCan
-                                                            className='text-red-400'
-                                                            size={15}
-                                                        />
-                                                    </div>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td className='py-2 px-3'>email</td>
-                                            <td><span className='badge badge-blue'>String</span></td>
-                                            <td><span className='badge badge-red'>No</span></td>
-                                            <td>-</td>
-                                            <td align='center'>
-                                                <div className='flex items-center justify-center gap-4'>
-                                                    <div className='cursor-pointer'>
-                                                        <MdEdit
-                                                            className='text-teal-600'
-                                                            size={15}
-                                                        />
-                                                    </div>
-                                                    <div className='cursor-pointer'>
-                                                        <FaRegTrashCan
-                                                            className='text-red-400'
-                                                            size={15}
-                                                        />
-                                                    </div>
-                                                </div>
-                                            </td>
-                                        </tr>
+                                        {
+                                            data.payload?.map((p, index) => {
+                                                return (
+                                                    <tr key={p.field_name + index}>
+                                                        <td>{p.field_name}</td>
+                                                        <td>
+                                                            <span className={`badge  ${p.type === 'string' ? 'badge-blue' : 'badge-yellow'}`}>
+                                                                {p.type}
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            <span className={`badge  ${p.is_required === 'yes' ? 'badge-green' : 'badge-red'}`}>
+                                                                {p.is_required}
+                                                            </span>
+                                                        </td>
+                                                        <td>{p.default || '-'}</td>
+                                                        <td align='center'>
+                                                            <div className='flex items-center justify-center gap-4'>
+                                                                <div className='cursor-pointer'
+                                                                    onClick={() => {
+                                                                        setPayloadData({ ...p, index });
+                                                                        setPayloadDrawer(true);
+                                                                    }}
+                                                                >
+                                                                    <MdEdit
+                                                                        className='text-teal-600'
+                                                                        size={15}
+                                                                    />
+                                                                </div>
+                                                                <div className='cursor-pointer'
+                                                                    onClick={() => deletePayloaData(index)}
+                                                                >
+                                                                    <FaRegTrashCan
+                                                                        className='text-red-400'
+                                                                        size={15}
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                )
+                                            })
+                                        }
                                     </tbody>
                                 </table>
                             </div>
@@ -397,12 +575,13 @@ const AddWebhook = () => {
                             </div>
 
                             {/* Code Preview*/}
-                            <div className='w-full mt-4 bg-gray-50 rounded-md p-3 border border-gray-200'>
+                            <div className='w-full mt-4 bg-gray-50 rounded-md p-3 border border-gray-100'>
                                 <div className='w-full flex items-center justify-between'>
                                     <p className='font-bold'>Payload Preview</p>
 
                                     <button
                                         className='bg-blue-50 hover:bg-blue-100 border border-blue-400 text-blue-600 text-xs px-2 py-1 rounded cursor-pointer'
+                                        onClick={reloadPayloadPreview}
                                     >
                                         <AiOutlineReload className='inline' size={14} /> Refrash
                                     </button>
@@ -422,7 +601,7 @@ const AddWebhook = () => {
                                         fontSize: '12px'
                                     }}
                                 >
-                                    {JSON.stringify(payload, null, 2)}
+                                    {JSON.stringify(payloadPreview, null, 2)}
                                 </SyntaxHighlighter>
                                 <p className='text-xs text-gray-600'>
                                     This is the sample payload based on the schema above
@@ -446,6 +625,7 @@ const AddWebhook = () => {
                                 </div>
                                 <button
                                     className='text-xs bg-blue-50 border border-blue-100 text-blue-600 px-3 py-1 rounded font-semibold cursor-pointer'
+                                    onClick={() => setHeaderDrawer(true)}
                                 >
                                     + Add Header
                                 </button>
@@ -462,26 +642,39 @@ const AddWebhook = () => {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr>
-                                            <td className='py-2 px-3'>Authorization</td>
-                                            <td>Bearer token_here</td>
-                                            <td align='center'>
-                                                <div className='flex items-center justify-center gap-4'>
-                                                    <div className='cursor-pointer'>
-                                                        <MdEdit
-                                                            className='text-teal-600'
-                                                            size={15}
-                                                        />
-                                                    </div>
-                                                    <div className='cursor-pointer'>
-                                                        <FaRegTrashCan
-                                                            className='text-red-400'
-                                                            size={15}
-                                                        />
-                                                    </div>
-                                                </div>
-                                            </td>
-                                        </tr>
+                                        {
+                                            data.header?.map((h, index) => {
+                                                return (
+                                                    <tr>
+                                                        <td className='py-2 px-3'>{h.header_name}</td>
+                                                        <td>{h.header_value}</td>
+                                                        <td align='center'>
+                                                            <div className='flex items-center justify-center gap-4'>
+                                                                <div className='cursor-pointer'
+                                                                    onClick={() => {
+                                                                        setHeaderData({ ...h, index });
+                                                                        setHeaderDrawer(true);
+                                                                    }}
+                                                                >
+                                                                    <MdEdit
+                                                                        className='text-teal-600'
+                                                                        size={15}
+                                                                    />
+                                                                </div>
+                                                                <div className='cursor-pointer'
+                                                                    onClick={() => deleteHeaderData(index)}
+                                                                >
+                                                                    <FaRegTrashCan
+                                                                        className='text-red-400'
+                                                                        size={15}
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                )
+                                            })
+                                        }
                                     </tbody>
                                 </table>
                             </div>
@@ -491,6 +684,7 @@ const AddWebhook = () => {
                         <section className='section__card flex items-center justify-between'>
                             <button
                                 className='text-xs px-3 py-2 rounded bg-red-400 hover:bg-red-300 text-white cursor-pointer'
+                                onClick={() => navigate(-1)}
                             >
                                 Cancel
                             </button>
@@ -512,8 +706,205 @@ const AddWebhook = () => {
                     </main>
                 </div>
             </div>
+
+            {/* ================= [Payload Drawer] =============== */}
+            {/* ================================================== */}
+            <Drawer
+                direction="right"
+                open={payloadDrawer}
+                onOpenChange={setPayloadDrawer}
+                modal={true}
+                dismissible={true}
+            >
+                {/* Scoped overlay override — only affects this drawer instance */}
+                <style>{`
+                [data-vaul-overlay] {
+                    background-color: rgba(0, 0, 0, 0.2) !important;
+                    backdrop-filter: none !important;
+                }
+            `}</style>
+
+                <DrawerContent
+                    className="w-95 max-w-[90vw] "
+                    style={{
+                        position: "fixed",
+                        top: 0,
+                        right: 0,
+                        bottom: 0,
+                        left: "auto",
+                        height: "100vh",
+                        margin: 0,
+                        borderRadius: "8px 0 0 8px",
+                    }}
+                >
+                    <DrawerHeader className="text-left">
+                        <DrawerTitle>Add Field</DrawerTitle>
+                        <DrawerDescription>
+                            Define a new field for this item.
+                        </DrawerDescription>
+                    </DrawerHeader>
+
+                    <div className="flex flex-col gap-4 overflow-y-auto px-4 py-2">
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor="field-name" className="text-sm font-medium">
+                                Field Name
+                            </label>
+                            <input
+                                id="field-name"
+                                type="text"
+                                placeholder="e.g. Batch Number"
+                                value={payloadData.field_name}
+                                onChange={(e) => setPayloadData({ ...payloadData, field_name: e.target.value })}
+                                className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                            />
+                        </div>
+
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor="default-value" className="text-sm font-medium">
+                                Default Value
+                            </label>
+                            <input
+                                id="default-value"
+                                type="text"
+                                placeholder="Optional"
+                                value={payloadData.default}
+                                onChange={(e) => setPayloadData({ ...payloadData, default: e.target.value })}
+                                className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                            />
+                        </div>
+
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor="type" className="text-sm font-medium">
+                                Type
+                            </label>
+                            <select
+                                id="type"
+                                value={payloadData.type}
+                                onChange={(e) => setPayloadData({ ...payloadData, type: e.target.value })}
+                                className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                            >
+                                <option value="string">String</option>
+                                <option value="number">Number</option>
+                            </select>
+                        </div>
+
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor="required" className="text-sm font-medium">
+                                Required
+                            </label>
+                            <select
+                                id="required"
+                                value={payloadData.is_required}
+                                onChange={(e) => setPayloadData({ ...payloadData, is_required: e.target.value })}
+                                className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                            >
+                                <option value="yes">Yes</option>
+                                <option value="no">No</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <DrawerFooter className="flex-row justify-end gap-4 border-t">
+                        <DrawerClose asChild>
+                            <button className='bg-red-400 px-3 py-1.5 text-white text-sm rounded cursor-pointer'>
+                                Cancel
+                            </button>
+                        </DrawerClose>
+                        <button
+                            className='bg-blue-500 px-3 py-1.5 text-white text-sm rounded cursor-pointer'
+                            onClick={addPayloadData}
+                        >
+                            Save
+                        </button>
+                    </DrawerFooter>
+                </DrawerContent>
+            </Drawer>
+
+
+            {/* ================= [Header Drawer] =============== */}
+            {/* ================================================== */}
+            <Drawer
+                direction="right"
+                open={headerDrawer}
+                onOpenChange={setHeaderDrawer}
+                modal={true}
+                dismissible={true}
+            >
+                {/* Scoped overlay override — only affects this drawer instance */}
+                <style>{`
+                [data-vaul-overlay] {
+                    background-color: rgba(0, 0, 0, 0.2) !important;
+                    backdrop-filter: none !important;
+                }
+            `}</style>
+
+                <DrawerContent
+                    className="w-95 max-w-[90vw] "
+                    style={{
+                        position: "fixed",
+                        top: 0,
+                        right: 0,
+                        bottom: 0,
+                        left: "auto",
+                        height: "100vh",
+                        margin: 0,
+                        borderRadius: "8px 0 0 8px",
+                    }}
+                >
+                    <DrawerHeader className="text-left">
+                        <DrawerTitle>Add Header</DrawerTitle>
+                        <DrawerDescription>
+                            Define a new Header
+                        </DrawerDescription>
+                    </DrawerHeader>
+
+                    <div className="flex flex-col gap-4 overflow-y-auto px-4 py-2">
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor="field-name" className="text-sm font-medium">
+                                Header Name
+                            </label>
+                            <input
+                                id="field-name"
+                                type="text"
+                                placeholder="Header Name"
+                                value={headerData.header_name}
+                                onChange={(e) => setHeaderData({ ...headerData, header_name: e.target.value })}
+                                className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                            />
+                        </div>
+
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor="default-value" className="text-sm font-medium">
+                                Value
+                            </label>
+                            <input
+                                id="default-value"
+                                type="text"
+                                placeholder="Optional"
+                                value={headerData.header_value}
+                                onChange={(e) => setHeaderData({ ...headerData, header_value: e.target.value })}
+                                className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                            />
+                        </div>
+                    </div>
+
+                    <DrawerFooter className="flex-row justify-end gap-4 border-t">
+                        <DrawerClose asChild>
+                            <button className='bg-red-400 px-3 py-1.5 text-white text-sm rounded cursor-pointer'>
+                                Cancel
+                            </button>
+                        </DrawerClose>
+                        <button
+                            className='bg-blue-500 px-3 py-1.5 text-white text-sm rounded cursor-pointer'
+                            onClick={addHeaderData}
+                        >
+                            Save
+                        </button>
+                    </DrawerFooter>
+                </DrawerContent>
+            </Drawer>
         </>
     )
 }
 
-export default AddWebhook
+export default AddWebhook;

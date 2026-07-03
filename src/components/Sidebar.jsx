@@ -115,7 +115,7 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
 			{/* ================== */}
 			{/* ChaBox */}
 			{/* =================== */}
-			<Chat />
+			{/* <Chat /> */}
 		</aside>
 	);
 };

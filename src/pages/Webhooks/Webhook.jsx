@@ -145,13 +145,13 @@ const Webhook = () => {
                                                                 </button>
                                                             </PopoverTrigger>
 
-                                                            <PopoverContent className="w-48 p-2">
+                                                            <PopoverContent className="w-48 p-1">
                                                                 <div className="">
-                                                                    <button className="w-full text-xs cursor-pointer text-left px-3 py-2 rounded-md hover:bg-muted">
-                                                                        <MdEdit className='inline text-blue-500 bg-blue-100 w-5 h-5 p-1 rounded-full' /> Edit
+                                                                    <button className="w-full text-xs cursor-pointer text-left px-1 py-2 rounded-md hover:bg-muted">
+                                                                        <MdEdit className='inline text-blue-500 bg-blue-100 w-5 h-5 p-1 rounded-full mr-1' /> Edit
                                                                     </button>
-                                                                    <button className="w-full text-xs cursor-pointer text-left px-3 py-2 rounded-md text-red-500 hover:bg-red-50">
-                                                                        <FaRegTrashCan className='inline text-red-500 bg-red-100 w-5 h-5 p-1 rounded-full' /> Delete
+                                                                    <button className="w-full text-xs cursor-pointer text-left px-1 py-2 rounded-md text-red-500 hover:bg-red-50">
+                                                                        <FaRegTrashCan className='inline text-red-500 bg-red-100 w-5 h-5 p-1 rounded-full mr-1' /> Delete
                                                                     </button>
                                                                 </div>
                                                             </PopoverContent>

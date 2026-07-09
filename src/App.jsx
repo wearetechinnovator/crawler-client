@@ -78,7 +78,8 @@ function App() {
           <Route path="/verification-method" element={<VerificationMethod />} />
           <Route path="/embed-bot" element={<Embed />} />
           <Route path="/webhooks" element={<Webhook />} />
-          <Route path="/webhooks-add" element={<AddWebhook />} />
+          <Route path="/webhook-add" element={<AddWebhook />} />
+          <Route path="/webhook-edit/:id" element={<AddWebhook mode='edit' />} />
           <Route path="/crawl" element={<ConsoleStreamView />} />
         </Route>
       </Routes>

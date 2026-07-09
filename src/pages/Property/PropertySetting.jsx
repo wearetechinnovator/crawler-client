@@ -57,7 +57,6 @@ const PropertySetting = () => {
             window.location.reload();
 
         } catch (error) {
-            console.log(error)
             return showToast({ message: 'Something went wrong', type: 'error' });
         } finally {
             setLoading(false);

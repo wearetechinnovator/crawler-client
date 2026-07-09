@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Sidebar from '../../components/Sidebar'
 import Navbar from '../../components/Navbar';
 import { IoMdAdd } from "react-icons/io";
@@ -14,25 +14,126 @@ import { IoCalendarClearOutline } from "react-icons/io5";
 import {
     Popover,
     PopoverContent,
-    PopoverDescription,
-    PopoverHeader,
-    PopoverTitle,
     PopoverTrigger,
 } from "@/components/ui/popover"
 import { Calendar } from '@/components/ui/calendar';
 import { useNavigate } from 'react-router-dom';
+import useToast from '@/hooks/useToast';
+import Cookies from 'js-cookie';
+import Toast from '@/components/Toast';
+import ConfirmDialog from '@/components/ConfirmDialog';
 
 
 
 
 const Webhook = () => {
+    const token = Cookies.get("crawlid");
+    const { toast, showToast, hideToast } = useToast();
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [date, setDate] = useState(new Date())
+    const [webhooks, setWebhooks] = useState([]); //All Webhook set here
+    const [filterWebHook, setFilterWebHook] = useState([]); // after filter data store
+    const propertyId = localStorage.getItem('current-prop');
+    const [confirmDialog, setConfirmDialog] = useState(false);
+    const [hookId, setHookId] = useState(null) // Store Webhook id;
+
+
+
+    // Get Data;
+    useEffect(() => {
+        (async () => {
+            try {
+                const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/get-all-hook`;
+                const req = await fetch(URL, {
+                    method: 'POST',
+                    headers: {
+                        "Content-Type": 'application/json'
+                    },
+                    body: JSON.stringify({
+                        token,
+                        propertyId
+                    })
+                })
+                const res = await req.json();
+                if (req.status !== 200 || res.err) {
+                    showToast({ message: res.err, type: 'error' });
+                    return;
+                }
+
+                setWebhooks(res.data)
+                setFilterWebHook(res.data);
+
+            } catch (err) {
+                return toast({ message: "Something went wrong, webhooks not fetch", status: 'error' })
+            }
+        })()
+    }, [])
+
+    // Delete Hook
+    const deleteHook = async () => {
+        try {
+            const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/delete-hook/${hookId}`;
+            const req = await fetch(URL, {
+                method: 'DELETE',
+                headers: {
+                    "Content-Type": 'application/json'
+                },
+                body: JSON.stringify({ token })
+            })
+            const res = await req.json();
+            if (req.status !== 200 || res.err) {
+                showToast({ message: res.err, type: 'error' });
+                return;
+            }
+            showToast({ message: res.msg, type: 'success' });
+
+
+            setWebhooks(pv => {
+                return pv.filter(w => w._id !== hookId)
+            })
+            setFilterWebHook(pv => {
+                return pv.filter(w => w._id !== hookId)
+            })
+
+        } catch (err) {
+            return toast({ message: "Something went wrong, webhooks not fetch", status: 'error' })
+        } finally {
+            setHookId(null);
+        }
+    }
+
+    const searchWebHook = (e) => {
+        const text = e.target.value;
+        if (text === "") {
+            setFilterWebHook([...webhooks]);
+            return;
+        }
+
+        setFilterWebHook(pv => {
+            return pv.filter(w => w.webhook_name.toLowerCase().search(text) >= 0)
+        })
+    }
+
+
+
 
 
     return (
         <>
+            <ConfirmDialog
+                status={confirmDialog}
+                onClose={(v) => {
+                    setConfirmDialog(false)
+                }}
+                onAction={(v) => {
+                    if (v) {
+                        deleteHook();
+                    }
+
+                    setConfirmDialog(false)
+                }}
+            />
             <div className="min-h-screen bg-background flex text-on-background relative">
                 <Sidebar activeTab={'webhooks'} />
                 <div className="content__body">
@@ -55,7 +156,7 @@ const Webhook = () => {
                                     </p>
                                 </div>
                                 <button
-                                    onClick={()=> navigate('/webhooks-add')}
+                                    onClick={() => navigate('/webhook-add')}
                                     className='bg-blue-600 hover:bg-blue-500 rounded text-white px-3 py-1.5 text-xs font-bold cursor-pointer flex items-center gap-1.5'>
                                     <IoMdAdd className='inline mb-1' size={20} />
                                     Create Webhook
@@ -63,6 +164,8 @@ const Webhook = () => {
                             </div>
                         </section>
 
+                        {/* ==================[Reports]=================== */}
+                        {/* ============================================== */}
                         <section className='w-full py-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4'>
                             <div className='webhook__info__card bg-blue-50 border border-blue-100'>
                                 <div className=' w-12 h-12 bg-blue-100 p-1 flex items-center justify-center rounded-lg'>
@@ -70,7 +173,9 @@ const Webhook = () => {
                                 </div>
                                 <div className='flex flex-col gap-1'>
                                     <p className='text-xs text-gray-600'>Total Webhooks</p>
-                                    <p className='font-bold'>12</p>
+                                    <p className='font-bold'>
+                                        {webhooks.filter(w => w.status === "true").length}
+                                    </p>
                                     <p className='text-xs text-gray-600'>Active End Points</p>
                                 </div>
                             </div>
@@ -109,33 +214,45 @@ const Webhook = () => {
                             </div>
                         </section>
 
+                        {/* ===============[WebhookList & Recent delivery]========== */}
+                        {/* ======================================================== */}
                         <section className='w-full flex flex-col gap-4 md:flex-row'>
                             <div className='w-full md:w-[40%] rounded-lg border border-gray-100 bg-white shadow-md p-4'>
                                 <div className='w-full'>
                                     <h1 className='text-sm font-semibold'>All Webhooks</h1>
                                     <div className='relative'>
                                         <LuSearch className='absolute left-1.5 top-4 text-gray-400' />
-                                        <input type="text" placeholder="Search webhooks..." className='webhook__search_input' />
+                                        <input
+                                            type="text" placeholder="Search webhooks..."
+                                            className='webhook__search_input'
+                                            onChange={searchWebHook}
+                                        />
                                     </div>
                                 </div>
 
                                 {/* Webhook list */}
                                 <div className='mt-4 flex flex-col gap-2 overflow-y-auto max-h-87'>
                                     {
-                                        Array.from({ length: 10 }).map((_, index) => (
-                                            <div key={index} className='webhook__list_item'>
+                                        filterWebHook?.map((w, _) => (
+                                            <div key={w._id} className='webhook__list_item'>
                                                 <div className='flex items-center justify-between w-full'>
                                                     <div className='flex items-center gap-2'>
                                                         <div className=' w-8 h-8 bg-blue-100 p-1 flex items-center justify-center rounded'>
                                                             <FaLink className='text-blue-600' size={20} />
                                                         </div>
                                                         <div className='flex flex-col gap-1'>
-                                                            <p className='text-sm font-semibold text-on-surface'>Webhook {index + 1}</p>
-                                                            <p className='text-xs text-gray-500'>https://example.com/webhook/{index + 1}</p>
+                                                            <p className='text-sm font-semibold text-on-surface'>{w.webhook_name}</p>
+                                                            <p className='text-xs text-gray-500'>{w.webhook_url}</p>
                                                         </div>
                                                     </div>
                                                     <div className='ml-4 flex items-center gap-2'>
-                                                        <span className='badge badge-green'>Active</span>
+                                                        {
+                                                            w.status === "true" ? (
+                                                                <span className='badge badge-green'>Active</span>
+                                                            ) : (
+                                                                <span className='badge badge-red'>Inactive</span>
+                                                            )
+                                                        }
                                                         <Popover>
                                                             <PopoverTrigger asChild>
                                                                 <button
@@ -147,10 +264,19 @@ const Webhook = () => {
 
                                                             <PopoverContent className="w-48 p-1">
                                                                 <div className="">
-                                                                    <button className="w-full text-xs cursor-pointer text-left px-1 py-2 rounded-md hover:bg-muted">
+                                                                    <button
+                                                                        onClick={() => {
+                                                                            navigate(`/webhook-edit/${w._id}`)
+                                                                        }}
+                                                                        className="w-full text-xs cursor-pointer text-left px-1 py-2 rounded-md hover:bg-muted">
                                                                         <MdEdit className='inline text-blue-500 bg-blue-100 w-5 h-5 p-1 rounded-full mr-1' /> Edit
                                                                     </button>
-                                                                    <button className="w-full text-xs cursor-pointer text-left px-1 py-2 rounded-md text-red-500 hover:bg-red-50">
+                                                                    <button
+                                                                        onClick={() => {
+                                                                            setHookId(w._id);
+                                                                            setConfirmDialog(true);
+                                                                        }}
+                                                                        className="w-full text-xs cursor-pointer text-left px-1 py-2 rounded-md text-red-500 hover:bg-red-50">
                                                                         <FaRegTrashCan className='inline text-red-500 bg-red-100 w-5 h-5 p-1 rounded-full mr-1' /> Delete
                                                                     </button>
                                                                 </div>
@@ -235,8 +361,13 @@ const Webhook = () => {
                         </section>
                     </main>
                 </div>
-
             </div>
+            <Toast
+                message={toast.message}
+                type={toast.type}
+                isVisible={toast.isVisible}
+                onClose={hideToast}
+            />
         </>
     )
 }

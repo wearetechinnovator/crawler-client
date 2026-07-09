@@ -686,15 +686,18 @@ main {
 .badge-green {
   background-color: #a0eebc8f;
   color: rgba(0, 128, 0, 0.726);
+  border: 1px solid lightgreen;
 }
 
 .badge-red {
   background-color: #f8717133;
   color: tomato;
+  border: 1px solid rgba(247, 171, 171, 0.623);
 }
 .badge-yellow {
   background-color: #facc152a;
   color: rgb(156, 156, 7);
+  border: 1px solid rgba(240, 209, 153, 0.527);
 }
 .badge-blue {
   background-color: rgba(0, 0, 255, 0.096);

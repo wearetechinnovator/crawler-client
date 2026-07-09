@@ -1,7 +1,7 @@
 import Navbar from '@/components/Navbar'
 import Sidebar from '@/components/Sidebar'
 import { Switch } from '@/components/ui/switch';
-import React, { use, useState } from 'react';
+import React, { use, useEffect, useState } from 'react';
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { coldarkDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 import {
@@ -14,6 +14,11 @@ import {
     DrawerTitle,
     DrawerTrigger,
 } from "@/components/ui/drawer";
+import { useNavigate, useParams } from 'react-router-dom';
+import useToast from '@/hooks/useToast';
+import Toast from '@/components/Toast';
+import Cookies from 'js-cookie';
+import Loading from '../../components/Loading'
 
 
 import { FaLink } from 'react-icons/fa6';
@@ -29,14 +34,19 @@ import { AiOutlineReload } from "react-icons/ai";
 import { MdOutlineHPlusMobiledata } from "react-icons/md";
 import { FaRegSave } from "react-icons/fa";
 import { IoEyeOff } from "react-icons/io5";
-import { useNavigate } from 'react-router-dom';
+import { IoArrowBackOutline } from "react-icons/io5";
 
 
 
 
 
-const HTTP_METHOD = ['post', 'patch', 'put', 'delete'];
-const AddWebhook = () => {
+
+const HTTP_METHOD = ['post', 'patch', 'put'];
+const AddWebhook = ({ mode }) => {
+    const token = Cookies.get("crawlid");
+    const { id } = useParams(); //Webhook id
+    const { toast, showToast, hideToast } = useToast();
+    const propertyId = localStorage.getItem('current-prop');
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [secretShow, setSecretShow] = useState(true);
@@ -48,7 +58,7 @@ const AddWebhook = () => {
         header_name: '', header_value: '', index: null
     })
     const [data, setData] = useState({
-        webhook_name: '', description: '', status: true,
+        webhook_name: '', description: '', status: 'true',
         webhook_url: '', http_method: 'post', payload_format: 'json',
         authentication_type: 'signature', secret_token: '', signature_header_name: 'X-CrawlBot',
         payload: [], header: []
@@ -58,7 +68,43 @@ const AddWebhook = () => {
 
 
 
+
+    // Get Data for `Edit Mode`;
+    useEffect(() => {
+        if (!mode === "edit" || !id) return;
+
+        (async () => {
+            try {
+                const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/get-hook/${id}`;
+                const req = await fetch(URL, {
+                    headers: {
+                        "x-crawler": token
+                    }
+                })
+                const res = await req.json();
+                if (req.status !== 200 || res.err) {
+                    showToast({ message: res.err, type: 'error' });
+                    return;
+                }
+
+                setData(res.data)
+
+            } catch (err) {
+                showToast({
+                    message: "Something went wrong, data not fetch",
+                    type: 'error'
+                });
+                return;
+            }
+        })()
+    }, [mode])
+
     const addPayloadData = () => {
+        if (payloadData.field_name === "") {
+            setPayloadData({ ...payloadData, field_name: null });
+            return;
+        }
+
         if (payloadData.index === null) {
             setData(prev => ({
                 ...prev,
@@ -92,6 +138,15 @@ const AddWebhook = () => {
     }
 
     const addHeaderData = () => {
+        if (headerData.header_name === "") {
+            setHeaderData({ ...headerData, header_name: null });
+            return;
+        } else if (headerData.header_value === "") {
+            setHeaderData({ ...headerData, header_value: null });
+            return;
+        }
+
+
         if (headerData.index === null) {
             setData(prev => ({
                 ...prev,
@@ -151,13 +206,116 @@ const AddWebhook = () => {
         setData({ ...data, secret_token: secret });
     }
 
+    // Used Save & Update
+    function saveValidation() {
+        const validation = [
+            { field: 'webhook_name', msg: "Webhook name can't be blank" },
+            { field: 'webhook_url', msg: "Webhook End Point can't be blank" },
+            { field: 'secret_token', msg: "Please enter your secret token" },
+            { field: 'signature_header_name', msg: "Signature header name can't be blank" },
+        ];
+
+        for (const f of validation) {
+            if (!data[f.field]?.trim()) {
+                showToast({ message: f.msg, type: 'error' });
+                return false;
+            }
+        }
+
+        if (data.payload.length === 0) {
+            showToast({ message: "At least one field is required in Payload Schema", type: 'error' });
+            return false;
+        }
+
+        if (data.payload.some(p => !p.field_name || p.field_name === "")) {
+            showToast({ message: "Invalid payload data", type: 'error' });
+            return false;
+        }
+
+        if (data.header.lengtn > 0 && data.header.some(p => !p.header_name || !p.header_value)) {
+            showToast({ message: "Invalid header data", type: 'error' });
+            return false;
+        }
+
+        return true;
+    }
 
     const saveWebhook = async () => {
         try {
+            setLoading(true);
+            if (!saveValidation()) return;
+
+            const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/add-hook`;
+            const req = await fetch(URL, {
+                method: 'POST',
+                headers: {
+                    "Content-Type": 'application/json'
+                },
+                body: JSON.stringify({
+                    token,
+                    propertyId,
+                    ...data
+                })
+            })
+            const res = await req.json();
+            if (req.status !== 200 || res.err) {
+                showToast({ message: res.err, type: 'error' });
+                return;
+            }
+
+            showToast({ message: res.msg, type: 'success' });
+            clearData();
+            return;
 
         } catch (err) {
-
+            showToast({ message: "Something went wrong", type: 'error' });
+        } finally {
+            setLoading(false);
         }
+    }
+
+    const updateWebhook = async () => {
+        try {
+            setLoading(true);
+            if (!saveValidation()) return;
+
+            const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/update-hook`;
+            const req = await fetch(URL, {
+                method: 'PATCH',
+                headers: {
+                    "Content-Type": 'application/json'
+                },
+                body: JSON.stringify({
+                    token,
+                    propertyId,
+                    ...data,
+                    id
+                })
+            })
+            const res = await req.json();
+            if (req.status !== 200 || res.err) {
+                showToast({ message: res.err, type: 'error' });
+                return;
+            }
+
+            showToast({ message: res.msg, type: 'success' });
+            return;
+
+        } catch (err) {
+            showToast({ message: "Something went wrong", type: 'error' });
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    const clearData = () => {
+        setData({
+            webhook_name: '', description: '', status: true,
+            webhook_url: '', http_method: 'post', payload_format: 'json',
+            authentication_type: 'signature', secret_token: '', signature_header_name: 'X-CrawlBot',
+            payload: [], header: []
+        })
+        setPayloadPreview({});
     }
 
     const testWebhook = async () => {
@@ -222,9 +380,9 @@ const AddWebhook = () => {
 
                                         <div className='flex items-center gap-2 mt-1'>
                                             <Switch
-                                                checked={data.status}
+                                                checked={data.status === 'true'}
                                                 onCheckedChange={(v) => {
-                                                    setData({ ...data, status: v })
+                                                    setData({ ...data, status: v.toString() })
                                                 }}
                                                 className="
                                                     border-0
@@ -683,10 +841,11 @@ const AddWebhook = () => {
                         {/* Save section */}
                         <section className='section__card flex items-center justify-between'>
                             <button
-                                className='text-xs px-3 py-2 rounded bg-red-400 hover:bg-red-300 text-white cursor-pointer'
+                                className='text-xs px-3 py-2 rounded bg-teal-400 hover:bg-teal-300 text-white cursor-pointer'
                                 onClick={() => navigate(-1)}
                             >
-                                Cancel
+                                <IoArrowBackOutline className='inline mr-1' size={16} />
+                                Back
                             </button>
                             <div className='flex items-center gap-4'>
                                 <button
@@ -696,9 +855,11 @@ const AddWebhook = () => {
                                     Test Webhook
                                 </button>
                                 <button
-                                    className='text-xs px-3 py-2 rounded bg-green-400 hover:bg-green-300 text-white cursor-pointer'
+                                    className='flex items-center gap-1 text-xs px-3 py-2 rounded bg-green-400 hover:bg-green-300 text-white cursor-pointer'
+                                    onClick={mode ? updateWebhook : saveWebhook}
+                                    disabled={loading}
                                 >
-                                    <FaRegSave className='inline mr-1' size={16} />
+                                    {loading ? <Loading /> : <FaRegSave size={16} />}
                                     Save Webhook
                                 </button>
                             </div>
@@ -757,6 +918,13 @@ const AddWebhook = () => {
                                 onChange={(e) => setPayloadData({ ...payloadData, field_name: e.target.value })}
                                 className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
                             />
+                            {
+                                payloadData.field_name === null && (
+                                    <small className='text-xs text-red-400 italic'>
+                                        *Field name is required
+                                    </small>
+                                )
+                            }
                         </div>
 
                         <div className="flex flex-col gap-1.5">
@@ -820,7 +988,6 @@ const AddWebhook = () => {
                 </DrawerContent>
             </Drawer>
 
-
             {/* ================= [Header Drawer] =============== */}
             {/* ================================================== */}
             <Drawer
@@ -871,6 +1038,13 @@ const AddWebhook = () => {
                                 onChange={(e) => setHeaderData({ ...headerData, header_name: e.target.value })}
                                 className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
                             />
+                            {
+                                headerData.header_name === null && (
+                                    <small className='text-xs text-red-400 italic'>
+                                        *Header name is required
+                                    </small>
+                                )
+                            }
                         </div>
 
                         <div className="flex flex-col gap-1.5">
@@ -885,6 +1059,13 @@ const AddWebhook = () => {
                                 onChange={(e) => setHeaderData({ ...headerData, header_value: e.target.value })}
                                 className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
                             />
+                            {
+                                headerData.header_value === null && (
+                                    <small className='text-xs text-red-400 italic'>
+                                        *Header value is required
+                                    </small>
+                                )
+                            }
                         </div>
                     </div>
 
@@ -903,6 +1084,13 @@ const AddWebhook = () => {
                     </DrawerFooter>
                 </DrawerContent>
             </Drawer>
+
+            <Toast
+                message={toast.message}
+                type={toast.type}
+                isVisible={toast.isVisible}
+                onClose={hideToast}
+            />
         </>
     )
 }

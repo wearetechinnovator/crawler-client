@@ -467,7 +467,7 @@
 }
 
 .content__body {
-  @apply flex flex-col w-full ;
+  @apply flex flex-col w-full;
 }
 
 main {
@@ -498,8 +498,8 @@ main {
   border-radius: 20px;
   border: 1px solid lightgray;
   background-color: #FAFBFF;
-  position: absolute;
-  right: 50px;
+  position: fixed;
+  right: 35px;
   bottom: 80px;
   z-index: 9999;
   box-shadow: 5px 5px 5px lightgrey;
@@ -668,10 +668,12 @@ main {
   border-radius: 6px;
   padding: 10px;
 }
-.webhook__payload__table{
+
+.webhook__payload__table {
   width: 100%;
 }
-.webhook__payload__table tr td{
+
+.webhook__payload__table tr td {
   padding: 10px;
   border: 1px solid rgb(231, 231, 231);
 }
@@ -694,20 +696,23 @@ main {
   color: tomato;
   border: 1px solid rgba(247, 171, 171, 0.623);
 }
+
 .badge-yellow {
   background-color: #facc152a;
   color: rgb(156, 156, 7);
   border: 1px solid rgba(240, 209, 153, 0.527);
 }
+
 .badge-blue {
   background-color: rgba(0, 0, 255, 0.096);
   color: rgba(61, 61, 255, 0.959);
 }
+
 .badge-teal {
   background-color: teal;
   color: teal;
 }
 
-.section__card{
+.section__card {
   @apply w-full mt-3 bg-white border border-gray-100 rounded-lg shadow p-4;
 }

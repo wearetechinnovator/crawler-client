@@ -206,12 +206,12 @@ const AddWebhook = ({ mode }) => {
         setData({ ...data, secret_token: secret });
     }
 
-    // Used Save & Update
+    // Used Save & Update Field Validation;
     function saveValidation() {
         const validation = [
             { field: 'webhook_name', msg: "Webhook name can't be blank" },
+            { field: 'description', msg: "Description can't be blank" },
             { field: 'webhook_url', msg: "Webhook End Point can't be blank" },
-            { field: 'secret_token', msg: "Please enter your secret token" },
             { field: 'signature_header_name', msg: "Signature header name can't be blank" },
         ];
 
@@ -220,6 +220,11 @@ const AddWebhook = ({ mode }) => {
                 showToast({ message: f.msg, type: 'error' });
                 return false;
             }
+        }
+
+        if (data.authentication_type !== 'none' && (data.secret_token === '' || !data.secret_token)) {
+            showToast({ message: "Please enter you secret token", type: 'error' });
+            return false;
         }
 
         if (data.payload.length === 0) {
@@ -268,6 +273,7 @@ const AddWebhook = ({ mode }) => {
             return;
 
         } catch (err) {
+            console.log(err)
             showToast({ message: "Something went wrong", type: 'error' });
         } finally {
             setLoading(false);
@@ -405,9 +411,8 @@ const AddWebhook = ({ mode }) => {
                                 <div className='w-full'>
                                     <div>
                                         <label htmlFor="webhook-description" className='text-xs font-semibold'>
-                                            Description
+                                            Description *
                                         </label>
-                                        <span className='text-xs text-gray-500 ml-2'>(Optional)</span>
                                         <input
                                             type="text" id='webhook-description'
                                             placeholder='Describe your webhook'
@@ -415,6 +420,10 @@ const AddWebhook = ({ mode }) => {
                                             value={data.description}
                                             onChange={(e) => setData({ ...data, description: e.target.value })}
                                         />
+                                        <p className='text-xs text-gray-500'>
+                                            <RiInformation2Fill className='inline mr-1' />
+                                            Provide a clear description of this webhook so the AI knows when to use it.
+                                        </p>
                                     </div>
                                 </div>
                             </div>

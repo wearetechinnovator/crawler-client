@@ -37,6 +37,12 @@ const Webhook = () => {
     const propertyId = localStorage.getItem('current-prop');
     const [confirmDialog, setConfirmDialog] = useState(false);
     const [hookId, setHookId] = useState(null) // Store Webhook id;
+    const [logs, setLogs] = useState([]);
+    const [infoCard, setInfoCard] = useState({
+        totalDelivery: 0,
+        successDelivery: 0,
+        failDelivery: 0
+    });
 
 
 
@@ -66,6 +72,47 @@ const Webhook = () => {
 
             } catch (err) {
                 return toast({ message: "Something went wrong, webhooks not fetch", status: 'error' })
+            }
+        })()
+    }, [])
+
+    // Get Logs
+    useEffect(() => {
+        (async () => {
+            try {
+                const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/get-logs?propertyId=${propertyId}`;
+                const req = await fetch(URL, {
+                    headers: {
+                        "Content-Type": 'application/json',
+                        "x-crawler": token
+                    }
+                })
+                const res = await req.json();
+                if (req.status !== 200 || res.err) {
+                    showToast({ message: res.err, type: 'error' });
+                    return;
+                }
+
+                setLogs(res.data);
+
+                const { success, fail } = res.data.reduce((acc, i) => {
+                    if (i.status === true) {
+                        acc['success'] = acc['success'] + 1;
+                    } else {
+                        acc['fail'] = acc['fail'] + 1;
+                    }
+
+                    return acc;
+                }, { success: 0, fail: 0 });
+
+                setInfoCard({
+                    totalDelivery: res.data.length,
+                    successDelivery: success,
+                    failDelivery: fail
+                })
+
+            } catch (err) {
+                return toast({ message: "Something went wrong, Logs not fetch", status: 'error' })
             }
         })()
     }, [])
@@ -114,6 +161,7 @@ const Webhook = () => {
             return pv.filter(w => w.webhook_name.toLowerCase().search(text) >= 0)
         })
     }
+
 
 
 
@@ -186,7 +234,7 @@ const Webhook = () => {
                                 </div>
                                 <div className='flex flex-col gap-1'>
                                     <p className='text-xs text-gray-600'>Total Deliveries</p>
-                                    <p className='font-bold'>12</p>
+                                    <p className='font-bold'>{infoCard.totalDelivery}</p>
                                     <p className='text-xs text-gray-600'>Accross all webhooks</p>
                                 </div>
                             </div>
@@ -197,8 +245,10 @@ const Webhook = () => {
                                 </div>
                                 <div className='flex flex-col gap-1'>
                                     <p className='text-xs text-gray-600'>Successful Deliveries</p>
-                                    <p className='font-bold'>23,629</p>
-                                    <p className='text-xs text-gray-600'>99.9% success rate</p>
+                                    <p className='font-bold'>{infoCard.successDelivery}</p>
+                                    <p className='text-xs text-gray-600'>
+                                        {(infoCard.successDelivery / infoCard.totalDelivery) * 100}% success rate
+                                    </p>
                                 </div>
                             </div>
 
@@ -208,8 +258,10 @@ const Webhook = () => {
                                 </div>
                                 <div className='flex flex-col gap-1'>
                                     <p className='text-xs text-gray-600'>Failed Deliveries</p>
-                                    <p className='font-bold'>12</p>
-                                    <p className='text-xs text-gray-600'>0.1% failure rate</p>
+                                    <p className='font-bold'>{infoCard.failDelivery}</p>
+                                    <p className='text-xs text-gray-600'>
+                                        {(infoCard.failDelivery / infoCard.totalDelivery) * 100}% failure rate
+                                    </p>
                                 </div>
                             </div>
                         </section>
@@ -335,24 +387,26 @@ const Webhook = () => {
                                             <tr>
                                                 <th className='text-left text-xs font-semibold px-3 py-3 text-black'>Title</th>
                                                 <th className='text-left text-xs font-semibold px-3 py-3 text-black'>Status</th>
-                                                <th className='text-left text-xs font-semibold px-3 py-3 text-black'>Response</th>
+                                                <th className='text-left text-xs font-semibold px-3 py-3 text-black'>Status Code</th>
                                                 <th className='text-left text-xs font-semibold px-3 py-3 text-black'>Timestamp</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {
-                                                Array.from({ length: 10 }).map((_, index) => (
-                                                    <tr key={index} className='border-b border-gray-100'>
-                                                        <td className='px-3 py-2'>Webhook {index + 1}</td>
-                                                        <td className='px-3 py-2'>
-                                                            <span className={`badge ${index % 2 === 0 ? 'badge-green' : 'badge-red'}`}>
-                                                                {index % 2 === 0 ? 'Success' : 'Failed'}
-                                                            </span>
-                                                        </td>
-                                                        <td className='px-3 py-2'>200 OK</td>
-                                                        <td className='px-3 py-2'>2024-06-01 12:34:56</td>
-                                                    </tr>
-                                                ))
+                                                logs.map((l, index) => {
+                                                    return (
+                                                        <tr key={l._id} className='border-b border-gray-100'>
+                                                            <td className='px-3 py-2'>{l.webhook_id.webhook_name}</td>
+                                                            <td className='px-3 py-2'>
+                                                                <span className={`badge ${l.status === true ? 'badge-green' : 'badge-red'}`}>
+                                                                    {l.status === true ? 'Success' : 'Failed'}
+                                                                </span>
+                                                            </td>
+                                                            <td className='px-3 py-2'>{l.status_code}</td>
+                                                            <td className='px-3 py-2 text-xs'>{l.createdAt}</td>
+                                                        </tr>
+                                                    )
+                                                })
                                             }
                                         </tbody>
                                     </table>

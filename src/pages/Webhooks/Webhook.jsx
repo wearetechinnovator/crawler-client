@@ -38,10 +38,13 @@ const Webhook = () => {
     const [confirmDialog, setConfirmDialog] = useState(false);
     const [hookId, setHookId] = useState(null) // Store Webhook id;
     const [logs, setLogs] = useState([]);
-    const [infoCard, setInfoCard] = useState({
+    const [infoCard, setInfoCard] = useState({ // All Report Store
         totalDelivery: 0,
         successDelivery: 0,
-        failDelivery: 0
+        failDelivery: 0,
+        activeHooks: 0,
+        successPercentage: 0,
+        failPercentage: 0
     });
 
 
@@ -117,6 +120,32 @@ const Webhook = () => {
         })()
     }, [])
 
+    // Get Reports
+    useEffect(() => {
+        (async () => {
+            try {
+                const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/get-report?propertyId=${propertyId}`;
+                const req = await fetch(URL, {
+                    headers: {
+                        "Content-Type": 'application/json',
+                        "x-crawler": token
+                    }
+                })
+                const res = await req.json();
+                if (req.status !== 200 || res.err) {
+                    showToast({ message: res.err, type: 'error' });
+                    return;
+                }
+
+                setInfoCard(res)
+
+            } catch (err) {
+                return toast({ message: "Something went wrong, Logs not fetch", status: 'error' })
+            }
+        })()
+    }, [])
+
+
     // Delete Hook
     const deleteHook = async () => {
         try {
@@ -150,6 +179,7 @@ const Webhook = () => {
         }
     }
 
+
     const searchWebHook = (e) => {
         const text = e.target.value;
         if (text === "") {
@@ -178,7 +208,6 @@ const Webhook = () => {
                     if (v) {
                         deleteHook();
                     }
-
                     setConfirmDialog(false)
                 }}
             />
@@ -222,7 +251,7 @@ const Webhook = () => {
                                 <div className='flex flex-col gap-1'>
                                     <p className='text-xs text-gray-600'>Total Webhooks</p>
                                     <p className='font-bold'>
-                                        {webhooks.filter(w => w.status === "true").length}
+                                        {infoCard.activeHooks}
                                     </p>
                                     <p className='text-xs text-gray-600'>Active End Points</p>
                                 </div>
@@ -247,7 +276,7 @@ const Webhook = () => {
                                     <p className='text-xs text-gray-600'>Successful Deliveries</p>
                                     <p className='font-bold'>{infoCard.successDelivery}</p>
                                     <p className='text-xs text-gray-600'>
-                                        {(infoCard.successDelivery / infoCard.totalDelivery) * 100}% success rate
+                                        {infoCard.successPercentage}% success rate
                                     </p>
                                 </div>
                             </div>
@@ -260,7 +289,7 @@ const Webhook = () => {
                                     <p className='text-xs text-gray-600'>Failed Deliveries</p>
                                     <p className='font-bold'>{infoCard.failDelivery}</p>
                                     <p className='text-xs text-gray-600'>
-                                        {(infoCard.failDelivery / infoCard.totalDelivery) * 100}% failure rate
+                                        {infoCard.failPercentage}% failure rate
                                     </p>
                                 </div>
                             </div>
@@ -294,7 +323,9 @@ const Webhook = () => {
                                                         </div>
                                                         <div className='flex flex-col gap-1'>
                                                             <p className='text-sm font-semibold text-on-surface'>{w.webhook_name}</p>
-                                                            <p className='text-xs text-gray-500'>{w.webhook_url}</p>
+                                                            <p className='text-xs text-gray-500 max-w-50 truncate text-ellipsis'>
+                                                                {w.webhook_url}
+                                                            </p>
                                                         </div>
                                                     </div>
                                                     <div className='ml-4 flex items-center gap-2'>

@@ -35,12 +35,16 @@ import { MdOutlineHPlusMobiledata } from "react-icons/md";
 import { FaRegSave } from "react-icons/fa";
 import { IoEyeOff } from "react-icons/io5";
 import { IoArrowBackOutline } from "react-icons/io5";
+import { TiFlowMerge } from "react-icons/ti";
+import { RxDragHandleDots2 } from "react-icons/rx";
 
 
 
 
 
 
+
+const MULTI_FIELDS = ['select', 'multi-select', 'radio', 'checkbox'];
 const HTTP_METHOD = ['post', 'patch', 'put'];
 const AddWebhook = ({ mode }) => {
     const token = Cookies.get("crawlid");
@@ -51,7 +55,8 @@ const AddWebhook = ({ mode }) => {
     const [loading, setLoading] = useState(false);
     const [secretShow, setSecretShow] = useState(true);
     const [payloadData, setPayloadData] = useState({
-        field_name: '', type: 'string', is_required: 'no', default: '', index: null
+        field_name: '', type: 'text', is_required: 'no', placeholder: '',
+        index: null, field_label: '', set_of_value: ""
     })
     const [payloadPreview, setPayloadPreview] = useState({})
     const [headerData, setHeaderData] = useState({
@@ -61,10 +66,11 @@ const AddWebhook = ({ mode }) => {
         webhook_name: '', description: '', status: 'true',
         webhook_url: '', http_method: 'post', payload_format: 'json',
         authentication_type: 'signature', secret_token: '', signature_header_name: 'X-CrawlBot',
-        payload: [], header: []
+        payload: [], header: [], form_flow: '1'
     })
     const [payloadDrawer, setPayloadDrawer] = useState(false);
     const [headerDrawer, setHeaderDrawer] = useState(false);
+    const [dragIndex, setDragIndex] = useState(null);
 
 
 
@@ -105,6 +111,27 @@ const AddWebhook = ({ mode }) => {
             return;
         }
 
+        if (payloadData.field_label === "") {
+            setPayloadData({ ...payloadData, field_label: null });
+            return;
+        }
+
+        if (payloadData.type === "") {
+            setPayloadData({ ...payloadData, type: null });
+            return;
+        }
+
+        if (MULTI_FIELDS.includes(payloadData.type) && payloadData.set_of_value === "") {
+            setPayloadData({ ...payloadData, set_of_value: null });
+            return;
+        }
+
+        if (payloadData.placeholder === "") {
+            setPayloadData({ ...payloadData, placeholder: null });
+            return;
+        }
+
+
         if (payloadData.index === null) {
             setData(prev => ({
                 ...prev,
@@ -123,8 +150,11 @@ const AddWebhook = ({ mode }) => {
 
         if (payloadData.index !== null) setPayloadDrawer(false);
 
+        console.log(payloadData);
+
         setPayloadData({
-            field_name: '', type: 'string', is_required: 'no', default: '', index: null
+            field_name: '', type: 'string', is_required: 'no', placeholder: '',
+            index: null, field_label: '', set_of_value: ""
         });
     };
 
@@ -327,6 +357,23 @@ const AddWebhook = ({ mode }) => {
     const testWebhook = async () => {
 
     }
+
+
+    const handleDrop = (dropIndex) => {
+        if (dragIndex === null || dragIndex === dropIndex) return;
+
+        const newPayload = [...data.payload];
+
+        const draggedItem = newPayload.splice(dragIndex, 1)[0];
+        newPayload.splice(dropIndex, 0, draggedItem);
+
+        setData((prev) => ({
+            ...prev,
+            payload: newPayload,
+        }));
+
+        setDragIndex(null);
+    };
 
 
 
@@ -677,15 +724,17 @@ const AddWebhook = ({ mode }) => {
                                 </button>
                             </div>
 
-                            {/* Table Close here */}
+                            {/* Table Start here */}
                             <div className='w-full overflow-x-auto text-xs mt-6'>
                                 <table className='webhook__payload__table'>
                                     <thead className='bg-gray-100'>
                                         <tr>
+                                            <td width={'3%'}></td>
+                                            <td className='font-semibold'>Field Label</td>
                                             <td className='font-semibold'>Field Name</td>
                                             <td className='font-semibold'>Type</td>
                                             <td className='font-semibold'>Required</td>
-                                            <td className='font-semibold'>Default Value</td>
+                                            <td className='font-semibold'>Placeholde / Question</td>
                                             <td className='font-semibold' align='center'>Action</td>
                                         </tr>
                                     </thead>
@@ -693,19 +742,30 @@ const AddWebhook = ({ mode }) => {
                                         {
                                             data.payload?.map((p, index) => {
                                                 return (
-                                                    <tr key={p.field_name + index}>
+                                                    <tr
+                                                        key={p.field_name + index}
+                                                        draggable
+                                                        onDragStart={() => setDragIndex(index)}
+                                                        onDragOver={(e) => e.preventDefault()}
+                                                        onDrop={() => handleDrop(index)}
+                                                        onDragEnd={() => setDragIndex(null)}
+                                                        className={dragIndex === index ? "cursor-grabing " : "cursor-grab payload-tr"}
+
+                                                    >
+                                                        <td><RxDragHandleDots2/></td>
+                                                        <td>{p.field_label}</td>
                                                         <td>{p.field_name}</td>
                                                         <td>
-                                                            <span className={`badge  ${p.type === 'string' ? 'badge-blue' : 'badge-yellow'}`}>
+                                                            <span className={`capitalize badge badge-blue`}>
                                                                 {p.type}
                                                             </span>
                                                         </td>
                                                         <td>
-                                                            <span className={`badge  ${p.is_required === 'yes' ? 'badge-green' : 'badge-red'}`}>
+                                                            <span className={`capitalize badge  ${p.is_required === 'yes' ? 'badge-green' : 'badge-red'}`}>
                                                                 {p.is_required}
                                                             </span>
                                                         </td>
-                                                        <td>{p.default || '-'}</td>
+                                                        <td>{p.placeholder || '-'}</td>
                                                         <td align='center'>
                                                             <div className='flex items-center justify-center gap-4'>
                                                                 <div className='cursor-pointer'
@@ -736,9 +796,20 @@ const AddWebhook = ({ mode }) => {
                                     </tbody>
                                 </table>
                             </div>
-                            <div>
-                                <RiInformation2Fill className='inline mr-1 text-gray-400' size={13} />
-                                <p className='text-[11px] mt-2 text-gray-500 inline'>At least one field is rquired</p>
+                            <div className="space-y-1 mt-2">
+                                <div className="flex items-center gap-1">
+                                    <RiInformation2Fill className="text-gray-400" size={13} />
+                                    <p className="text-[11px] text-gray-500">
+                                        At least one field is required.
+                                    </p>
+                                </div>
+
+                                <div className="flex items-center gap-1">
+                                    <RiInformation2Fill className="text-gray-400" size={13} />
+                                    <p className="text-[11px] text-gray-500">
+                                        Drag and drop rows to change the order of the form fields.
+                                    </p>
+                                </div>
                             </div>
 
                             {/* Code Preview*/}
@@ -773,6 +844,75 @@ const AddWebhook = ({ mode }) => {
                                 <p className='text-xs text-gray-600'>
                                     This is the sample payload based on the schema above
                                 </p>
+                            </div>
+                        </section>
+
+                        {/* Form Flow */}
+                        <section className='section__card'>
+                            <div className='flex items-center gap-2'>
+                                <div className='w-7 h-7 bg-blue-50 p-1 flex items-center justify-center rounded'>
+                                    <TiFlowMerge className='text-blue-500' size={16} />
+                                </div>
+                                <p className='text-sm font-semibold'>Form Flow</p>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+                                <div className='w-full'>
+                                    <p className='text-xs font-semibold'>
+                                        Select how this field will be displayed to users *
+                                    </p>
+
+                                    <div className="mt-3 flex items-start gap-2">
+                                        <input
+                                            type="radio"
+                                            name="formFlow"
+                                            id="formFlow1"
+                                            value="0"
+                                            checked={data.form_flow === "0"}
+                                            onChange={(e) =>
+                                                setData({
+                                                    ...data,
+                                                    form_flow: e.target.value,
+                                                })
+                                            }
+                                        />
+
+                                        <label htmlFor='formFlow1'>
+                                            <p className="text-xs font-semibold">
+                                                One Question at a Time
+                                            </p>
+                                            <p className="text-[10px] text-gray-500">
+                                                Display one question at a time for a guided experience.
+                                            </p>
+                                        </label>
+                                    </div>
+
+                                    {/* Entier form */}
+                                    <div className="mt-3 flex items-start gap-2">
+                                        <input
+                                            type="radio"
+                                            name="formFlow"
+                                            id="formFlow2"
+                                            value="1"
+                                            checked={data.form_flow === "1"}
+                                            onChange={(e) =>
+                                                setData({
+                                                    ...data,
+                                                    form_flow: e.target.value,
+                                                })
+                                            }
+                                        />
+
+                                        <label htmlFor='formFlow2'>
+                                            <p className="text-xs font-semibold">Show Entire Form</p>
+                                            <p className="text-[10px] text-gray-500">
+                                                Display all questions together in a single form.
+                                            </p>
+                                        </label>
+                                    </div>
+                                </div>
+
+
                             </div>
                         </section>
 
@@ -916,13 +1056,34 @@ const AddWebhook = ({ mode }) => {
 
                     <div className="flex flex-col gap-4 overflow-y-auto px-4 py-2">
                         <div className="flex flex-col gap-1.5">
+                            <label htmlFor="field-label" className="text-sm font-medium">
+                                Field Label
+                            </label>
+                            <input
+                                id="field-label"
+                                type="text"
+                                placeholder="e.g. Batch Number"
+                                value={payloadData.field_label}
+                                onChange={(e) => setPayloadData({ ...payloadData, field_label: e.target.value })}
+                                className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                            />
+                            {
+                                payloadData.field_label === null && (
+                                    <small className='text-xs text-red-400 italic'>
+                                        *Field label is required
+                                    </small>
+                                )
+                            }
+                        </div>
+
+                        <div className="flex flex-col gap-1.5">
                             <label htmlFor="field-name" className="text-sm font-medium">
                                 Field Name
                             </label>
                             <input
                                 id="field-name"
                                 type="text"
-                                placeholder="e.g. Batch Number"
+                                placeholder="e.g. batch_number"
                                 value={payloadData.field_name}
                                 onChange={(e) => setPayloadData({ ...payloadData, field_name: e.target.value })}
                                 className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -938,16 +1099,23 @@ const AddWebhook = ({ mode }) => {
 
                         <div className="flex flex-col gap-1.5">
                             <label htmlFor="default-value" className="text-sm font-medium">
-                                Default Value
+                                Placeholder / Question
                             </label>
                             <input
-                                id="default-value"
+                                id="Placeholder"
                                 type="text"
-                                placeholder="Optional"
-                                value={payloadData.default}
-                                onChange={(e) => setPayloadData({ ...payloadData, default: e.target.value })}
+                                placeholder="e.g. Please enter batch number"
+                                value={payloadData.placeholder}
+                                onChange={(e) => setPayloadData({ ...payloadData, placeholder: e.target.value })}
                                 className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
                             />
+                            {
+                                payloadData.placeholder === null && (
+                                    <small className='text-xs text-red-400 italic'>
+                                        *Placeholder is required
+                                    </small>
+                                )
+                            }
                         </div>
 
                         <div className="flex flex-col gap-1.5">
@@ -960,10 +1128,53 @@ const AddWebhook = ({ mode }) => {
                                 onChange={(e) => setPayloadData({ ...payloadData, type: e.target.value })}
                                 className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
                             >
-                                <option value="string">String</option>
+                                <option value="text">Text</option>
                                 <option value="number">Number</option>
+                                <option value="date">Date</option>
+                                <option value="time">Time</option>
+                                <option value="date-time">Date Time</option>
+                                <option value="file">File</option>
+                                <option value="select">Select</option>
+                                <option value="multi-select">Multi Select</option>
+                                <option value="checkbox">Checkbox</option>
+                                <option value="radio">Radio</option>
                             </select>
                         </div>
+                        {
+                            MULTI_FIELDS.includes(payloadData.type) && (
+                                <div className="flex flex-col gap-1.5">
+                                    <label htmlFor="default-value" className="text-sm font-medium">
+                                        Data Set
+                                    </label>
+
+                                    <textarea
+                                        id="default-value"
+                                        placeholder={`One value per line
+Example:
+Option 1
+Option 2
+Option 3`}
+                                        value={payloadData.set_of_value}
+                                        onChange={(e) =>
+                                            setPayloadData({
+                                                ...payloadData,
+                                                set_of_value: e.target.value,
+                                            })
+                                        }
+                                        rows={4}
+                                        className="min-h-[100px] rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm outline-none resize-y focus-visible:ring-1 focus-visible:ring-ring"
+                                    />
+
+                                    {
+                                        payloadData.set_of_value === null && (
+                                            <small className='text-xs text-red-400 italic'>
+                                                *Set of Value is required
+                                            </small>
+                                        )
+                                    }
+                                </div>
+                            )
+                        }
 
                         <div className="flex flex-col gap-1.5">
                             <label htmlFor="required" className="text-sm font-medium">

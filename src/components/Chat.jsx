@@ -12,6 +12,7 @@ import Cookies from 'js-cookie';
 import gemini from '../assets/img/gemini.svg';
 import ReactMarkdown from "react-markdown";
 import { useSelector } from 'react-redux';
+import DynamicForm from './DynamicForm';
 
 
 
@@ -39,6 +40,7 @@ const Chat = () => {
     const property = useSelector((state) => state.property.properties.find(
         (p) => p._id.toString() === propertyId?.toString()
     ));
+    const [dynamicFormFields, setDynamicFormFields] = useState({})
 
 
 
@@ -48,7 +50,6 @@ const Chat = () => {
             chatBodyRef.current.scrollTop = chatBodyRef.current.scrollHeight;
         }
     }, [chats, loading]);
-
 
     // Save to Session storage
     useEffect(() => {
@@ -110,13 +111,25 @@ const Chat = () => {
                 showToast({ message: res.err, type: 'error' });
             }
 
-            await typeMessage(res.data);
+            if (res.type === "msg") {
+                await typeMessage(res.data);
+                return;
+            }
+
+            setChats((pv) => [
+                ...pv,
+                { type: "form", chat: res.data }
+            ]);
+
+            setDynamicFormFields(res.data)
+
         } catch (error) {
             showToast({ message: "Something went wrong!", type: 'error' });
         } finally {
             setLoading(false);
         }
     }
+
 
 
 
@@ -166,6 +179,8 @@ const Chat = () => {
                                                     </ReactMarkdown>
                                                 </div>
                                             </div>
+                                        ) : c.type === "form" ? (
+                                            <DynamicForm data={c.chat || []} />
                                         ) : (
                                             <div className='user__chat'>
                                                 <div className='content'>{c.chat}</div>
@@ -176,7 +191,6 @@ const Chat = () => {
                                     )
                                 })
                             }
-
                         </div>
 
                         <div className="chat__footer">

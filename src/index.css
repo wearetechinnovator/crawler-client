@@ -716,3 +716,52 @@ main {
 .section__card {
   @apply w-full mt-3 bg-white border border-gray-100 rounded-lg shadow p-4;
 }
+
+.payload-tr:hover {
+  @apply bg-gray-50
+}
+
+.auto__form-field input {
+  padding: 6px 12px;
+  border-radius: 5px;
+  border-color: #E5E7EB;
+}
+
+.auto__form-label {
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.auto__form-btn {
+  padding: 6px 23px;
+  font-size: 14px;
+  line-height: normal;
+  display: inline-block;
+}
+
+/* .auto__form-label label {
+  position: absolute;
+  top: -9px;
+  left: 12px;
+  background-color: #fff;
+} */
+
+.css-13cymwt-control{
+  min-height: auto !important;
+}
+.select__value-container, .css-hlgwow{
+  padding: 0 8px !important;
+}
+.select__input-container, .css-19bb58m{
+  padding-bottom: 0 !important;
+  padding-top: 0 !important;
+}
+.select__indicator, .css-15lsz6c-indicatorContainer{
+  padding: 4px !important;
+}
+
+
+
+
+
+

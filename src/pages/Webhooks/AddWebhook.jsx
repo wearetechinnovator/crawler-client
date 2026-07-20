@@ -12,7 +12,6 @@ import {
     DrawerFooter,
     DrawerHeader,
     DrawerTitle,
-    DrawerTrigger,
 } from "@/components/ui/drawer";
 import { useNavigate, useParams } from 'react-router-dom';
 import useToast from '@/hooks/useToast';
@@ -43,7 +42,10 @@ import { RxDragHandleDots2 } from "react-icons/rx";
 
 
 
-
+const INPUT_FIELDS = [
+    "text", "number", "date", "time", "date-time", "file",
+    "select", "multi-select", "checkbox", "radio"
+];
 const MULTI_FIELDS = ['select', 'multi-select', 'radio', 'checkbox'];
 const HTTP_METHOD = ['post', 'patch', 'put'];
 const AddWebhook = ({ mode }) => {
@@ -56,7 +58,8 @@ const AddWebhook = ({ mode }) => {
     const [secretShow, setSecretShow] = useState(true);
     const [payloadData, setPayloadData] = useState({
         field_name: '', type: 'text', is_required: 'no', placeholder: '',
-        index: null, field_label: '', set_of_value: ""
+        index: null, field_label: '', set_of_value: "", file_type: '', file_size: null,
+        min_date: null, max_date: null, min_len: null, max_len: null
     })
     const [payloadPreview, setPayloadPreview] = useState({})
     const [headerData, setHeaderData] = useState({
@@ -105,6 +108,7 @@ const AddWebhook = ({ mode }) => {
         })()
     }, [mode])
 
+    
     const addPayloadData = () => {
         if (payloadData.field_name === "") {
             setPayloadData({ ...payloadData, field_name: null });
@@ -150,11 +154,11 @@ const AddWebhook = ({ mode }) => {
 
         if (payloadData.index !== null) setPayloadDrawer(false);
 
-        console.log(payloadData);
 
         setPayloadData({
             field_name: '', type: 'string', is_required: 'no', placeholder: '',
-            index: null, field_label: '', set_of_value: ""
+            index: null, field_label: '', set_of_value: "", file_type: '', file_size: null,
+            min_date: null, max_date: null, min_len: null, max_len: null
         });
     };
 
@@ -357,7 +361,6 @@ const AddWebhook = ({ mode }) => {
     const testWebhook = async () => {
 
     }
-
 
     const handleDrop = (dropIndex) => {
         if (dragIndex === null || dragIndex === dropIndex) return;
@@ -752,7 +755,7 @@ const AddWebhook = ({ mode }) => {
                                                         className={dragIndex === index ? "cursor-grabing " : "cursor-grab payload-tr"}
 
                                                     >
-                                                        <td><RxDragHandleDots2/></td>
+                                                        <td><RxDragHandleDots2 /></td>
                                                         <td>{p.field_label}</td>
                                                         <td>{p.field_name}</td>
                                                         <td>
@@ -1128,16 +1131,13 @@ const AddWebhook = ({ mode }) => {
                                 onChange={(e) => setPayloadData({ ...payloadData, type: e.target.value })}
                                 className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
                             >
-                                <option value="text">Text</option>
-                                <option value="number">Number</option>
-                                <option value="date">Date</option>
-                                <option value="time">Time</option>
-                                <option value="date-time">Date Time</option>
-                                <option value="file">File</option>
-                                <option value="select">Select</option>
-                                <option value="multi-select">Multi Select</option>
-                                <option value="checkbox">Checkbox</option>
-                                <option value="radio">Radio</option>
+                                {
+                                    INPUT_FIELDS.map(f => (
+                                        <option value={f}>
+                                            {f.replace(/-/g, " ").replace(/\b\w/g, (char) => char.toUpperCase())}
+                                        </option>
+                                    ))
+                                }
                             </select>
                         </div>
                         {
@@ -1149,11 +1149,7 @@ const AddWebhook = ({ mode }) => {
 
                                     <textarea
                                         id="default-value"
-                                        placeholder={`One value per line
-Example:
-Option 1
-Option 2
-Option 3`}
+                                        placeholder={"One value per line  Example:\nOption 1\nOption 2\nOption 3"}
                                         value={payloadData.set_of_value}
                                         onChange={(e) =>
                                             setPayloadData({
@@ -1162,7 +1158,7 @@ Option 3`}
                                             })
                                         }
                                         rows={4}
-                                        className="min-h-[100px] rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm outline-none resize-y focus-visible:ring-1 focus-visible:ring-ring"
+                                        className="min-h-25 rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm outline-none resize-y focus-visible:ring-1 focus-visible:ring-ring"
                                     />
 
                                     {
@@ -1190,6 +1186,116 @@ Option 3`}
                                 <option value="no">No</option>
                             </select>
                         </div>
+
+                        {
+                            payloadData.type === "file" && (
+                                <>
+                                    <div className="flex flex-col gap-1.5">
+                                        <label htmlFor="fileType" className="text-sm font-medium">
+                                            File Types <span className='text-[11px] text-gray-600'>Separate using coma( , )</span>
+                                        </label>
+                                        <input
+                                            id="fileType"
+                                            type="text"
+                                            placeholder="e.g: jpg, png, jpeg, pdf"
+                                            value={payloadData.file_type}
+                                            onChange={(e) => setPayloadData({ ...payloadData, file_type: e.target.value })}
+                                            className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                        />
+                                    </div>
+                                    <div className="flex flex-col gap-1.5">
+                                        <label htmlFor="fileSize" className="text-sm font-medium">
+                                            Max File Size <span className='text-[11px] text-gray-600'>In KB</span>
+                                        </label>
+                                        <input
+                                            id="fileSize"
+                                            type="text"
+                                            placeholder="e.g: 200"
+                                            value={payloadData.file_size}
+                                            onChange={(e) => setPayloadData({ ...payloadData, file_size: e.target.value })}
+                                            className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                        />
+                                    </div>
+                                </>
+                            )
+                        }
+
+
+                        {
+                            //#region Min&Max Validation
+                        }
+                        {
+                            !['radio', 'select', 'multi-select', 'file', 'checkbox'].includes(payloadData.type) && (
+                                <>
+                                    <div className="flex flex-col gap-1.5">
+                                        <label htmlFor="minSize" className="text-sm font-medium">
+                                            Min {
+                                                (payloadData.type === 'text' || payloadData.type === 'number') ? 'Len' :
+                                                    payloadData.type === 'date' ? 'Date' : payloadData.type === 'time' ?
+                                                        'Time' : payloadData.type === 'date-time' ? "Date Time" : ''
+                                            }
+                                        </label>
+
+                                        <input
+                                            id="minSize"
+                                            type={
+                                                (payloadData.type === 'text' || payloadData.type === 'number') ? 'number' :
+                                                    payloadData.type === 'date' ? 'date' : payloadData.type === 'time' ?
+                                                        'time' : payloadData.type === 'date-time' ? "datetime-local" : 'text'
+                                            }
+                                            value={payloadData.min}
+                                            onChange={(e) => {
+                                                const obj = {};
+                                                if (payloadData.type === 'text' || payloadData.type === 'number') {
+                                                    obj.min_len = e.target.value;
+                                                } else {
+                                                    obj.min_date = e.target.value;
+                                                }
+
+                                                setPayloadData({
+                                                    ...payloadData,
+                                                    ...obj
+                                                })
+                                            }}
+                                            className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                        />
+                                    </div>
+                                    <div className="flex flex-col gap-1.5">
+                                        <label htmlFor="maxSize" className="text-sm font-medium">
+                                            Max {
+                                                (payloadData.type === 'text' || payloadData.type === 'number') ? 'Len' :
+                                                    payloadData.type === 'date' ? 'Date' : payloadData.type === 'time' ?
+                                                        'Time' : payloadData.type === 'date-time' ? "Date Time" : ''
+                                            }
+                                        </label>
+
+                                        <input
+                                            id="maxSize"
+                                            type={
+                                                (payloadData.type === 'text' || payloadData.type === 'number') ? 'number' :
+                                                    payloadData.type === 'date' ? 'date' : payloadData.type === 'time' ?
+                                                        'time' : payloadData.type === 'date-time' ? "datetime-local" : 'text'
+                                            }
+                                            value={payloadData.max}
+                                            onChange={(e) => {
+                                                const obj = {};
+                                                if (payloadData.type === 'text' || payloadData.type === 'number') {
+                                                    obj.max_len = e.target.value;
+                                                } else {
+                                                    obj.max_date = e.target.value;
+                                                }
+
+                                                setPayloadData({
+                                                    ...payloadData,
+                                                    ...obj
+                                                })
+                                            }}
+                                            className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                        />
+                                    </div>
+                                </>
+                            )
+                        }
                     </div>
 
                     <DrawerFooter className="flex-row justify-end gap-4 border-t">

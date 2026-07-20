@@ -116,12 +116,14 @@ const Chat = () => {
                 return;
             }
 
+            await typeMessage(res.data);
+
             setChats((pv) => [
                 ...pv,
-                { type: "form", chat: res.data }
+                { type: "form", chat: res.hook }
             ]);
 
-            setDynamicFormFields(res.data)
+            setDynamicFormFields(res.hook);
 
         } catch (error) {
             showToast({ message: "Something went wrong!", type: 'error' });

@@ -471,7 +471,8 @@
 }
 
 main {
-  @apply grow flex flex-col min-h-screen overflow-y-auto bg-[#F7F9FD] px-6 py-4;
+  @apply grow flex flex-col min-h-screen overflow-y-auto px-6 py-4;
+  background-color: #F0F0F1 !important;
 }
 
 .navbar {

@@ -252,18 +252,70 @@ const DynamicForm = ({ data }) => {
 
         const validationErrors = {};
         fields.forEach((field) => {
-            if (field.is_required === "yes") {
-                const value = formData[field.field_name];
+            const value = formData[field.field_name];
 
+            if (field.is_required === "yes") {
                 const isEmpty = value === undefined || value === null || value === "" ||
-                    (Array.isArray(value) && value.length === 0) || (value instanceof File === false &&
-                        typeof value === "object" &&
-                        value !== null &&
-                        Object.keys(value).length === 0);
+                    (Array.isArray(value) && value.length === 0) ||
+                    (value instanceof File === false && typeof value === "object" && value !== null && Object.keys(value).length === 0);
 
                 if (isEmpty) {
                     validationErrors[field.field_name] = `${field.field_label} is required`;
+                    return;
                 }
+            }
+
+            // Skip other validations if value is empty
+            if (value === undefined || value === null || value === "") {
+                return;
+            }
+
+            // Text / Number Length Validation
+            if (field.type === "text" || field.type === "number") {
+                const len = String(value).length;
+                let errType = (field.type === "text") ? "characters" : "digit";
+
+                if (field.min_len && len < Number(field.min_len)) {
+                    validationErrors[field.field_name] = `${field.field_label} must be at least ${field.min_len} ${errType}`;
+                } else if (field.max_len && len > Number(field.max_len)) {
+                    validationErrors[field.field_name] = `${field.field_label} must not exceed ${field.max_len} ${errType}`;
+                }
+            }
+
+            // Date Validation
+            if (field.type === "date") {
+                const selectedDate = new Date(value);
+
+                if (field.min_date) {
+                    const minDate = new Date(field.min_date);
+
+                    if (selectedDate < minDate) {
+                        validationErrors[field.field_name] = `${field.field_label} cannot be before ${field.min_date}`;
+                    }
+                }
+
+                if (field.max_date) {
+                    const maxDate = new Date(field.max_date);
+
+                    if (selectedDate > maxDate) {
+                        validationErrors[field.field_name] = `${field.field_label} cannot be after ${field.max_date}`;
+                    }
+                }
+            }
+
+            // Time Validation (expects HH:mm)
+            if (field.type === "time") {
+                if (field.min_time && value < field.min_time) {
+                    validationErrors[field.field_name] = `${field.field_label} cannot be before ${field.min_time}`;
+                }
+
+                if (field.max_time && value > field.max_time) {
+                    validationErrors[field.field_name] = `${field.field_label} cannot be after ${field.max_time}`;
+                }
+            }
+
+            if (field.type === "file") {
+
             }
         });
 
@@ -293,7 +345,6 @@ const DynamicForm = ({ data }) => {
                 return;
             }
 
-            console.log(res.msg)
             return;
 
         } catch (err) {
@@ -311,7 +362,7 @@ const DynamicForm = ({ data }) => {
     return (
         <form
             onSubmit={handleSubmit}
-            className="max-w-2xl mx-auto space-y-5 bg-white shadow p-4 border border-blue-100 text-xs rounded auto__form-field"
+            className="w-full mx-auto space-y-5 bg-white shadow p-4 border border-blue-100 text-xs rounded auto__form-field"
         >
             {fields?.map((field) => (
                 <div className="auto__form-label" key={field._id}>
@@ -326,7 +377,7 @@ const DynamicForm = ({ data }) => {
                     {renderField(field)}
 
                     {errors[field.field_name] && (
-                        <span className="text-xs text-red-500">
+                        <span className="text-[11px] text-red-500">
                             {errors[field.field_name]}
                         </span>
                     )}

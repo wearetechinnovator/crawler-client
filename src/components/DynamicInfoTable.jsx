@@ -1,0 +1,35 @@
+import React from 'react'
+
+
+
+// Payload like this;
+const test = {
+    name: 'soruav',
+    age: 25,
+    lagn: 'js',
+    address: 'khakurda'
+}
+export const DynamicInfoTable = ({ payload }) => {
+    return (
+        <div className='w-full shadow rounded bg-white p-1.5'>
+            <table className='w-full text-xs'>
+                {
+                    Object.keys(payload).map((k, _) => {
+                        return (
+                            <tr key={_} className='border border-blue-100'>
+                                <td className='p-1 w-[30%] border-r border-blue-100 font-semibold capitalize'>
+                                    {k}
+                                </td>
+                                <td className='w-[70%] pl-2'>
+                                    {payload[k]}
+                                </td>
+                            </tr>
+                        )
+                    })
+                }
+            </table>
+        </div>
+    )
+}
+
+export default DynamicInfoTable;

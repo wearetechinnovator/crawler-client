@@ -13,6 +13,7 @@ import gemini from '../assets/img/gemini.svg';
 import ReactMarkdown from "react-markdown";
 import { useSelector } from 'react-redux';
 import DynamicForm from './DynamicForm';
+import DynamicInfoTable from './DynamicInfoTable';
 
 
 
@@ -111,16 +112,18 @@ const Chat = () => {
                 showToast({ message: res.err, type: 'error' });
             }
 
+            console.log(res)
             if (res.type === "msg") {
                 await typeMessage(res.data);
                 return;
             }
 
-            await typeMessage(res.data);
 
+            await typeMessage(res.data);
             setChats((pv) => [
                 ...pv,
-                { type: "form", chat: res.hook }
+                { type: "form", chat: res.hook, payload: null } 
+                // if form submit then `payload` have data
             ]);
 
             setDynamicFormFields(res.hook);
@@ -164,12 +167,12 @@ const Chat = () => {
 
                         <div className="chat__body" ref={chatBodyRef}>
                             {
-                                chats?.map((c, _) => {
+                                chats?.map((c, index) => {
                                     return (
                                         c.type === "system" ? (
                                             <div className='system__chat'>
                                                 {
-                                                    (chats.length - 1 === _ && loading) ? (
+                                                    (chats.length - 1 === index && loading) ? (
                                                         <img src={gemini} className='h-12.5' />
                                                     ) : (
                                                         <SiGooglegemini className='gemini__icon' size={20} />
@@ -182,7 +185,24 @@ const Chat = () => {
                                                 </div>
                                             </div>
                                         ) : c.type === "form" ? (
-                                            <DynamicForm data={c.chat || []} />
+                                            (() => {
+                                                if (c.payload) {
+                                                    return <DynamicInfoTable payload={c.payload} />
+                                                } else {
+                                                    return <DynamicForm
+                                                        data={c.chat || []}
+                                                        onSubmit={(data) => {
+                                                            const {msg, payload} = data;
+                                                            typeMessage(msg);
+                                                            setChats(pv=>{
+                                                                const chats = [...pv];
+                                                                chats[index].payload = payload;
+                                                                return chats;
+                                                            })
+                                                        }}
+                                                    />
+                                                }
+                                            })()
                                         ) : (
                                             <div className='user__chat'>
                                                 <div className='content'>{c.chat}</div>

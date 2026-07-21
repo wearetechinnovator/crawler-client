@@ -5,7 +5,7 @@ import Cookies from 'js-cookie';
 
 
 
-const DynamicForm = ({ data }) => {
+const DynamicForm = ({ data, onSubmit }) => {
     const token = Cookies.get("crawlid");
     const [fields, setFields] = useState([]);
     const [formData, setFormData] = useState({});
@@ -42,6 +42,17 @@ const DynamicForm = ({ data }) => {
             handleChange(name, [...values, value]);
         }
     };
+
+    async function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+
+            reader.readAsDataURL(file);
+        });
+    }
 
     const renderField = (field) => {
         const options =
@@ -119,14 +130,15 @@ const DynamicForm = ({ data }) => {
                         className="border rounded p-2 w-full"
                         onChange={(e) => {
                             const file = e.target.files?.[0];
-                            if (!file) return;
-                            const reader = new FileReader();
-                            reader.onload = () => {
-                                const base64 = reader.result;
-                                handleChange(field.field_name, base64);
-                            };
+                            handleChange(field.field_name, file);
 
-                            reader.readAsDataURL(file);
+                            // if (!file) return;
+                            // const reader = new FileReader();
+                            // reader.onload = () => {
+                            //     const base64 = reader.result;
+                            // };
+
+                            // reader.readAsDataURL(file);
                         }
 
                         }
@@ -314,8 +326,44 @@ const DynamicForm = ({ data }) => {
                 }
             }
 
+            // File Validation
             if (field.type === "file") {
+                if (!(value instanceof File)) {
+                    validationErrors[field.field_name] = `${field.field_label} is not a valid file`;
+                    return;
+                }
 
+                const extension = value.name.split(".").pop().toLowerCase();
+                const mimeType = value.type.toLowerCase();
+                const sizeKB = value.size / 1024;
+
+                // Validate file type
+                if (field.file_type) {
+                    const allowedTypes = field.file_type.split(",").map(t => t.trim().toLowerCase());
+
+                    // jpg and jpeg should be treated as same
+                    const normalizedExtension = extension === "jpeg" ? "jpg" : extension;
+
+                    const isAllowed =
+                        allowedTypes.includes(normalizedExtension) ||
+                        allowedTypes.includes(extension) ||
+                        allowedTypes.includes(mimeType);
+
+                    if (!isAllowed) {
+                        validationErrors[field.field_name] = `${field.field_label} must be one of: ${allowedTypes.join(", ")}`;
+                        return;
+                    }
+                }
+
+                // Validate file size
+                if (field.file_size) {
+                    const maxSizeKB = Number(field.file_size);
+
+                    if (sizeKB > maxSizeKB) {
+                        validationErrors[field.field_name] = `${field.field_label} must not exceed ${maxSizeKB} KB`;
+                        return;
+                    }
+                }
             }
         });
 
@@ -327,6 +375,21 @@ const DynamicForm = ({ data }) => {
         setErrors({});
         try {
             setLoading(true);
+
+            const payload = { ...formData };
+            for (const field of fields) {
+                if (field.type === "file" && payload[field.field_name] instanceof File) {
+                    const file = payload[field.field_name];
+                    let ext = file.name.split(".")
+                    ext = ext[ext.length - 1];
+
+                    payload[field.field_name] = await fileToBase64(file);
+                    payload[`${field.field_name}_name`] = file.name;
+                    payload[`${field.field_name}_mimetype`] = file.type;
+                    payload[`${field.field_name}_ext`] = ext;
+                }
+            }
+
             const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/call-hook`;
             const req = await fetch(URL, {
                 method: 'POST',
@@ -336,19 +399,23 @@ const DynamicForm = ({ data }) => {
                 body: JSON.stringify({
                     token,
                     hook: data,
-                    result: formData
+                    result: payload
                 })
             })
             const res = await req.json();
             if (req.status !== 200 || res.err) {
-                console.log(res.err)
-                return;
+                return alert(res.err);
             }
 
+            onSubmit({
+                msg: "Form Successfully Submited",
+                payload
+            })
             return;
 
         } catch (err) {
             console.log(err)
+            alert("Something went wrong");
         } finally {
             setLoading(false);
         }

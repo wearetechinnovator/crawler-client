@@ -112,7 +112,6 @@ const Chat = () => {
                 showToast({ message: res.err, type: 'error' });
             }
 
-            console.log(res)
             if (res.type === "msg") {
                 await typeMessage(res.data);
                 return;

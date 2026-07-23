@@ -813,6 +813,7 @@ main {
   border-radius: 5px;
   margin-top: 5px;
   position: relative;
+  min-height: 570px;
 }
 
 .window__view .header {
@@ -856,12 +857,12 @@ main {
   border: 1px solid rgb(228, 227, 227);
 }
 
-input[type="color"]{
+input[type="color"] {
   width: 40px;
   height: 30px;
   border-radius: 20px;
-  border:none;
-  outline:none;
+  border: none;
+  outline: none;
   cursor: pointer;
 }
 
@@ -913,16 +914,17 @@ input[type="color"]{
 
 /* =============== [Input Range style Close] ================ */
 
-.btn__grp{
+.btn__grp {
   display: flex;
   align-items: center;
-  border:1px solid lightgrey;
+  border: 1px solid lightgrey;
   border-radius: 5px;
 }
-.btn__grp__child{
+
+.btn__grp__child {
   width: 100%;
-  padding:7px 10px;
-  border-right:1px solid lightgrey;
+  padding: 7px 10px;
+  border-right: 1px solid lightgrey;
   border-top: none;
   border-bottom: none;
   cursor: pointer;
@@ -932,19 +934,40 @@ input[type="color"]{
   gap: 5px;
   color: rgb(71, 70, 70);
 }
-.btn__grp .btn__grp__child:last-child{
+
+.btn__grp .btn__grp__child:last-child {
   border-right: none;
   border-left: none;
 }
-.btn__grp .btn__grp__child:first-child{
+
+.btn__grp .btn__grp__child:first-child {
   border-left: none;
 }
 
-.btn__grp__child.active{
+.btn__grp__child.active {
   background-color: rgba(190, 190, 255, 0.247);
   color: rgb(45, 45, 250);
   font-weight: 600;
 }
-.btn__grp__child svg{
+
+.btn__grp__child svg {
   /* font-size: 16px; */
+}
+
+.embed__intput__label {
+  font-size: 11px;
+  font-weight: 550;
+}
+
+/* Chrome, Safari, Edge, Opera */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
 }

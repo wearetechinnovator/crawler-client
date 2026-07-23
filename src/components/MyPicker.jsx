@@ -1,22 +1,27 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { PiPaintBucketBold } from "react-icons/pi";
 
 
 
-const MyPicker = ({ className, id = "myColorPicker" }) => {
-    const [color, setColor] = useState('#ffff')
+const MyPicker = ({ className, id = "myColorPicker", onChange, value }) => {
+    const [color, setColor] = useState('#ffff');
+
+
+    useEffect(()=>{
+        setColor(value)
+    },[value])
 
     return (
         <>
-            <div className='relative'>
+            <div className='relative' title='Choose Custom Color'>
                 <input
                     type="color"
                     className='invisible absolute w-0 h-0 z-0'
                     id={id}
                     value={color}
                     onChange={(e) => {
-                        console.log(e.target.value)
                         setColor(e.target.value)
+                        onChange?.(e.target.value);
                     }}
                 />
                 <label

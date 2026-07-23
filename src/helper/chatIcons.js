@@ -20,58 +20,58 @@ import { MdSubdirectoryArrowLeft } from "react-icons/md";
 const chatIcons = [
     {
         icon: CiChat1,
-        value: "icon-1",
+        value: CiChat1,
     },
     {
         icon: IoChatboxEllipsesOutline,
-        value: "icon-2",
+        value: IoChatboxEllipsesOutline,
     },
     {
         icon: VscRobot,
-        value: "icon-3",
+        value: VscRobot,
     },
     {
         icon: BsChatDots,
-        value: "icon-4",
+        value: BsChatDots,
     },
     {
         icon: BsChatText,
-        value: "icon-5",
+        value: BsChatText,
     },
     {
         icon: RiChatVoiceAiLine,
-        value: "icon-6",
+        value: RiChatVoiceAiLine,
     },
     {
         icon: GrChat,
-        value: "icon-7",
+        value: GrChat,
     },
 ];
 
 const sendIcons = [
     {
         icon: BsSend,
-        value: "send",
+        value: 'send-icon-1',
     },
     {
         icon: BsSendFill,
-        value: "send-fill",
+        value: 'send-icon-2',
     },
     {
         icon: BiMailSend,
-        value: "mail-send",
+        value: 'send-icon-3',
     },
     {
         icon: BsSendCheck,
-        value: "send-check",
+        value: 'send-icon-4',
     },
     {
         icon: RiCheckDoubleLine,
-        value: "double-check",
+        value: 'send-icon-5',
     },
     {
         icon: MdSubdirectoryArrowLeft,
-        value: "arrow-left",
+        value: 'send-icon-6',
     },
 ]
 

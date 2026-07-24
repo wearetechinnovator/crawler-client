@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Cookies from 'js-cookie';
 import { chatIcons, sendIcons } from '@/helper/chatIcons';
+import { motion } from "motion/react"
+
 
 import { BsChatLeft } from "react-icons/bs";
 import { BsRobot } from "react-icons/bs";
@@ -10,6 +12,8 @@ import { SiGooglegemini } from "react-icons/si";
 import { IoSendSharp } from "react-icons/io5";
 import { FaUser } from "react-icons/fa6";
 import { IoSearchOutline } from "react-icons/io5";
+import { useSelector } from 'react-redux';
+
 
 
 const ChatPreview = ({ settings }) => {
@@ -18,23 +22,30 @@ const ChatPreview = ({ settings }) => {
     const [chatOpen, setChatOpen] = useState(true);
     const [loading, setLoading] = useState(false);
     const chatBodyRef = useRef(null);
+    const property = useSelector((state) => state.property.properties.find(
+        (p) => p._id.toString() === propertyId.toString()
+    ));
 
     const [initMessage, setInitMessage] = useState('')
     const [suggestQ, setSuggestQ] = useState([]);
     const [inputBg, setInputBg] = useState('transparent');
-    const [ButtonIcon, setButtonIcon] = useState(null)
+    const [ButtonIcon, setButtonIcon] = useState(null);
+    const [LauncherIcon, setLauncherIcon] = useState(null);
+    const [animateData, setAnimateData] = useState({
+
+    })
 
 
 
     const [chatIconPreviewCls, setChatIconPreviewCls] = useState({
         position: 'absolute',
-        right: '10px',
-        bottom: '10px',
+        right: '30px',
+        bottom: '30px',
         zIndex: '9999',
-        width: '30px',
-        height: '30px',
+        width: '40px',
+        height: '40px',
         backgroundColor: '#0B1C30',
-        borderRadius: '5px',
+        borderRadius: '10px',
         color: 'white',
         display: 'flex',
         justifyContent: 'center',
@@ -47,39 +58,41 @@ const ChatPreview = ({ settings }) => {
     })
 
     const [chatMainCls, setChatMainCls] = useState({
-        width: "200px",
-        height: "250px",
+        width: "380px",
+        height: "450px",
         borderRadius: "10px",
         border: "1px solid lightgray",
         backgroundColor: "#FAFBFF",
         position: "absolute",
         right: "15px",
         bottom: "50px",
-        zIndex: 9999,
         boxShadow: "3px 3px 3px lightgrey",
         overflow: "hidden",
+        backgroundImage: ' url("/chat_bg.jpeg")',
+        backgroundSize: 'cover',
+        backgroundRepeat: 'no - repeat'
     })
 
     const [launcherIconCls, setLauncherIconCls] = useState({
         color: 'white',
-        fontSize: '18px'
+        fontSize: '20px',
     })
 
     const [chatHeaderCls, setChatHeaderCls] = useState({
         width: "100%",
-        padding: "5px",
+        padding: "15px",
         backgroundColor: "#0B1C30",
         borderTopLeftRadius: "7px",
         borderTopRightRadius: "7px",
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        fontSize: '13px',
+        // fontSize: '13px',
         color: 'white'
     })
 
     const [chatBody, setChatBody] = useState({
-        padding: "5px",
+        padding: "15px",
         display: "flex",
         flexDirection: "column",
         gap: "15px",
@@ -91,11 +104,11 @@ const ChatPreview = ({ settings }) => {
 
     const [systemChatContent, setSystemChatContent] = useState({
         maxWidth: "90%",
-        padding: "5px",
+        padding: "10px",
         borderRadius: '25px',
         borderTopLeftRadius: '0px',
         border: "1px solid rgba(211, 211, 211, 0.5)",
-        fontSize: "10px",
+        fontSize: "12px",
         textWrap: 'wrap',
         backgroundColor: 'white',
         color: 'black'
@@ -103,11 +116,11 @@ const ChatPreview = ({ settings }) => {
 
     const [userChatContent, setUserChatContent] = useState({
         maxWidth: "90%",
-        padding: "5px",
+        padding: "10px",
         borderRadius: '25px',
         borderTopRightRadius: '0px',
         border: "1px solid rgba(211, 211, 211, 0.5)",
-        fontSize: "10px",
+        fontSize: "12px",
         textWrap: 'wrap',
         backgroundColor: 'white',
         color: 'black'
@@ -122,7 +135,7 @@ const ChatPreview = ({ settings }) => {
         bottom: 0,
         right: 0,
         width: "100%",
-        padding: "5px",
+        padding: "12px",
         backgroundColor: "white",
         borderBottomLeftRadius: "7px",
         borderBottomRightRadius: "7px",
@@ -160,12 +173,12 @@ const ChatPreview = ({ settings }) => {
                         break;
 
                     case "top-left":
-                        iconStyle.top = `${offset01}px`;
+                        iconStyle.top = `${Number(offset01)}px`;
                         iconStyle.left = `${offset02}px`;
                         break;
 
                     case "top-right":
-                        iconStyle.top = `${offset01}px`;
+                        iconStyle.top = `${Number(offset01)}px`;
                         iconStyle.right = `${offset02}px`;
                         break;
 
@@ -178,20 +191,20 @@ const ChatPreview = ({ settings }) => {
             if (settings?.launcher_button_size) {
                 switch (settings.launcher_button_size) {
                     case 'large':
+                        iconStyle.width = `${60}px`;
+                        iconStyle.height = `${60}px`;
+                        break;
+                    case 'medium':
                         iconStyle.width = `${40}px`;
                         iconStyle.height = `${40}px`;
                         break;
-                    case 'medium':
+                    case 'small':
                         iconStyle.width = `${30}px`;
                         iconStyle.height = `${30}px`;
-                        break;
-                    case 'small':
-                        iconStyle.width = `${25}px`;
-                        iconStyle.height = `${25}px`;
                         break;
                     default:
-                        iconStyle.width = `${30}px`;
-                        iconStyle.height = `${30}px`;
+                        iconStyle.width = `${40}px`;
+                        iconStyle.height = `${40}px`;
                         break;
                 }
 
@@ -202,6 +215,10 @@ const ChatPreview = ({ settings }) => {
             }
             if (!settings?.launcher_button_shadow) {
                 iconStyle.boxShadow = 'none';
+            }
+
+            if (settings?.launcher_border_radius) {
+                iconStyle.borderRadius = `${settings?.launcher_border_radius}px`;
             }
 
 
@@ -245,6 +262,30 @@ const ChatPreview = ({ settings }) => {
                 }
             }
 
+            if (settings?.window_width) {
+                mainStyle.width = `${settings.window_width}px`
+            }
+
+            if (settings?.window_height) {
+                mainStyle.height = `${settings.window_height}px`
+            }
+
+            if (settings?.show_window_shadow) {
+                mainStyle.boxShadow = `3px 3px 3px lightgrey`
+            }
+            if (!settings?.show_window_shadow) {
+                mainStyle.boxShadow = `none`
+            }
+
+            if (settings?.show_window_bg_img) {
+                mainStyle.backgroundImage = 'url("/chat_bg.jpeg")'
+            }
+            if (!settings?.show_window_bg_img) {
+                mainStyle.backgroundImage = 'none'
+            }
+
+
+
             return mainStyle;
         })
 
@@ -259,16 +300,16 @@ const ChatPreview = ({ settings }) => {
             if (settings?.launcher_button_size) {
                 switch (settings.launcher_button_size) {
                     case 'large':
-                        iconStyle.fontSize = '25px'
+                        iconStyle.fontSize = '40px'
                         break;
                     case 'medium':
-                        iconStyle.fontSize = '19px'
+                        iconStyle.fontSize = '25px'
                         break;
                     case 'small':
-                        iconStyle.fontSize = '15px'
+                        iconStyle.fontSize = '20px'
                         break;
                     default:
-                        iconStyle.fontSize = '19px'
+                        iconStyle.fontSize = '25px'
                 }
 
             }
@@ -341,6 +382,11 @@ const ChatPreview = ({ settings }) => {
             setButtonIcon(() => icon.icon)
         }
 
+        if (settings?.launcher_button_icon) {
+            const icon = chatIcons.find(i => i.value === settings.launcher_button_icon);
+            setLauncherIcon(() => icon.icon)
+        }
+
         if (settings?.header_bg) {
             setChatHeaderCls({
                 ...chatHeaderCls,
@@ -407,6 +453,59 @@ const ChatPreview = ({ settings }) => {
         }
 
 
+        if (settings?.window_animation) {
+            switch (settings.window_animation) {
+                case 'fade':
+                    setAnimateData({
+                        initial: { opacity: 0 },
+                        animate: { opacity: 1 },
+                        transition: { duration: 0.6 }
+                    })
+                    break;
+
+                case 'slide':
+                    setAnimateData({
+                        initial: { x: -50, opacity: 0 },
+                        animate: { x: 0, opacity: 1 },
+                        transition: {
+                            duration: 0.2,
+                            ease: "easeOut",
+                        }
+                    })
+                    break;
+
+                case 'bounce':
+                    setAnimateData({
+                        initial: { scale: 0.8, y: -20, opacity: 0 },
+                        animate: { scale: 1, y: 0, opacity: 1 },
+                        transition: {
+                            type: "spring",
+                            stiffness: 350,
+                            damping: 8,
+                        }
+                    })
+                    break;
+
+                case 'none':
+                    setAnimateData({
+                        initial: { scale: 0.8, y: -20, opacity: 0 },
+                        animate: { scale: 1, y: 0, opacity: 1 },
+                        transition: {
+                            type: "spring",
+                            stiffness: 350,
+                            damping: 8,
+                        }
+                    })
+                    break;
+                default:
+                    setAnimateData({
+
+                    })
+                    break;
+            }
+        }
+
+
     }, [settings])
 
     return (
@@ -422,114 +521,126 @@ const ChatPreview = ({ settings }) => {
                     {/* Searchbox */}
                     <div className='search'>
                         <IoSearchOutline />
-                        <p>http://yourwebsite.com</p>
+                        <p>{property?.website_url}</p>
                     </div>
                 </div>
 
+
                 {/* Chat Preview */}
+                <div
 
-                {
-                    chatOpen && (
-                        <div style={chatMainCls}>
-                            <div style={chatHeaderCls}>
-                                <div className='flex items-center gap-4'>
-                                    <div className='w-7 h-7 rounded-md bg-[#004AC6] text-white grid place-items-center overflow-hidden'>
-                                        {
-                                            settings?.header_logo ? (
-                                                <img src={settings?.header_logo} />
-                                            ) : <BsRobot size={18} />
-                                        }
-                                    </div>
-                                    <div>
-                                        <h1 className='text-xs'>
-                                            {settings?.bot_name ? settings?.bot_name : 'CrawlBot AI'}
-                                        </h1>
-                                        <p className='text-[10px]'>
+                    className='chat__preview__body'>
+                    {
+                        chatOpen && (
+                            <motion.div
+                                initial={animateData.initial}
+                                animate={animateData.animate}
+                                transition={animateData.transition}
+                                style={chatMainCls}
+                            >
+                                <div style={chatHeaderCls}>
+                                    <div className='flex items-center gap-4'>
+                                        <div className='w-7 h-7 rounded-md bg-[#004AC6] text-white grid place-items-center overflow-hidden'>
                                             {
-                                                settings?.online_status && (
-                                                    <FaCircle size={7} className='text-green-600 inline mr-1 active__icon' />
-                                                )
+                                                settings?.header_logo ? (
+                                                    <img src={settings?.header_logo} />
+                                                ) : <BsRobot size={18} />
                                             }
-                                            {settings?.subtitle ? settings?.subtitle : 'Active'}
-                                        </p>
-                                    </div>
-                                </div>
-                                {
-                                    settings?.close_button && (
-                                        <button
-                                            className='text-white cursor-pointer p-2'
-                                            onClick={() => setChatOpen(false)}
-                                        >
-                                            <MdClose />
-                                        </button>
-                                    )
-                                }
-                            </div>
-
-
-                            <div style={chatBody} ref={chatBodyRef}>
-                                {
-                                    initMessage && (
-                                        <div className='system__chat'>
-                                            <SiGooglegemini className='gemini__icon' size={12} />
-                                            <div style={systemChatContent}>
-                                                {initMessage}
-                                            </div>
                                         </div>
-                                    )
-                                }
-
-                                <div className='user__chat'>
-                                    <div style={userChatContent}>Hello Earth</div>
-                                    <FaUser className='user__icon' size={12} />
-                                </div>
-                            </div>
-
-
-                            <div className='w-full flex items-center justify-end gap-1 flex-wrap absolute bottom-10 right-1 text-[10px]'>
-                                {
-                                    suggestQ.map((sq, index) => {
-                                        return (
-                                            <button key={index} className='cursor-pointer rounded border border-blue-400 text-blue-500 px-0.75'>
-                                                {sq}
+                                        <div>
+                                            <h1>
+                                                {settings?.bot_name ? settings?.bot_name : 'CrawlBot AI'}
+                                            </h1>
+                                            <p className='text-[10px]'>
+                                                {
+                                                    settings?.online_status && (
+                                                        <FaCircle size={7} className='text-green-600 inline mr-1 active__icon' />
+                                                    )
+                                                }
+                                                {settings?.subtitle ? settings?.subtitle : 'Active'}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    {
+                                        settings?.close_button && (
+                                            <button
+                                                className='text-white cursor-pointer p-2'
+                                                onClick={() => setChatOpen(false)}
+                                            >
+                                                <MdClose />
                                             </button>
                                         )
-                                    })
-                                }
-                            </div>
-                            <div style={chatFooterCls}>
-                                <div
-                                    style={{ backgroundColor: inputBg }}
-                                    className='w-full flex items-center justify-between border rounded-xl p-1 px-1.5 border-gray-200 focus-within:border-blue-500'>
-                                    <input type="text"
-                                        placeholder={settings?.place_holder_text ? settings?.place_holder_text : 'Ask a question...'}
-                                        className='border-none outline-none text-xs w-[90%]'
-                                        style={inputStyle}
-                                    />
-                                    <button
-                                        className='cursor-pointer text-blue-800'>
-                                        {ButtonIcon ? <ButtonIcon /> : <IoSendSharp size={15} />}
-                                    </button>
+                                    }
                                 </div>
-                            </div>
-                        </div>
-                    )
-                }
-                <div
-                    style={chatIconPreviewCls}
-                    className={`chat__icon__preview ${chatOpen && 'active'}`}
-                    onClick={() => setChatOpen(!chatOpen)}
-                >
-                    {
-                        settings?.launcher_button_icon ? (
-                            <settings.launcher_button_icon style={launcherIconCls} />
-                        ) : <BsChatLeft style={launcherIconCls} />
-                    }
 
+                                <div style={chatBody} ref={chatBodyRef}>
+                                    {
+                                        initMessage && (
+                                            <div className='system__chat'>
+                                                <SiGooglegemini className='gemini__icon' size={12} />
+                                                <div style={systemChatContent}>
+                                                    {initMessage}
+                                                </div>
+                                            </div>
+                                        )
+                                    }
+
+                                    <div className='user__chat'>
+                                        <div style={userChatContent}>Hello Earth</div>
+                                        <FaUser className='user__icon' size={12} />
+                                    </div>
+                                </div>
+
+
+                                <div className='w-full flex items-center justify-end gap-1 flex-wrap absolute bottom-16 right-1 text-[12px]'>
+                                    {
+                                        suggestQ.map((sq, index) => {
+                                            return (
+                                                <button key={index} className='cursor-pointer rounded border border-blue-400 text-blue-500 px-0.75'>
+                                                    {sq}
+                                                </button>
+                                            )
+                                        })
+                                    }
+                                </div>
+                                <div style={chatFooterCls}>
+                                    <div
+                                        style={{ backgroundColor: inputBg }}
+                                        className='w-full flex items-center justify-between border rounded-xl p-2 border-gray-200 focus-within:border-blue-500'>
+                                        <input type="text"
+                                            placeholder={settings?.place_holder_text ? settings?.place_holder_text : 'Ask a question...'}
+                                            className='border-none outline-none text-xs w-[90%]'
+                                            style={inputStyle}
+                                        />
+                                        <button
+                                            className='cursor-pointer text-blue-800'>
+                                            {ButtonIcon ? <ButtonIcon /> : <IoSendSharp size={15} />}
+                                        </button>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        )
+                    }
+                    <div
+                        style={chatIconPreviewCls}
+                        className={`chat__icon ${chatOpen && 'active'}`}
+                        onClick={() => setChatOpen(!chatOpen)}
+                    >
+                        {
+                            LauncherIcon ? (
+                                <LauncherIcon
+                                    className={` ${chatOpen && 'active'}`}
+                                    style={launcherIconCls}
+                                />
+                            ) : <BsChatLeft
+                                className={` ${chatOpen && 'active'}`}
+                                style={launcherIconCls}
+                            />
+                        }
+                    </div>
                 </div>
 
             </div>
-
         </>
     )
 }

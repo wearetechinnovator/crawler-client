@@ -106,7 +106,7 @@ const PropertySetting = () => {
                 <div className="content__body">
                     <Navbar />
                     <main>
-                        <div className="p-6 w-full">
+                        <div className="w-full">
                             <h1 className='text-lg font-bold'>Property Setting</h1>
                             <p className='text-gray-600 text-sm'>
                                 Manage your digital assets, verification methods, and property lifecycle.

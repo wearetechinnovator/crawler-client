@@ -42,28 +42,11 @@ import { chatIcons, sendIcons } from '@/helper/chatIcons';
 
 
 const FONTFAMILY = [
-    "Inter",
-    "Roboto",
-    "Poppins",
-    "Manrope",
-    "DM Sans",
-    "Open Sans",
-    "Nunito",
-    "Work Sans",
-    // "Plus Jakarta Sans",
-    "Figtree",
+    "Inter", "Roboto", "Poppins", "Manrope", "DM Sans",
+    "Open Sans", "Nunito", "Work Sans", "Figtree",
 ]
-const FONTSIZE = [
-    '12',
-    '14',
-    '16',
-    '20',
-]
-const LINEHEIGHT = [
-    '1',
-    '1.5',
-    '2',
-]
+const FONTSIZE = ['12', '14', '16', '20']
+const LINEHEIGHT = ['1', '1.5', '2']
 const Embed = () => {
     const token = Cookies.get("crawlid");
     const { toast, showToast, hideToast } = useToast();
@@ -81,21 +64,50 @@ const Embed = () => {
 
     const [widgetSettings, setWidgetSettings] = useState({
         launcher_button_color: '', launcher_button_icon: '', launcher_button_position: 'bottom-right',
-        launcher_button_offset: [0, 0], launcher_button_size: '', launcher_button_shadow: true,
-        launcher_icon_color: '',
+        launcher_button_offset: [20, 20], launcher_button_size: '', launcher_button_shadow: true,
+        launcher_icon_color: '', launcher_border_radius: 10,
 
         initial_message: '', suggested_questions: [''],
 
-        message_font_size: '', message_font_family: '', message_line_height: '',
+        message_font_size: null, message_font_family: '', message_line_height: '',
         place_holder_text: 'Ask a question', send_button_icon: '', input_area_bg: '', header_logo: '', bot_name: '',
         subtitle: '', online_status: true, minimize_button: true, close_button: true, header_bg: '',
-        header_text_bg: '', window_width: '', window_height: '', bot_bubble_bg: '', bot_bubble_text: '',
-        user_bubble_bg: '', user_bubble_text: '', bubble_radius: 25, bubble_spacing: 15,
+        header_text_bg: '', window_width: 380, window_height: 450, bot_bubble_bg: '', bot_bubble_text: '',
+        user_bubble_bg: '', user_bubble_text: '', bubble_radius: 25, bubble_spacing: 15, remove_logo: null,
+        window_animation: '', show_window_shadow: true, show_window_bg_img: false
     })
     const [dragIndex, setDragIndex] = useState(null);
 
 
 
+
+
+    // Get Settings;
+    useEffect(() => {
+        (async () => {
+            try {
+                setLoading(true);
+                const URL = `${import.meta.env.VITE_API_URL}/api/v1/widget/get-settings/${propertyId}`;
+                const req = await fetch(URL, {
+                    headers: {
+                        "Content-Type": 'application/json',
+                        "x-crawler": token
+                    }
+                })
+                const res = await req.json();
+                if (req.status === 200 || !res.err) {
+                    setWidgetSettings({
+                        ...res.data
+                    })
+                }
+
+            } catch (err) {
+                return showToast({ message: "Something went wrong", type: 'error' });
+            } finally {
+                setLoading(false)
+            }
+        })()
+    }, [])
 
 
     useEffect(() => {
@@ -178,6 +190,78 @@ const Embed = () => {
         fileElement.click()
     }
 
+
+    const updateWidgetSetting = async () => {
+        try {
+            const URL = `${import.meta.env.VITE_API_URL}/api/v1/widget/update-settings`;
+            const req = await fetch(URL, {
+                method: 'PATCH',
+                headers: {
+                    "Content-Type": 'application/json'
+                },
+                body: JSON.stringify({
+                    token,
+                    propertyId,
+                    ...widgetSettings
+                })
+            })
+            const res = await req.json();
+            if (req.status !== 200 || res.err) {
+                showToast({ message: res.err, type: 'error' });
+                return;
+            }
+
+            return showToast({ message: res.msg, type: 'success' });
+
+        } catch (err) {
+            return showToast({ message: "Something went wrong", type: 'error' });
+        }
+    }
+
+
+    const resetDefault = async () => {
+        const resetData = {
+            launcher_button_color: '', launcher_button_icon: '', launcher_button_position: 'bottom-right',
+            launcher_button_offset: [20, 20], launcher_button_size: '', launcher_button_shadow: true,
+            launcher_icon_color: '', launcher_border_radius: 10,
+
+            initial_message: '', suggested_questions: [''],
+
+            message_font_size: null, message_font_family: '', message_line_height: '',
+            place_holder_text: 'Ask a question', send_button_icon: '', input_area_bg: '', header_logo: '', bot_name: '',
+            subtitle: '', online_status: true, minimize_button: true, close_button: true, header_bg: '',
+            header_text_bg: '', window_width: 380, window_height: 450, bot_bubble_bg: '', bot_bubble_text: '',
+            user_bubble_bg: '', user_bubble_text: '', bubble_radius: 25, bubble_spacing: 15, remove_logo: null,
+            window_animation: '', show_window_shadow: true, show_window_bg_img: false
+        }
+
+        try {
+            const URL = `${import.meta.env.VITE_API_URL}/api/v1/widget/update-settings`;
+            const req = await fetch(URL, {
+                method: 'PATCH',
+                headers: {
+                    "Content-Type": 'application/json'
+                },
+                body: JSON.stringify({
+                    token,
+                    propertyId,
+                    ...resetData
+                })
+            })
+            const res = await req.json();
+            if (req.status !== 200 || res.err) {
+                showToast({ message: res.err, type: 'error' });
+                return;
+            }
+
+            window.location.reload();
+
+        } catch (err) {
+            return showToast({ message: "Something went wrong", type: 'error' });
+        }
+    }
+
+
     return (
         <>
             <div className="min-h-screen bg-background text-on-background flex relative">
@@ -212,13 +296,6 @@ const Embed = () => {
                                     <p>General</p>
                                 </div>
                                 <div
-                                    onClick={() => setActiveTab('appearance')}
-                                    className={`embed__tab ${activeTab === "appearance" && 'active'}`}
-                                >
-                                    <LuPalette />
-                                    <p>Appearance</p>
-                                </div>
-                                <div
                                     onClick={() => setActiveTab('launcher')}
                                     className={`embed__tab ${activeTab === "launcher" && 'active'}`}
                                 >
@@ -247,9 +324,8 @@ const Embed = () => {
                             {
                                 activeTab === "general" && (
                                     <>
-                                        <div className='w-full flex items-start gap-5'>
-                                            <div className='w-[50%]'>
-
+                                        <div className='w-full flex flex-col md:flex-row items-start gap-5'>
+                                            <div className='w-full md:w-[50%]'>
                                                 {/* Api Key */}
                                                 <section className='w-full'>
                                                     <div className='content__card'>
@@ -353,153 +429,7 @@ const Embed = () => {
                                                 </div>
 
                                             </div>
-                                            <div className='w-[50%] min-h-100 content__card overflow-y-auto'>
-                                                <div>
-                                                    <h2 className='font-semibold'>Live Preview</h2>
-                                                </div>
-                                                <ChatPreview />
-                                            </div>
-                                        </div>
-                                    </>
-                                )
-                            }
-
-                            {
-                                activeTab === "appearance" && (
-                                    <>
-                                        <div className='w-full flex items-start gap-5'>
-                                            <div className='min-w-[50%]'>
-                                                <div className="content__card">
-                                                    <div>
-                                                        <h2 className='font-semibold'>Appearance</h2>
-                                                        <p className='text-[11px] text-gray-400 max-w-87.5'>
-                                                            Customize the look and feel of your chatbot widget.
-                                                        </p>
-                                                    </div>
-
-                                                    <div className='w-full flex items-center gap-8 mt-4'>
-                                                        <div className='text-xs w-full'>
-                                                            <p className='font-semibold'>Primary Color</p>
-                                                            <div className='border rounded px-1.5 flex items-center gap-2 mt-1'>
-                                                                <input type="color"
-                                                                    showHex
-                                                                    className='rounded-full'
-                                                                />
-                                                                #214f5
-                                                            </div>
-                                                        </div>
-                                                        <div className='text-xs w-full'>
-                                                            <p className='font-semibold'>Accent Color</p>
-                                                            <div className='border rounded px-1.5 flex items-center gap-2 mt-1'>
-                                                                <input
-                                                                    type="color"
-                                                                    value={'#1bd07b'}
-                                                                    showHex
-                                                                    className='rounded-full'
-                                                                />
-                                                                #1bd07b
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <div className='mt-6'>
-                                                        <p className='font-semibold text-xs'>Border Radius</p>
-                                                        <div className='w-full flex items-center gap-4'>
-                                                            <input
-                                                                type="range"
-                                                                className='custom-range'
-                                                            />
-                                                            <input type="text"
-                                                                disabled
-                                                                className='border max-w-10 rounded text-xs p-1.5'
-                                                                value={'16px'}
-                                                            />
-                                                        </div>
-                                                    </div>
-
-                                                    <div className='w-full flex items-center gap-8 mt-4'>
-                                                        <div className='text-xs w-full'>
-                                                            <p className='font-semibold'>Font Family</p>
-                                                            <select
-                                                                className='w-full border p-1 rounded mt-1 outline-none'
-                                                            >
-                                                                {FONTFAMILY.map(ff => (
-                                                                    <option value={ff} className='capitalize'>{ff}</option>
-                                                                ))}
-                                                            </select>
-                                                        </div>
-                                                        <div className='text-xs w-full'>
-                                                            <p className='font-semibold'>Font Size</p>
-                                                            <ButtonGroup
-                                                                className={'mt-1'}
-                                                                data={[
-                                                                    { label: 'Small', value: 'small' },
-                                                                    { label: 'Medium', value: 'medium' },
-                                                                    { label: 'Large', value: 'large' }
-                                                                ]}
-                                                                value={'small'}
-                                                                onChange={(v) => {
-                                                                    console.log(v)
-                                                                }}
-                                                            />
-                                                        </div>
-                                                    </div>
-
-                                                    <div className='w-full mt-4 flex items-center gap-4'>
-                                                        <div className='w-full flex items-center justify-between border rounded p-3'>
-                                                            <div>
-                                                                <p className='text-xs font-semibold'>Chat Bubble Shadow</p>
-                                                                <p className='text-[11px] text-gray-400'>Show shadow around chat bubble</p>
-                                                            </div>
-                                                            <MySwitch
-                                                                onChange={(v) => {
-                                                                    console.log(v)
-                                                                }}
-                                                            />
-                                                        </div>
-                                                        <div className='w-full flex items-center justify-between border rounded p-3'>
-                                                            <div>
-                                                                <p className='text-xs font-semibold'>Glass Effect</p>
-                                                                <p className='text-[11px] text-gray-400'>Apply glassmorphism effect</p>
-                                                            </div>
-                                                            <MySwitch
-                                                                onChange={(v) => {
-                                                                    console.log(v)
-                                                                }}
-                                                            />
-                                                        </div>
-                                                    </div>
-
-                                                    <div className='w-full mt-4'>
-                                                        <p className='font-semibold text-xs'>Animation</p>
-                                                        <p className='text-[11px] text-gray-400'>
-                                                            Choose entrance animation for the widget
-                                                        </p>
-
-                                                        <ButtonGroup
-                                                            className={'mt-1 text-xs'}
-                                                            data={[
-                                                                { label: 'None', value: 'none', icon: RxValueNone },
-                                                                { label: 'Fade', value: 'fade', icon: GiStripedSun },
-                                                                { label: 'Slide', value: 'slide', icon: GoArrowRight },
-                                                                { label: 'Bounce', value: 'bounce', icon: TbBounceLeft }
-                                                            ]}
-                                                            value={'none'}
-                                                            onChange={(v) => {
-                                                                console.log(v)
-                                                            }}
-                                                        />
-                                                    </div>
-
-                                                </div>
-                                            </div>
-
-                                            <div className='w-[50%] min-h-100 content__card overflow-y-auto'>
-                                                <div>
-                                                    <h2 className='font-semibold'>Live Preview</h2>
-                                                </div>
-                                                <ChatPreview settings={widgetSettings} />
-                                            </div>
+                                            <ChatPreview settings={widgetSettings} />
                                         </div>
                                     </>
                                 )
@@ -508,8 +438,8 @@ const Embed = () => {
                             {
                                 activeTab === "launcher" && (
                                     <>
-                                        <div className='w-full flex items-start gap-5'>
-                                            <div className='min-w-[50%]'>
+                                        <div className='w-full flex flex-col md:flex-row items-start gap-1 md:gap-5'>
+                                            <div className='w-full md:min-w-[50%]'>
                                                 <div className="content__card">
                                                     <div>
                                                         <h2 className='font-semibold'>Launcher</h2>
@@ -616,7 +546,7 @@ const Embed = () => {
                                                         <p className='text-[11px] text-gray-400'>
                                                             Apply offset in pixel value
                                                         </p>
-                                                        <div className='w-full flex items-center mt-3 gap-4'>
+                                                        <div className='w-full flex items-center mt-1 gap-6'>
                                                             <div className='w-full flex items-center justify-between'>
                                                                 <p className='capitalize'>
                                                                     {widgetSettings.launcher_button_position.split("-")[0]}
@@ -661,7 +591,7 @@ const Embed = () => {
                                                     </div>
 
 
-                                                    <div className='w-full mt-4'>
+                                                    <div className='w-full mt-4 flex items-center justify-between gap-6'>
                                                         <div className='w-[50%] flex items-center justify-between border rounded p-3'>
                                                             <div>
                                                                 <p className='text-xs font-semibold'>Button Shadow</p>
@@ -676,6 +606,28 @@ const Embed = () => {
                                                                     })
                                                                 }}
                                                             />
+                                                        </div>
+
+                                                        <div className='w-[50%]'>
+                                                            <p className='embed__intput__label'>Border Radius</p>
+                                                            <div className='w-full flex items-center gap-4'>
+                                                                <input
+                                                                    type="range"
+                                                                    className='custom-range'
+                                                                    value={widgetSettings.launcher_border_radius}
+                                                                    onChange={(e) => {
+                                                                        setWidgetSettings({
+                                                                            ...widgetSettings,
+                                                                            launcher_border_radius: e.target.value
+                                                                        })
+                                                                    }}
+                                                                />
+                                                                <input type="text"
+                                                                    disabled
+                                                                    className='border max-w-10 rounded text-xs p-1.5'
+                                                                    value={`${widgetSettings.launcher_border_radius}px`}
+                                                                />
+                                                            </div>
                                                         </div>
                                                     </div>
 
@@ -701,12 +653,7 @@ const Embed = () => {
 
                                                 </div>
                                             </div>
-                                            <div className='w-[50%] min-h-100 content__card overflow-y-auto'>
-                                                <div>
-                                                    <h2 className='font-semibold'>Live Preview</h2>
-                                                </div>
-                                                <ChatPreview settings={widgetSettings} />
-                                            </div>
+                                            <ChatPreview settings={widgetSettings} />
                                         </div>
                                     </>
                                 )
@@ -715,8 +662,8 @@ const Embed = () => {
                             {
                                 activeTab === "startup-screen" && (
                                     <>
-                                        <div className='w-full flex items-start gap-5'>
-                                            <div className='min-w-[50%]'>
+                                        <div className='w-full flex flex-col md:flex-row items-start gap-5'>
+                                            <div className='w-full md:min-w-[50%]'>
                                                 <div className="content__card">
                                                     <div>
                                                         <h2 className='font-semibold'>Startup Screen</h2>
@@ -806,12 +753,7 @@ const Embed = () => {
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div className='w-[50%] min-h-100 content__card overflow-y-auto'>
-                                                <div>
-                                                    <h2 className='font-semibold'>Live Preview</h2>
-                                                </div>
-                                                <ChatPreview settings={widgetSettings} />
-                                            </div>
+                                            <ChatPreview settings={widgetSettings} />
                                         </div>
                                     </>
                                 )
@@ -820,124 +762,8 @@ const Embed = () => {
                             {
                                 activeTab === "chat-window" && (
                                     <div className='w-full flex flex-col md:flex-row items-start gap-5'>
-                                        <div className='min-w-[60%] flex flex-col md:flex-row items-start gap-2'>
-                                            {/* TypoGraphy */}
-                                            <div className='min-w-[40%] content__card'>
-                                                <h2 className='font-semibold text-sm'>Typography</h2>
-                                                <div className='w-full mt-4 flex items-center gap-2'>
-                                                    <div className='min-w-[50%]'>
-                                                        <p className='embed__intput__label'>Font Family</p>
-                                                        <select
-                                                            className='w-full border rounded p-1.5 text-xs mt-1 outline-none'
-                                                            value={widgetSettings.message_font_family}
-                                                            onChange={(e) => {
-                                                                setWidgetSettings({
-                                                                    ...widgetSettings,
-                                                                    message_font_family: e.target.value
-                                                                })
-                                                            }}
-                                                        >
-                                                            {
-                                                                FONTFAMILY.map(ff => (
-                                                                    <option value={ff} className='capitalize'>{ff}</option>
-                                                                ))
-                                                            }
-                                                        </select>
-                                                    </div>
-                                                    <div className='min-w-[50%]'>
-                                                        <p className='embed__intput__label'>Font Size</p>
-                                                        <select
-                                                            className='border rounded p-1.5 text-xs mt-1 w-full outline-none'
-                                                            value={widgetSettings.message_font_size}
-                                                            onChange={(e) => {
-                                                                setWidgetSettings({
-                                                                    ...widgetSettings,
-                                                                    message_font_size: e.target.value
-                                                                })
-                                                            }}
-                                                        >
-                                                            {
-                                                                FONTSIZE.map(fs => (
-                                                                    <option value={fs} className='capitalize'>{fs}</option>
-                                                                ))
-                                                            }
-                                                        </select>
-                                                    </div>
-                                                </div>
-                                                <div className='w-[50%] mt-3'>
-                                                    <p className='embed__intput__label'>Line Height</p>
-                                                    <select
-                                                        className='border rounded p-1.5 text-xs mt-1 w-full outline-none'
-                                                        value={widgetSettings.message_line_height}
-                                                        onChange={(e) => {
-                                                            setWidgetSettings({
-                                                                ...widgetSettings,
-                                                                message_line_height: e.target.value
-                                                            })
-                                                        }}
-                                                    >
-                                                        {
-                                                            LINEHEIGHT.map(fs => (
-                                                                <option value={fs} className='capitalize'>{fs}</option>
-                                                            ))
-                                                        }
-                                                    </select>
-                                                </div>
-
-                                                <hr className='my-3' />
-
-                                                <h2 className='font-semibold text-sm'>Input Area</h2>
-                                                <div className='min-w-[50%] mt-3'>
-                                                    <p className='embed__intput__label'>Placeholder Text</p>
-                                                    <input
-                                                        type="text"
-                                                        className='p-1.5 border rounded outline-none mt-1 text-xs w-full'
-                                                        value={widgetSettings.place_holder_text}
-                                                        onChange={(e) => {
-                                                            setWidgetSettings({
-                                                                ...widgetSettings,
-                                                                place_holder_text: e.target.value
-                                                            })
-                                                        }}
-                                                    />
-                                                    <p className='text-end text-gray-400 text-[9px]'>10/100</p>
-                                                </div>
-
-                                                <div className='min-w-[50%] '>
-                                                    <p className='embed__intput__label'>Send Button Style</p>
-                                                    <ButtonGroup
-                                                        className={'mt-1'}
-                                                        data={sendIcons.map(sc => ({ label: '', value: sc.value, icon: sc.icon }))}
-                                                        value={widgetSettings.send_button_icon}
-                                                        onChange={(v) => {
-                                                            setWidgetSettings({
-                                                                ...widgetSettings,
-                                                                send_button_icon: v
-                                                            })
-                                                        }}
-                                                    />
-                                                </div>
-
-                                                <div className='min-w-[50%] mt-3'>
-                                                    <p className='embed__intput__label'>Input area background</p>
-                                                    <div className='border rounded px-1 mt-1 flex items-center text-xs gap-4'>
-                                                        <input
-                                                            type="color"
-                                                            value={widgetSettings.input_area_bg}
-                                                            onChange={(e) => {
-                                                                setWidgetSettings({
-                                                                    ...widgetSettings,
-                                                                    input_area_bg: e.target.value
-                                                                })
-                                                            }}
-                                                        />
-                                                        <span>{widgetSettings.input_area_bg}</span>
-                                                    </div>
-                                                </div>
-
-                                            </div>
-
-                                            <div className="min-w-[60%] content__card">
+                                        <div className='w-full md:min-w-[60%] flex flex-col md:flex-row items-start gap-2'>
+                                            <div className="w-full md:min-w-[60%] content__card">
                                                 <div>
                                                     <h2 className='font-semibold'>Chat Window Settings</h2>
                                                     <p className='text-[11px] text-gray-400 max-w-87.5'>
@@ -965,7 +791,8 @@ const Embed = () => {
                                                                     onClick={() => {
                                                                         setWidgetSettings({
                                                                             ...widgetSettings,
-                                                                            header_logo: ''
+                                                                            header_logo: '',
+                                                                            remove_logo: true
                                                                         })
                                                                     }}
                                                                     className='border w-15 rounded p-1 mt-1 text-red-400 cursor-pointer text-[11px]'>
@@ -1104,6 +931,8 @@ const Embed = () => {
                                                             <input
                                                                 type="range"
                                                                 className='custom-range'
+                                                                min={300}
+                                                                max={800}
                                                                 value={widgetSettings.window_width}
                                                                 onChange={(e) => {
                                                                     setWidgetSettings({
@@ -1115,16 +944,19 @@ const Embed = () => {
                                                             <input type="text"
                                                                 disabled
                                                                 className='border max-w-10 rounded text-xs p-1.5'
-                                                                value={'16px'}
+                                                                value={`${widgetSettings.window_width}px`}
                                                             />
                                                         </div>
                                                     </div>
+
                                                     <div>
                                                         <p className='embed__intput__label'>Height</p>
                                                         <div className='w-full flex items-center gap-4'>
                                                             <input
                                                                 type="range"
                                                                 className='custom-range'
+                                                                min={400}
+                                                                max={600}
                                                                 value={widgetSettings.window_height}
                                                                 onChange={(e) => {
                                                                     setWidgetSettings({
@@ -1136,7 +968,7 @@ const Embed = () => {
                                                             <input type="text"
                                                                 disabled
                                                                 className='border max-w-10 rounded text-xs p-1.5'
-                                                                value={'16px'}
+                                                                value={`${widgetSettings.window_height}px`}
                                                             />
                                                         </div>
                                                     </div>
@@ -1263,24 +1095,195 @@ const Embed = () => {
                                                     </div>
                                                 </div>
                                             </div>
-                                        </div>
-                                        <div className='w-[50%] min-h-100 content__card overflow-y-auto'>
-                                            <div>
-                                                <h2 className='font-semibold'>Live Preview</h2>
+
+
+                                            {/* TypoGraphy and Effects */}
+                                            <div className='w-full md:min-w-[40%]'>
+                                                <div className='content__card'>
+                                                    <h2 className='font-semibold text-sm'>Typography</h2>
+                                                    <div className='w-full mt-4 flex items-center gap-2'>
+                                                        <div className='min-w-[50%]'>
+                                                            <p className='embed__intput__label'>Font Family</p>
+                                                            <select
+                                                                className='w-full border rounded p-1.5 text-xs mt-1 outline-none'
+                                                                value={widgetSettings.message_font_family}
+                                                                onChange={(e) => {
+                                                                    setWidgetSettings({
+                                                                        ...widgetSettings,
+                                                                        message_font_family: e.target.value
+                                                                    })
+                                                                }}
+                                                            >
+                                                                {
+                                                                    FONTFAMILY.map(ff => (
+                                                                        <option value={ff} className='capitalize'>{ff}</option>
+                                                                    ))
+                                                                }
+                                                            </select>
+                                                        </div>
+                                                        <div className='min-w-[50%]'>
+                                                            <p className='embed__intput__label'>Font Size</p>
+                                                            <select
+                                                                className='border rounded p-1.5 text-xs mt-1 w-full outline-none'
+                                                                value={widgetSettings.message_font_size}
+                                                                onChange={(e) => {
+                                                                    setWidgetSettings({
+                                                                        ...widgetSettings,
+                                                                        message_font_size: e.target.value
+                                                                    })
+                                                                }}
+                                                            >
+                                                                {
+                                                                    FONTSIZE.map(fs => (
+                                                                        <option value={fs} className='capitalize'>{fs}</option>
+                                                                    ))
+                                                                }
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div className='w-[50%] mt-3'>
+                                                        <p className='embed__intput__label'>Line Height</p>
+                                                        <select
+                                                            className='border rounded p-1.5 text-xs mt-1 w-full outline-none'
+                                                            value={widgetSettings.message_line_height}
+                                                            onChange={(e) => {
+                                                                setWidgetSettings({
+                                                                    ...widgetSettings,
+                                                                    message_line_height: e.target.value
+                                                                })
+                                                            }}
+                                                        >
+                                                            {
+                                                                LINEHEIGHT.map(fs => (
+                                                                    <option value={fs} className='capitalize'>{fs}</option>
+                                                                ))
+                                                            }
+                                                        </select>
+                                                    </div>
+
+                                                    <hr className='my-3' />
+
+                                                    <h2 className='font-semibold text-sm'>Input Area</h2>
+                                                    <div className='min-w-[50%] mt-3'>
+                                                        <p className='embed__intput__label'>Placeholder Text</p>
+                                                        <input
+                                                            type="text"
+                                                            className='p-1.5 border rounded outline-none mt-1 text-xs w-full'
+                                                            value={widgetSettings.place_holder_text}
+                                                            onChange={(e) => {
+                                                                setWidgetSettings({
+                                                                    ...widgetSettings,
+                                                                    place_holder_text: e.target.value
+                                                                })
+                                                            }}
+                                                        />
+                                                        <p className='text-end text-gray-400 text-[9px]'>10/100</p>
+                                                    </div>
+
+                                                    <div className='min-w-[50%] '>
+                                                        <p className='embed__intput__label'>Send Button Style</p>
+                                                        <ButtonGroup
+                                                            className={'mt-1'}
+                                                            data={sendIcons.map(sc => ({ label: '', value: sc.value, icon: sc.icon }))}
+                                                            value={widgetSettings.send_button_icon}
+                                                            onChange={(v) => {
+                                                                setWidgetSettings({
+                                                                    ...widgetSettings,
+                                                                    send_button_icon: v
+                                                                })
+                                                            }}
+                                                        />
+                                                    </div>
+
+                                                    <div className='min-w-[50%] mt-3'>
+                                                        <p className='embed__intput__label'>Input area background</p>
+                                                        <div className='border rounded px-1 mt-1 flex items-center text-xs gap-4'>
+                                                            <input
+                                                                type="color"
+                                                                value={widgetSettings.input_area_bg}
+                                                                onChange={(e) => {
+                                                                    setWidgetSettings({
+                                                                        ...widgetSettings,
+                                                                        input_area_bg: e.target.value
+                                                                    })
+                                                                }}
+                                                            />
+                                                            <span>{widgetSettings.input_area_bg}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div className="content__card">
+                                                    <h2 className='font-semibold text-sm'>Effects</h2>
+                                                    <div className='w-full mt-2'>
+                                                        <p className='font-semibold text-xs'>Animation</p>
+                                                        <p className='text-[11px] text-gray-400'>
+                                                            Choose entrance animation for the widget
+                                                        </p>
+
+                                                        <ButtonGroup
+                                                            className={'mt-1 text-xs flex-wrap items-start'}
+                                                            data={[
+                                                                { label: 'None', value: 'none', icon: RxValueNone },
+                                                                { label: 'Fade', value: 'fade', icon: GiStripedSun },
+                                                                { label: 'Slide', value: 'slide', icon: GoArrowRight },
+                                                                { label: 'Bounce', value: 'bounce', icon: TbBounceLeft }
+                                                            ]}
+                                                            value={widgetSettings.window_animation}
+                                                            onChange={(v) => {
+                                                                setWidgetSettings({
+                                                                    ...widgetSettings,
+                                                                    window_animation: v
+                                                                })
+                                                            }}
+                                                        />
+                                                    </div>
+                                                    <div className='w-full flex items-center justify-between mt-4'>
+                                                        <p className='embed__intput__label'>Show window shadow</p>
+                                                        <MySwitch
+                                                            size='md'
+                                                            value={widgetSettings.show_window_shadow}
+                                                            onChange={(v) => {
+                                                                setWidgetSettings({
+                                                                    ...widgetSettings,
+                                                                    show_window_shadow: v
+                                                                })
+                                                            }}
+                                                        />
+                                                    </div>
+                                                    <div className='w-full flex items-center justify-between mt-4'>
+                                                        <p className='embed__intput__label'>Show window background image</p>
+                                                        <MySwitch
+                                                            size='md'
+                                                            value={widgetSettings.show_window_bg_img}
+                                                            onChange={(v) => {
+                                                                setWidgetSettings({
+                                                                    ...widgetSettings,
+                                                                    show_window_bg_img: v
+                                                                })
+                                                            }}
+                                                        />
+                                                    </div>
+                                                </div>
                                             </div>
-                                            <ChatPreview settings={widgetSettings} />
                                         </div>
+                                        <ChatPreview settings={widgetSettings} />
                                     </div>
                                 )
                             }
-
                         </section>
 
-                        <div className='w-full bg-white p-3 rounded mt-4 right-2 text-end text-xs'>
-                            <button className='rounded px-2 py-2 border hover:border-gray-500 mr-2 cursor-pointer'>
+                        <div className='w-full bg-white p-3 rounded mt-4 right-2 text-end text-xs shadow border'>
+                            <button
+                                onClick={resetDefault}
+                                className='rounded px-2 py-2 border hover:border-gray-500 mr-2 cursor-pointer'
+                            >
                                 Reset to Default
                             </button>
-                            <button className='rounded px-2 py-2 bg-blue-500 hover:bg-blue-600 text-white cursor-pointer'>
+                            <button
+                                onClick={updateWidgetSetting}
+                                className='rounded px-2 py-2 bg-blue-500 hover:bg-blue-600 text-white cursor-pointer'
+                            >
                                 Save Changes
                             </button>
                         </div>

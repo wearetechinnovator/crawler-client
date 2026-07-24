@@ -25,9 +25,9 @@ const PropertiesView = ({ customDomain }) => {
 			<div className="content__body">
 				<Navbar />
 				<main>
-					<div className="p-6 flex flex-col gap-6 w-full max-w-6xl animate-in fade-in duration-300">
+					<div className="flex flex-col gap-6 w-full max-w-6xl animate-in fade-in duration-300">
 						{/* Header Panel Grid */}
-						<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4  ">
+						<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ">
 							<div>
 								<h1 className="text-xl font-bold text-on-surface tracking-tight">Properties</h1>
 								<p className="text-[12px] text-on-surface-variant mt-0.5 opacity-80">
@@ -48,7 +48,7 @@ const PropertiesView = ({ customDomain }) => {
 							{properties.map((prop) => (
 								<div
 									key={prop._id}
-									className={`bg-white shadow-md border border-blue-200 rounded-xl p-5 flex flex-col justify-between min-h-55 transition-all duration-300`}
+									className={`content__card`}
 								>
 									<div>
 										{/* Card Title Block */}

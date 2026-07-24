@@ -41,8 +41,37 @@ const Chat = () => {
     const property = useSelector((state) => state.property.properties.find(
         (p) => p._id.toString() === propertyId?.toString()
     ));
-    const [dynamicFormFields, setDynamicFormFields] = useState({})
+    const [dynamicFormFields, setDynamicFormFields] = useState({});
+    const [widgetSettings, setWidgetSettings] = useState({});
 
+
+
+
+    // Get Settings;
+    useEffect(() => {
+        (async () => {
+            try {
+                setLoading(true);
+                const URL = `${import.meta.env.VITE_API_URL}/api/v1/widget/get-settings/${propertyId}`;
+                const req = await fetch(URL, {
+                    headers: {
+                        "Content-Type": 'application/json',
+                        "x-crawler": token
+                    }
+                })
+                const res = await req.json();
+                if (req.status === 200 || !res.err) {
+                    setWidgetSettings({
+                        ...res.data
+                    })
+                }
+            } catch (err) {
+                return showToast({ message: "Something went wrong", type: 'error' });
+            } finally {
+                setLoading(false)
+            }
+        })()
+    }, [])
 
 
 
@@ -121,7 +150,7 @@ const Chat = () => {
             await typeMessage(res.data);
             setChats((pv) => [
                 ...pv,
-                { type: "form", chat: res.hook, payload: null } 
+                { type: "form", chat: res.hook, payload: null }
                 // if form submit then `payload` have data
             ]);
 
@@ -191,9 +220,9 @@ const Chat = () => {
                                                     return <DynamicForm
                                                         data={c.chat || []}
                                                         onSubmit={(data) => {
-                                                            const {msg, payload} = data;
+                                                            const { msg, payload } = data;
                                                             typeMessage(msg);
-                                                            setChats(pv=>{
+                                                            setChats(pv => {
                                                                 const chats = [...pv];
                                                                 chats[index].payload = payload;
                                                                 return chats;

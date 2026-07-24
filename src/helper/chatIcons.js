@@ -20,31 +20,31 @@ import { MdSubdirectoryArrowLeft } from "react-icons/md";
 const chatIcons = [
     {
         icon: CiChat1,
-        value: CiChat1,
+        value: 'chat-icon-1',
     },
     {
         icon: IoChatboxEllipsesOutline,
-        value: IoChatboxEllipsesOutline,
+        value: 'chat-icon-2',
     },
     {
         icon: VscRobot,
-        value: VscRobot,
+        value: 'chat-icon-3',
     },
     {
         icon: BsChatDots,
-        value: BsChatDots,
+        value: 'chat-icon-4',
     },
     {
         icon: BsChatText,
-        value: BsChatText,
+        value: 'chat-icon-5',
     },
     {
         icon: RiChatVoiceAiLine,
-        value: RiChatVoiceAiLine,
+        value: 'chat-icon-6',
     },
     {
         icon: GrChat,
-        value: GrChat,
+        value: 'chat-icon-7',
     },
 ];
 

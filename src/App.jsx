@@ -20,6 +20,7 @@ const Profile = React.lazy(() => import("./pages/Auth/Profile"));
 const Embed = React.lazy(() => import("./pages/Embed/Embed"));
 const Webhook = React.lazy(() => import("./pages/Webhooks/Webhook"));
 const AddWebhook = React.lazy(() => import("./pages/Webhooks/AddWebhook"));
+const Conversation = React.lazy(() => import("./pages/Conversation/Conversation"));
 
 
 
@@ -81,6 +82,7 @@ function App() {
           <Route path="/webhook-add" element={<AddWebhook />} />
           <Route path="/webhook-edit/:id" element={<AddWebhook mode='edit' />} />
           <Route path="/crawl" element={<ConsoleStreamView />} />
+          <Route path="/conversation" element={<Conversation />} />
         </Route>
       </Routes>
     </Suspense>

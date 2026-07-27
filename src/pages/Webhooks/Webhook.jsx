@@ -22,6 +22,7 @@ import useToast from '@/hooks/useToast';
 import Cookies from 'js-cookie';
 import Toast from '@/components/Toast';
 import ConfirmDialog from '@/components/ConfirmDialog';
+import { motion } from "motion/react"
 
 
 
@@ -244,7 +245,15 @@ const Webhook = () => {
                         {/* ==================[Reports]=================== */}
                         {/* ============================================== */}
                         <section className='w-full py-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4'>
-                            <div className='webhook__info__card bg-blue-50 border border-blue-100'>
+                            <motion.div
+                                initial={{ y: 20, opacity: 0 }}
+                                animate={{ y: 0, opacity: 1 }}
+                                transition={{
+                                    duration: 0.3,
+                                    delay: 0,
+                                    ease: "easeOut",
+                                }}
+                                className='webhook__info__card bg-blue-50 border border-blue-100'>
                                 <div className=' w-12 h-12 bg-blue-100 p-1 flex items-center justify-center rounded-lg'>
                                     <FaLink className='text-blue-600' size={20} />
                                 </div>
@@ -255,9 +264,17 @@ const Webhook = () => {
                                     </p>
                                     <p className='text-xs text-gray-600'>Active End Points</p>
                                 </div>
-                            </div>
+                            </motion.div>
 
-                            <div className='webhook__info__card bg-green-50 border border-green-100'>
+                            <motion.div
+                                initial={{ y: 20, opacity: 0 }}
+                                animate={{ y: 0, opacity: 1 }}
+                                transition={{
+                                    duration: 0.3,
+                                    delay: 0.15,
+                                    ease: "easeOut",
+                                }}
+                                className='webhook__info__card bg-green-50 border border-green-100'>
                                 <div className=' w-12 h-12 bg-green-100 p-1 flex items-center justify-center rounded-lg'>
                                     <BsSend className='text-green-600' size={20} />
                                 </div>
@@ -266,9 +283,17 @@ const Webhook = () => {
                                     <p className='font-bold'>{infoCard.totalDelivery}</p>
                                     <p className='text-xs text-gray-600'>Accross all webhooks</p>
                                 </div>
-                            </div>
+                            </motion.div>
 
-                            <div className='webhook__info__card bg-amber-50 border border-amber-100'>
+                            <motion.div
+                                initial={{ y: 20, opacity: 0 }}
+                                animate={{ y: 0, opacity: 1 }}
+                                transition={{
+                                    duration: 0.3,
+                                    delay: 0.3,
+                                    ease: "easeOut",
+                                }}
+                                className='webhook__info__card bg-amber-50 border border-amber-100'>
                                 <div className=' w-12 h-12 bg-amber-100 p-1 flex items-center justify-center rounded-lg'>
                                     <FaRegCircleCheck className='text-amber-600' size={20} />
                                 </div>
@@ -279,9 +304,17 @@ const Webhook = () => {
                                         {infoCard.successPercentage}% success rate
                                     </p>
                                 </div>
-                            </div>
+                            </motion.div>
 
-                            <div className='webhook__info__card bg-red-50 border border-red-100'>
+                            <motion.div
+                                initial={{ y: 20, opacity: 0 }}
+                                animate={{ y: 0, opacity: 1 }}
+                                transition={{
+                                    duration: 0.3,
+                                    delay: 0.45,
+                                    ease: "easeOut",
+                                }}
+                                className='webhook__info__card bg-red-50 border border-red-100'>
                                 <div className=' w-12 h-12 bg-red-100 p-1 flex items-center justify-center rounded-lg'>
                                     <IoCloseCircleOutline className='text-red-600' size={25} />
                                 </div>
@@ -292,13 +325,20 @@ const Webhook = () => {
                                         {infoCard.failPercentage}% failure rate
                                     </p>
                                 </div>
-                            </div>
+                            </motion.div>
                         </section>
 
                         {/* ===============[WebhookList & Recent delivery]========== */}
                         {/* ======================================================== */}
                         <section className='w-full flex flex-col gap-4 md:flex-row'>
-                            <div className='w-full md:w-[40%] rounded-lg border border-gray-100 bg-white shadow-md p-4'>
+                            <motion.div
+                                initial={{ x: -30, opacity: 0 }}
+                                animate={{ x: 0, opacity: 1 }}
+                                transition={{
+                                    duration: 0.4,
+                                    ease: "easeOut",
+                                }}
+                                className='w-full md:w-[40%] rounded-lg border border-gray-100 bg-white shadow-md p-4'>
                                 <div className='w-full'>
                                     <h1 className='text-sm font-semibold'>All Webhooks</h1>
                                     <div className='relative'>
@@ -371,10 +411,17 @@ const Webhook = () => {
                                         ))
                                     }
                                 </div>
-                            </div>
+                            </motion.div>
 
                             {/* Recent Deliveries */}
-                            <div className='w-full md:w-[60%] rounded-lg border border-gray-100 bg-white shadow-md p-4'>
+                            <motion.div
+                                initial={{ x: 30, opacity: 0 }}
+                                animate={{ x: 0, opacity: 1 }}
+                                transition={{
+                                    duration: 0.4,
+                                    ease: "easeOut",
+                                }}
+                                className='w-full md:w-[60%] rounded-lg border border-gray-100 bg-white shadow-md p-4'>
                                 <div className='w-full flex item-center justify-between'>
                                     <h1 className='text-sm font-semibold'>Recent Deliveries</h1>
                                     <div className='flex items-center gap-2'>
@@ -442,7 +489,7 @@ const Webhook = () => {
                                         </tbody>
                                     </table>
                                 </div>
-                            </div>
+                            </motion.div>
                         </section>
                     </main>
                 </div>

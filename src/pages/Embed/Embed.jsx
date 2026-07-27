@@ -38,6 +38,7 @@ import { TbBoxAlignTopLeft } from "react-icons/tb";
 import { TbBoxAlignTopRight } from "react-icons/tb";
 
 import { chatIcons, sendIcons } from '@/helper/chatIcons';
+import { isBase64 } from '@/helper/isBase64';
 
 
 
@@ -231,7 +232,7 @@ const Embed = () => {
             place_holder_text: 'Ask a question', send_button_icon: '', input_area_bg: '', header_logo: '', bot_name: '',
             subtitle: '', online_status: true, minimize_button: true, close_button: true, header_bg: '',
             header_text_bg: '', window_width: 380, window_height: 450, bot_bubble_bg: '', bot_bubble_text: '',
-            user_bubble_bg: '', user_bubble_text: '', bubble_radius: 25, bubble_spacing: 15, remove_logo: null,
+            user_bubble_bg: '', user_bubble_text: '', bubble_radius: 25, bubble_spacing: 15, remove_logo: true,
             window_animation: '', show_window_shadow: true, show_window_bg_img: false
         }
 
@@ -777,9 +778,16 @@ const Embed = () => {
                                                         <p className='embed__intput__label'>Bot Avatar/Logo</p>
                                                         <div className='w-full gap-2 flex text-xs mt-1'>
                                                             <div className='min-w-13 min-h-13 max-w-13 max-h-13 overflow-hidden border rounded border-blue-400 bg-blue-50'>
-                                                                <img src={widgetSettings.header_logo}
-                                                                // className='bg-cover'
-                                                                />
+                                                                {
+                                                                    widgetSettings.header_logo && (
+                                                                        <img src={
+                                                                            isBase64(widgetSettings.header_logo) ?
+                                                                                widgetSettings.header_logo :
+                                                                                `${import.meta.env.VITE_API_URL}/public/${widgetSettings.header_logo}`
+                                                                        }
+                                                                        />
+                                                                    )
+                                                                }
                                                             </div>
                                                             <div>
                                                                 <button

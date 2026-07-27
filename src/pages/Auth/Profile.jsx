@@ -161,7 +161,7 @@ const Profile = () => {
                 <div className="content__body">
                     <Navbar />
                     <main>
-                        <div className="p-6 w-full">
+                        <div className="w-full">
                             <h1 className='text-lg font-semibold'>Profile Settings</h1>
                             <p className='text-xs text-gray-600'>
                                 Manage your personal information and security preferences.

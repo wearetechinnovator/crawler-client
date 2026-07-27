@@ -13,6 +13,7 @@ import { IoSendSharp } from "react-icons/io5";
 import { FaUser } from "react-icons/fa6";
 import { IoSearchOutline } from "react-icons/io5";
 import { useSelector } from 'react-redux';
+import { isBase64 } from '@/helper/isBase64';
 
 
 
@@ -543,7 +544,12 @@ const ChatPreview = ({ settings }) => {
                                         <div className='w-7 h-7 rounded-md bg-[#004AC6] text-white grid place-items-center overflow-hidden'>
                                             {
                                                 settings?.header_logo ? (
-                                                    <img src={settings?.header_logo} />
+                                                    <img src={
+                                                        isBase64(settings.header_logo) ?
+                                                            settings.header_logo :
+                                                            `${import.meta.env.VITE_API_URL}/public/${settings.header_logo}`
+                                                    }
+                                                    />
                                                 ) : <BsRobot size={18} />
                                             }
                                         </div>

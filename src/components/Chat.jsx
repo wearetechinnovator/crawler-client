@@ -123,6 +123,7 @@ const Chat = () => {
         try {
             setLoading(true);
             const chatHistory = sessionStorage.getItem(`chat_${propertyId}`);
+            const chatId = `chat_${propertyId}`
             const URL = `${import.meta.env.VITE_API_URL}/api/v1/web/query`;
             const req = await fetch(URL, {
                 method: "POST",
@@ -133,7 +134,8 @@ const Chat = () => {
                     token,
                     query,
                     history: chatHistory,
-                    propertyId: propertyId
+                    propertyId: propertyId,
+                    chatId
                 })
             })
             const res = await req.json();
@@ -203,7 +205,8 @@ const Chat = () => {
                                                     (chats.length - 1 === index && loading) ? (
                                                         <img src={gemini} className='h-12.5' />
                                                     ) : (
-                                                        <SiGooglegemini className='gemini__icon' size={20} />
+                                                        // <SiGooglegemini className='gemini__icon' size={20} />
+                                                        null
                                                     )
                                                 }
                                                 <div className='content'>
@@ -234,7 +237,7 @@ const Chat = () => {
                                         ) : (
                                             <div className='user__chat'>
                                                 <div className='content'>{c.chat}</div>
-                                                <FaUser className='user__icon' size={18} />
+                                                {/* <FaUser className='user__icon' size={18} /> */}
                                             </div>
                                         )
 

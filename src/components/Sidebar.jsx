@@ -6,6 +6,7 @@ import { ImEmbed } from "react-icons/im";
 import { MdSpaceDashboard } from "react-icons/md";
 import { TbWorld } from "react-icons/tb";
 import { LuLink } from "react-icons/lu";
+import { HiOutlineChatBubbleLeftRight } from "react-icons/hi2";
 
 
 
@@ -17,6 +18,7 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
 		{ id: 'dashboard', label: 'Dashboard', icon: MdSpaceDashboard, link: '/' },
 		{ id: 'properties', label: 'Properties', icon: TbWorld, link: '/properties' },
 		{ id: 'embed', label: 'Embed', icon: ImEmbed, link: '/embed-bot' },
+		{ id: 'conversation', label: 'Conversation', icon: HiOutlineChatBubbleLeftRight, link: '/conversation' },
 		{ id: 'webhooks', label: 'Webhooks', icon: LuLink, link: '/webhooks' },
 	];
 

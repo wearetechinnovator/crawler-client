@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
+@import "./assets/css/paginate.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -471,7 +472,8 @@
 }
 
 .content__card {
-  @apply w-full border border-gray-200 bg-white rounded-xl mt-3 p-4 shadow-md;
+  @apply w-full bg-white rounded-lg mt-3 p-4;
+  box-shadow: 0px 0px 5px rgb(216, 214, 214);
 }
 
 main {
@@ -986,4 +988,46 @@ input[type="number"]::-webkit-outer-spin-button {
 input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
+}
+
+.conversation__table {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.conversation__table table {
+  border: 1px solid rgba(236, 236, 236, 0.603);
+}
+
+.conversation__table table thead {
+  /* background-color: rgb(241, 241, 241); */
+  font-weight: bold;
+}
+
+.conversation__table table td {
+  padding: 15px 10px;
+}
+
+.conversation__table table tbody tr {
+  border-bottom: 1px solid rgba(236, 236, 236, 0.603);
+  cursor: pointer;
+}
+
+.conversation__table table tbody tr:nth-child(odd) {
+  @apply bg-gray-50
+}
+
+
+.conversation__table tr.active{
+  background-color: rgba(205, 222, 255, 0.623) !important;
+}
+
+
+.page__limit{
+  padding: 5px;
+  border-radius: 4px;
+  outline:none;
+  font-size: 13px;
+  border: 1px solid rgba(211, 211, 211, 0.651);
+  cursor: pointer
 }

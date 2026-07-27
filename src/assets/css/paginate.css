@@ -1,0 +1,80 @@
+.pagination-custom {
+  padding: 6px 6px;
+  background: #d6fff7;
+  border-radius: 30px;
+
+}
+
+.pagination-custom .paginate__button__number {
+  @apply border-blue-500;
+  border-radius: 30px;
+  height: 23px;
+  width: 23px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.pagination-custom .paginate__button__number.active__page {
+  @apply bg-blue-400
+}
+
+.pagination-custom .paginate__button__next {
+  @apply border-blue-500;
+  border-radius: 30px;
+  height: 23px;
+  width: 23px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.pagination-custom .paginate__button__back {
+  @apply border-blue-500;
+  border-radius: 30px;
+  height: 23px;
+  width: 23px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+
+
+.paginate__parent {
+  @apply flex justify-between items-center mt-2;
+}
+
+.paginate__button__back {
+  @apply border border-blue-700 w-[20px] h-[20px] grid place-items-center cursor-pointer
+}
+
+.paginate__button__number {
+  @apply w-[20px] h-[20px] text-center cursor-pointer
+}
+
+.paginate__button__number:first-child {
+  border: 1px solid rgb(65, 65, 238);
+}
+
+.paginate__button__number {
+  border: 1px solid rgb(66, 66, 241);
+  /* border-left: none; */
+}
+
+.active__page {
+  @apply bg-blue-700 text-white;
+}
+
+.paginate__button__next {
+  @apply border border-blue-700 w-[20px] h-[20px] flex items-center justify-center cursor-pointer;
+}

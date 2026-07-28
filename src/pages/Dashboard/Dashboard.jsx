@@ -6,6 +6,7 @@ import Cookies from 'js-cookie';
 import useToast from '../../hooks/useToast';
 import Toast from '../../components/Toast';
 import { useSelector } from 'react-redux';
+import Chat from '../../components/Chat';
 
 
 
@@ -123,6 +124,10 @@ const Dashboard = ({ domain }) => {
 				isVisible={toast.isVisible}
 				onClose={hideToast}
 			/>
+			{/* ================== */}
+			{/* ChaBox */}
+			{/* =================== */}
+			<Chat />
 		</div>
 	);
 };

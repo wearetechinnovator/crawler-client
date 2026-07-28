@@ -32,9 +32,7 @@ const ChatPreview = ({ settings }) => {
     const [inputBg, setInputBg] = useState('transparent');
     const [ButtonIcon, setButtonIcon] = useState(null);
     const [LauncherIcon, setLauncherIcon] = useState(null);
-    const [animateData, setAnimateData] = useState({
-
-    })
+    const [animateData, setAnimateData] = useState({})
 
 
 
@@ -127,9 +125,6 @@ const ChatPreview = ({ settings }) => {
         color: 'black'
     })
 
-    const [inputStyle, setInputStyle] = useState({
-
-    })
 
     const chatFooterCls = {
         position: "absolute",
@@ -499,9 +494,7 @@ const ChatPreview = ({ settings }) => {
                     })
                     break;
                 default:
-                    setAnimateData({
-
-                    })
+                    setAnimateData({})
                     break;
             }
         }
@@ -529,7 +522,6 @@ const ChatPreview = ({ settings }) => {
 
                 {/* Chat Preview */}
                 <div
-
                     className='chat__preview__body'>
                     {
                         chatOpen && (
@@ -616,7 +608,6 @@ const ChatPreview = ({ settings }) => {
                                         <input type="text"
                                             placeholder={settings?.place_holder_text ? settings?.place_holder_text : 'Ask a question...'}
                                             className='border-none outline-none text-xs w-[90%]'
-                                            style={inputStyle}
                                         />
                                         <button
                                             className='cursor-pointer text-blue-800'>

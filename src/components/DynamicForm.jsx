@@ -414,7 +414,6 @@ const DynamicForm = ({ data, onSubmit }) => {
             return;
 
         } catch (err) {
-            console.log(err)
             alert("Something went wrong");
         } finally {
             setLoading(false);

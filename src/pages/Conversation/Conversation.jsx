@@ -100,8 +100,9 @@ const Conversation = () => {
                                 duration: 0.4,
                                 ease: "easeOut",
                             }}
-                            className='w-full flex flex-col md:flex-row items-start gap-3 text-xs mt-3'>
-                            <div className='content__card conversation__table'>
+                            className='w-full flex flex-col md:flex-row items-stretch gap-3 text-xs mt-3'
+                        >
+                            <div className='content__card conversation__table max-h-112.5 overflow-y-auto'>
                                 <table className='w-full'>
                                     <thead>
                                         <tr>
@@ -146,8 +147,8 @@ const Conversation = () => {
                                 </table>
 
                                 <div className='mt-3 flex items-center justify-between'>
-                                    <select className='page__limit' 
-                                        onChange={(e)=>{
+                                    <select className='page__limit'
+                                        onChange={(e) => {
                                             setPaginateInfo({
                                                 ...paginateInfo,
                                                 limit: Number(e.target.value)
@@ -185,7 +186,7 @@ const Conversation = () => {
                                             duration: 0.4,
                                             ease: "easeOut",
                                         }}
-                                        className='content__card'
+                                        className='content__card max-h-112.5 overflow-y-auto'
                                     >
                                         <div className='w-full border-b pb-2 mb-2 flex justify-between items-center'>
                                             <button

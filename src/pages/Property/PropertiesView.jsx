@@ -5,16 +5,59 @@ import { useNavigate } from 'react-router-dom';
 import useToast from '../../hooks/useToast';
 import Toast from '../../components/Toast';
 import Cookies from 'js-cookie';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { io } from "socket.io-client";
+import { add } from '@/store/propertySlice';
+
 
 
 const PropertiesView = ({ customDomain }) => {
+	const dispatch = useDispatch();
 	const token = Cookies.get('crawlid');
 	const navigate = useNavigate();
 	const { toast, showToast, hideToast } = useToast();
 	const properties = useSelector((state) => state.property.properties);
 
 
+
+	useEffect(() => {
+		const currentPropertyId = localStorage.getItem("current-prop");
+		const socket = io(import.meta.env.VITE_CRAWL_SOCKET_API_URL, {
+			autoConnect: false,
+			transports: ["websocket"]
+		});
+
+		socket.connect();
+
+		socket.emit('check_crawl', { propertyId: currentPropertyId });
+
+		socket.on("crawl_complete", (data) => {
+			const updatedProperties = properties.map((p) => {
+				if (p._id === data.id) {
+					return {
+						...p,
+						is_crawled: data.status ? "crawled" : "failed"
+					};
+				}
+
+				return p;
+			});
+
+			dispatch(add(updatedProperties));
+
+			if (data.status) {
+				showToast({ message: "Property crawl completed successfully.", type: 'success' });
+			}else{
+				showToast({ message: "Failed to crawl property. Please try again.", type: 'error' });
+			}
+
+		});
+
+
+		return () => {
+			socket.disconnect();
+		};
+	}, [])
 
 
 
@@ -82,9 +125,9 @@ const PropertiesView = ({ customDomain }) => {
 
 											{/* Crawl Row */}
 											<div className="flex justify-between items-center">
-												<span className="text-on-surface-variant opacity-75">Crawl</span>
+												<span className="text-on-surface-variant opacity-75">Crawl Status</span>
 												{prop.is_crawled === 'crawling' ? (
-													<span className="text-secondary font-semibold flex items-center gap-1">
+													<span className="text-blue-500 font-semibold flex items-center gap-1">
 														<span className="material-symbols-outlined text-[14px] animate-spin">sync</span>
 														<span>Running</span>
 													</span>

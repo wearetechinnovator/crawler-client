@@ -16,8 +16,6 @@ const ConsoleStreamView = () => {
 	const token = Cookies.get('crawlid');
 	const navigate = useNavigate();
 	const { state } = useLocation();
-	const [grepQuery, setGrepQuery] = useState('');
-	const [isLive, setIsLive] = useState(true);
 	const terminalEndRef = useRef(null);
 	const [loading, setLoading] = useState(false);
 	const { toast, showToast, hideToast } = useToast();
@@ -47,6 +45,7 @@ const ConsoleStreamView = () => {
 			setLogs([]);
 			const currentPropertyId = localStorage.getItem("current-prop");
 			const URL = `${import.meta.env.VITE_API_URL}/api/v1/web/crawl`;
+
 			const req = await fetch(URL, {
 				method: "POST",
 				headers: {
@@ -55,6 +54,13 @@ const ConsoleStreamView = () => {
 				body: JSON.stringify({ token, propertyId: currentPropertyId })
 			})
 			const res = await req.json();
+
+			if (req.status === 409) {
+				showToast({ message: res.err, type: 'error' });
+				return;
+			}
+
+
 			if (req.status !== 200) {
 				setCrawlStatus("Failed");
 				showToast({ message: res.err, type: 'error' });
@@ -62,7 +68,7 @@ const ConsoleStreamView = () => {
 			}
 
 			setCrawlStatus("Crawled");
-			dialogRef.current.showModal()
+			// dialogRef.current.showModal()
 
 		} catch (err) {
 			setCrawlStatus("Failed");
@@ -78,7 +84,7 @@ const ConsoleStreamView = () => {
 
 	useEffect(() => {
 		const currentPropertyId = localStorage.getItem("current-prop");
-		const socket = io(import.meta.env.VITE_API_URL, {
+		const socket = io(import.meta.env.VITE_CRAWL_SOCKET_API_URL, {
 			autoConnect: false,
 			transports: ["websocket"]
 		});

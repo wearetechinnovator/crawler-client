@@ -25,10 +25,11 @@ const Conversation = React.lazy(() => import("./pages/Conversation/Conversation"
 
 
 function App() {
-  const [darkMode, setDarkMode] = useState(() => {
-    const saved = localStorage.getItem('darkMode');
-    return saved !== null ? JSON.parse(saved) : true;
-  });
+  // const [darkMode, setDarkMode] = useState(() => {
+  //   const saved = localStorage.getItem('darkMode');
+  //   return saved !== null ? JSON.parse(saved) : true;
+  // });
+  const [darkMode, setDarkMode] = useState(false)
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
   const [customDomain, setCustomDomain] = useState(null);
 

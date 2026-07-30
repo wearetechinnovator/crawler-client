@@ -1,8 +1,5 @@
-import { Routes, Route, useNavigate, useLocation } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 import React, { useState, useEffect, Suspense } from 'react';
-import TopNavBar from './components/TopNavBar';
-import LandingPage from './pages/LandingPage/LandingPage';
-import Footer from './components/Footer';
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicRoute from "./components/PublicRoute";
 const SignIn = React.lazy(() => import("./pages/Auth/SignIn"));
@@ -12,10 +9,7 @@ const VerificationMethod = React.lazy(() => import("./pages/Property/Verificatio
 const Dashboard = React.lazy(() => import("./pages/Dashboard/Dashboard"));
 const PropertiesView = React.lazy(() => import("./pages/Property/PropertiesView"));
 const PropertySetting = React.lazy(() => import("./pages/Property/PropertySetting"));
-const EmbedBotView = React.lazy(() => import("./components/EmbedBotView"));
-const ApiEventsView = React.lazy(() => import("./components/ApiEventsView"));
 const ConsoleStreamView = React.lazy(() => import("./pages/Crawl/ConsoleStreamView"));
-const AnalyticsView = React.lazy(() => import("./components/AnalyticsView"));
 const Profile = React.lazy(() => import("./pages/Auth/Profile"));
 const Embed = React.lazy(() => import("./pages/Embed/Embed"));
 const Webhook = React.lazy(() => import("./pages/Webhooks/Webhook"));

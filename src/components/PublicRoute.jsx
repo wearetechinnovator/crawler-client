@@ -14,6 +14,7 @@ const PublicRoute = () => {
                     setIsPublic(true);
                 }
 
+
                 const URL = `${import.meta.env.VITE_API_URL}/api/v1/users/check-token`;
                 const req = await fetch(URL, {
                     method: 'POST',

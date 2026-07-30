@@ -90,7 +90,7 @@ const PropertiesList = () => {
         <div className='relative group z-999'>
             <p className='text-[10px] text-indigo-500 px-1 uppercase'>Properties</p>
             <div onClick={() => setOpen(!open)}
-                className='flex items-center gap-1 text-xs hover:bg-gray-200 rounded px-1 cursor-pointer'>
+                className='flex items-center gap-1 text-xs hover:bg-blue-100 rounded px-1 cursor-pointer'>
                 <span>{currentProperties?.name}</span>
                 <FaCaretDown />
             </div>

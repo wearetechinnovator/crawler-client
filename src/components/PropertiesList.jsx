@@ -7,7 +7,8 @@ import useToast from '../hooks/useToast';
 import Toast from './Toast';
 import Cookies from 'js-cookie';
 import { add, addCurrentPropertyId } from '../store/propertySlice';
-import { useDispatch } from 'react-redux'
+import { useDispatch } from 'react-redux';
+import { motion } from 'motion/react'
 
 
 
@@ -45,7 +46,7 @@ const PropertiesList = () => {
                 // If No Property set, then set first one as a current;
                 if (!getCurrentPropertyId) {
                     setCurrentProperties(res.data[0]);
-                    
+
                     dispatch(addCurrentPropertyId(res.data[0]._id));
                     localStorage.setItem("current-prop", res.data[0]._id);
                     return;
@@ -87,7 +88,7 @@ const PropertiesList = () => {
     }
 
     return (
-        <div className='relative group z-999'>
+        <div className='relative group z-999' >
             <p className='text-[10px] text-indigo-500 px-1 uppercase'>Properties</p>
             <div onClick={() => setOpen(!open)}
                 className='flex items-center gap-1 text-xs hover:bg-blue-100 rounded px-1 cursor-pointer'>
@@ -95,43 +96,55 @@ const PropertiesList = () => {
                 <FaCaretDown />
             </div>
 
-            <div
-                className={`absolute bg-surface-container left-0 top-full mt-1 border border-outline-variant rounded-lg shadow-xl transition-all duration-200 transform origin-top-right z-50
-                ${open ? 'block scale-100' : 'hidden scale-95'}`}
-            >
-                <div className='relative m-2'>
-                    <AiOutlineSearch className='absolute top-1.75 left-2' />
-                    <input
-                        type="search"
-                        placeholder='Find your Properties'
-                        className='border border-gray-400 rounded px-6 py-1 outline-none text-[13px]'
-                        onChange={onSearchProperties}
-                        value={searchTxt}
-                    />
-                </div>
+            {
+                open && (
+                    <motion.div
+                        initial={{ y: 40, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        transition={{
+                            duration: 0.0,
+                            ease: "easeOut",
+                        }}
+                        className={`
+                            absolute bg-surface-container left-0 top-full mt-1 border border-outline-variant rounded-lg shadow-xl transition-all duration-200 transform origin-top-right z-50
+                        `}
+                    >
+                        <div className='relative m-2'>
+                            <AiOutlineSearch className='absolute top-1.75 left-2' />
+                            <input
+                                type="search"
+                                placeholder='Find your Properties'
+                                className='border border-gray-400 rounded px-6 py-1 outline-none text-[13px]'
+                                onChange={onSearchProperties}
+                                value={searchTxt}
+                            />
+                        </div>
 
-                <ul className='text-xs max-h-30 overflow-auto' ref={ulRef}>
-                    {
-                        filterProperties?.map((p, _) => {
-                            return (
-                                <li key={p._id}
-                                    onClick={() => switchProperty(p)}
-                                    className={`p-2 hover:bg-gray-300 cursor-pointer 
+                        <ul className='text-xs max-h-30 overflow-auto' ref={ulRef}>
+                            {
+                                filterProperties?.map((p, _) => {
+                                    return (
+                                        <li key={p._id}
+                                            onClick={() => switchProperty(p)}
+                                            className={`p-2 hover:bg-gray-300 cursor-pointer 
                                     ${currentProperties?._id === p?._id ? 'border-l-3 border-indigo-500 bg-indigo-100' : ''}`}>
-                                    {p.name}
-                                </li>
-                            )
-                        })
-                    }
-                </ul>
+                                            {p.name}
+                                        </li>
+                                    )
+                                })
+                            }
+                        </ul>
 
-                <button
-                    onClick={() => navigate("/properties")}
-                    className='text-blue-500 cursor-pointer mt-1 w-full p-2 py-3 text-xs text-blue flex items-center gap-1 justify-center border-t border-gray-300'>
-                    <BsFillGridFill />
-                    <span>View all Properties</span>
-                </button>
-            </div>
+                        <button
+                            onClick={() => navigate("/properties")}
+                            className='text-blue-500 cursor-pointer mt-1 w-full p-2 py-3 text-xs text-blue flex items-center gap-1 justify-center border-t border-gray-300'>
+                            <BsFillGridFill />
+                            <span>View all Properties</span>
+                        </button>
+                    </motion.div>
+                )
+            }
+
             <Toast
                 message={toast.message}
                 type={toast.type}

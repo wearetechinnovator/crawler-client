@@ -113,7 +113,6 @@ const Conversation = () => {
                                         </tr>
                                     </thead>
                                     <tbody>
-
                                         {
                                             conversation?.map((c, _) => {
                                                 return (
@@ -176,7 +175,6 @@ const Conversation = () => {
                                 </div>
                             </div>
 
-
                             {
                                 conversationDetails && (
                                     <motion.div
@@ -186,7 +184,7 @@ const Conversation = () => {
                                             duration: 0.4,
                                             ease: "easeOut",
                                         }}
-                                        className='content__card max-h-112.5 overflow-y-auto'
+                                        className='content__card'
                                     >
                                         <div className='w-full border-b pb-2 mb-2 flex justify-between items-center'>
                                             <button
@@ -198,68 +196,69 @@ const Conversation = () => {
                                             <p className='text-black font-semibold ml-2 text-sm'>#{conversationDetails.chat_id}</p>
                                         </div>
 
-                                        {
-                                            conversationDetails.messages.map((cd, _) => {
-                                                return (() => {
-                                                    if (cd.role === "bot") {
-                                                        return (
-                                                            <motion.div
-                                                                initial={{ x: -50, opacity: 0 }}
-                                                                animate={{ x: 0, opacity: 1 }}
-                                                                transition={{
-                                                                    duration: 0.4,
-                                                                    ease: "easeOut",
-                                                                }}
-                                                                className='system__chat mt-2'
-                                                            >
-                                                                <RiRobot3Line
-                                                                    className='user__icon bg-blue-50 w-7.5 h-7.5 rounded-full p-1'
-                                                                    size={18}
-                                                                />
-                                                                <div className='content bg-gray-100'>
-                                                                    {cd.content}
+                                        <div className='max-h-92.5 overflow-y-auto'>
+                                            {
+                                                conversationDetails.messages.map((cd, _) => {
+                                                    return (() => {
+                                                        if (cd.role === "bot") {
+                                                            return (
+                                                                <motion.div
+                                                                    initial={{ x: -50, opacity: 0 }}
+                                                                    animate={{ x: 0, opacity: 1 }}
+                                                                    transition={{
+                                                                        duration: 0.4,
+                                                                        ease: "easeOut",
+                                                                    }}
+                                                                    className='system__chat mt-2'
+                                                                >
+                                                                    <RiRobot3Line
+                                                                        className='user__icon bg-blue-50 w-7.5 h-7.5 rounded-full p-1'
+                                                                        size={18}
+                                                                    />
+                                                                    <div className='content bg-gray-100'>
+                                                                        {cd.content}
 
-                                                                    <span className='text-[9px] mt-2 block text-gray-600'>
-                                                                        {moment(cd.createdAt).format('hh:mmA')}
-                                                                    </span>
-                                                                </div>
-                                                            </motion.div>
-                                                        )
-                                                    }
+                                                                        <span className='text-[9px] mt-2 block text-gray-600'>
+                                                                            {moment(cd.createdAt).format('hh:mmA')}
+                                                                        </span>
+                                                                    </div>
+                                                                </motion.div>
+                                                            )
+                                                        }
 
-                                                    else if (cd.role === "user") {
-                                                        return (
-                                                            <motion.div
-                                                                initial={{ x: 50, opacity: 0 }}
-                                                                animate={{ x: 0, opacity: 1 }}
-                                                                transition={{
-                                                                    duration: 0.4,
-                                                                    ease: "easeOut",
-                                                                }}
-                                                                className='user__chat mt-2'
-                                                            >
-                                                                <div className='content bg-blue-100'>
-                                                                    {cd.content}
+                                                        else if (cd.role === "user") {
+                                                            return (
+                                                                <motion.div
+                                                                    initial={{ x: 50, opacity: 0 }}
+                                                                    animate={{ x: 0, opacity: 1 }}
+                                                                    transition={{
+                                                                        duration: 0.4,
+                                                                        ease: "easeOut",
+                                                                    }}
+                                                                    className='user__chat mt-2'
+                                                                >
+                                                                    <div className='content bg-blue-100'>
+                                                                        {cd.content}
 
-                                                                    <span className='text-[9px] text-end text-gray-600 mt-1 block'>
-                                                                        {moment(cd.createdAt).format('hh:mmA')}
-                                                                    </span>
-                                                                </div>
-                                                                <FiUser
-                                                                    className='user__icon bg-blue-50 w-7.5 h-7.5 rounded-full p-1'
-                                                                    size={18}
-                                                                />
-                                                            </motion.div>
-                                                        )
-                                                    }
-                                                })()
+                                                                        <span className='text-[9px] text-end text-gray-600 mt-1 block'>
+                                                                            {moment(cd.createdAt).format('hh:mmA')}
+                                                                        </span>
+                                                                    </div>
+                                                                    <FiUser
+                                                                        className='user__icon bg-blue-50 w-7.5 h-7.5 rounded-full p-1'
+                                                                        size={18}
+                                                                    />
+                                                                </motion.div>
+                                                            )
+                                                        }
+                                                    })()
 
-                                            })
-                                        }
+                                                })
+                                            }
+                                        </div>
                                     </motion.div>
                                 )
                             }
-
                         </motion.section>
                     </main>
                 </div>

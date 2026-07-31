@@ -22,6 +22,7 @@ import { HiOutlineChatBubbleLeftRight } from "react-icons/hi2";
 import { MdOutlineWebhook } from "react-icons/md";
 import { BsGraphUpArrow } from "react-icons/bs";
 import { IoIosCheckmarkCircleOutline } from "react-icons/io";
+import { GoArrowRight } from "react-icons/go";
 
 
 
@@ -115,6 +116,29 @@ const crawlStatus = [
 		amt: 2100,
 	},
 ];
+
+const howItWorkData = [
+	{
+		title: '1. Add Property',
+		des: 'Add your website URL and verify wonership.'
+	},
+	{
+		title: '2. Crawl Website',
+		des: 'We crawl your website and build knowledge.'
+	},
+	{
+		title: '3. Embed Widget',
+		des: 'Add the embed script to your website.'
+	},
+	{
+		title: '4. Chat with visitors',
+		des: 'Visitor can ask questions and get instent answer.'
+	},
+	{
+		title: '4. Connect Webhooks',
+		des: 'Attach webhook to automate action from chat forms.'
+	}
+]
 const Dashboard = ({ domain }) => {
 	const token = Cookies.get('crawlid');
 	const navigate = useNavigate();
@@ -123,7 +147,10 @@ const Dashboard = ({ domain }) => {
 	const { toast, showToast, hideToast } = useToast();
 	const [propertyData, setPropertyData] = useState();
 	const propertyId = useSelector((state) => state.property.currentPropertyId);
-
+	const [report, setReport] = useState({
+		activeProperty: null, conversation: null, failDelivery: null, webhookSuccessRate: null,
+		lastCrawlTime: null, successDelivery: null, totalCrawl: null, totalWebhookDelivery: null,
+	})
 
 
 
@@ -152,6 +179,24 @@ const Dashboard = ({ domain }) => {
 	}, [propertyId])
 
 
+	// Get Header Card Reports
+	useEffect(() => {
+		(async () => {
+			try {
+				const URL = `${import.meta.env.VITE_API_URL}/api/v1/report/dashboard-total-cards`;
+				const req = await fetch(URL, { headers: { "x-crawler": token } });
+				const res = await req.json();
+				if (req.status !== 200) {
+					showToast({ message: res.err, type: 'error' });
+					return;
+				}
+
+				setReport(res)
+			} catch (err) {
+				return showToast({ message: "Something went wrong!", type: 'error' });
+			}
+		})()
+	}, [])
 
 	return (
 		<div className="min-h-screen bg-background text-on-background flex relative">
@@ -164,44 +209,44 @@ const Dashboard = ({ domain }) => {
 						<div className='w-full grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-2'>
 							<DashboardReportCard
 								Icon={AiOutlineGlobal}
-								score={3}
+								score={report.activeProperty}
 								shade={"blue"}
 								title={"Total Properties"}
 								subtitle={"Active Website"}
 							/>
 							<DashboardReportCard
 								Icon={TbSpiderFilled}
-								score={12}
+								score={report.totalCrawl}
 								shade={"green"}
 								title={"Total Crawls"}
-								subtitle={"Last Crawl 2h ago"}
+								subtitle={`Last Crawl ${report.lastCrawlTime || 0}`}
 							/>
 							<DashboardReportCard
 								Icon={HiOutlineChatBubbleLeftRight}
-								score={'1,248'}
+								score={report.conversation}
 								shade={"blue"}
 								title={"Total Conversation"}
 								subtitle={"18% this week"}
 							/>
 							<DashboardReportCard
 								Icon={BsGraphUpArrow}
-								score={"74%"}
+								score={`${report.webhookSuccessRate}%`}
 								shade={"teal"}
 								title={"Success Rate"}
 								subtitle={"Across all webhook"}
 							/>
 							<DashboardReportCard
 								Icon={MdOutlineWebhook}
-								score={93}
+								score={report.totalWebhookDelivery}
 								shade={"orange"}
 								title={"Webhook Deliveries"}
-								subtitle={"69 success / 24 failed"}
+								subtitle={`${report.successDelivery} success / ${report.failDelivery} failed`}
 							/>
 						</div>
 					</section>
 
 					{/* `Conversation Chart` & `Trafic Source` & `Popular Queries` */}
-					<section className='w-full mt-2'>
+					<section className='w-full'>
 						<div className='w-[full] flex flex-col md:flex-row items-start gap-3'>
 							<div className="content__card flex-2">
 								<h1 className='font-semibold mb-5'>Conversation Trend</h1>
@@ -274,7 +319,7 @@ const Dashboard = ({ domain }) => {
 							<div className="content__card flex-1">
 								<h1 className='font-semibold mb-5'>Popular Quries</h1>
 
-								<div className='w-full flex flex-col gap-2 text-xs overflow-y-auto max-h-[200px]'>
+								<div className='w-full flex flex-col gap-2 text-xs overflow-y-auto max-h-50'>
 									{
 										Array.from({ length: 10 }).map((d, i) => {
 											return (
@@ -296,7 +341,7 @@ const Dashboard = ({ domain }) => {
 					</section>
 
 					{/* `Crawl Status` & `Webhook Delivery overview` & `Recent webhook activity` */}
-					<section className='w-full mt-2'>
+					<section className='w-full'>
 						<div className='w-[full] flex flex-col md:flex-row items-stretch gap-3'>
 							<div className="content__card">
 								<h1 className='font-semibold mb-5'>Crawl Status</h1>
@@ -392,12 +437,44 @@ const Dashboard = ({ domain }) => {
 
 					{/* `How it work` */}
 					<section className='w-full'>
-						<div className='w-full flex items-center gap-3'>
+						<div className='w-full flex flex-col md:flex-row items-start gap-3'>
 							<div className="content__card flex-3">
-								
+								<h1 className='font-semibold mb-5'>How It Works</h1>
+								<img src="/how_it_work.png" className='px-8' />
+								<div className='w-full flex items-center text-xs justify-between mt-1'>
+									{
+										howItWorkData.map((d, i) => {
+											return (
+												<div key={i} className='text-center'>
+													<h1 className='font-semibold'>{d.title}</h1>
+													<p className='text-[10px] text-gray-500 max-w-32.5'>
+														{d.des}
+													</p>
+												</div>
+											)
+										})
+									}
+								</div>
 							</div>
 							<div className="content__card flex-1">
+								<div className='w-full flex items-center gap-3'>
+									<div>
+										<h1 className='font-semibold text-blue-500'>
+											Automate with Webhooks
+										</h1>
+										<p className='text-[11px] text-gray-500'>
+											Connect webhooks to receive form submissions, lead and automate your workflows.
+										</p>
 
+										<button
+											onClick={() => navigate('/webhook-add')}
+											className='mt-4 text-xs bg-white border border-blue-500 hover:border-blue-600 rounded text-blue-600 px-2 py-1.5 cursor-pointer'>
+											<span className='font-semibold'>Create Webhook</span>
+											<GoArrowRight className='inline' size={20} />
+										</button>
+									</div>
+									<img src="/automate_webhook.png" className='h-25' />
+								</div>
 							</div>
 						</div>
 					</section>

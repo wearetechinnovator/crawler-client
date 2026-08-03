@@ -23,6 +23,9 @@ import { MdOutlineWebhook } from "react-icons/md";
 import { BsGraphUpArrow } from "react-icons/bs";
 import { IoIosCheckmarkCircleOutline } from "react-icons/io";
 import { GoArrowRight } from "react-icons/go";
+import { IoCloseCircleOutline } from "react-icons/io5";
+
+import moment from 'moment/moment';
 
 
 
@@ -41,6 +44,7 @@ const data = [
 		name: 'Page C',
 		uv: 2000,
 		pv: 9800,
+		tv: 9800,
 		amt: 2290,
 	},
 	{
@@ -139,19 +143,24 @@ const howItWorkData = [
 		des: 'Attach webhook to automate action from chat forms.'
 	}
 ]
-const Dashboard = ({ domain }) => {
+const Dashboard = () => {
 	const token = Cookies.get('crawlid');
 	const navigate = useNavigate();
-	const displayDomain = domain || 'acme-corp-production.com';
 	const [loading, setLoading] = useState(false);
 	const { toast, showToast, hideToast } = useToast();
 	const [propertyData, setPropertyData] = useState();
 	const propertyId = useSelector((state) => state.property.currentPropertyId);
+	const properties = useSelector((state) => state.property.properties);
 	const [report, setReport] = useState({
 		activeProperty: null, conversation: null, failDelivery: null, webhookSuccessRate: null,
 		lastCrawlTime: null, successDelivery: null, totalCrawl: null, totalWebhookDelivery: null,
 	})
+	const [webhooks, setWebhooks] = useState([]);
+	const [webhookLog, setWebhookLog] = useState([]);
+	const [propertiesLastCrawlLog, setPropertiesLastCrawlLog] = useState([]);
 
+	const [webhookDeliveryBarChartData, setWebhookDeliveryBarChartData] = useState([]);
+	const [webhookDeliveryBarChartDataKey, setWebhookDeliveryBarChartDataKey] = useState([]);
 
 
 	// Get current Property Data;
@@ -168,7 +177,6 @@ const Dashboard = ({ domain }) => {
 					showToast({ message: res.err, type: 'error' });
 					return;
 				}
-
 				setPropertyData(res.data);
 			} catch (err) {
 				showToast({ message: "Something went wrong!", type: 'error' });
@@ -178,6 +186,48 @@ const Dashboard = ({ domain }) => {
 		})()
 	}, [propertyId])
 
+	// Get Properties last crawl log;
+	useEffect(() => {
+		(async () => {
+			try {
+				const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/get-last-crawl-by-property`;
+				const req = await fetch(URL, { headers: { "x-crawler": token } });
+				const res = await req.json();
+				if (req.status !== 200 || res.err) {
+					showToast({ message: res.err, type: 'error' });
+					return;
+				}
+				setPropertiesLastCrawlLog(res.data)
+
+			} catch (err) {
+				return toast({ message: "Something went wrong, Last crawl log not fetch", status: 'error' })
+			}
+		})()
+	}, [properties])
+
+	// Get Webhooks;
+	useEffect(() => {
+		(async () => {
+			try {
+				const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/get-all-hook`;
+				const req = await fetch(URL, {
+					method: 'POST',
+					headers: {
+						"Content-Type": 'application/json'
+					},
+					body: JSON.stringify({ token })
+				})
+				const res = await req.json();
+				if (req.status !== 200 || res.err) {
+					showToast({ message: res.err, type: 'error' });
+					return;
+				}
+				setWebhooks(res.data)
+			} catch (err) {
+				return toast({ message: "Something went wrong, webhooks not fetch", status: 'error' })
+			}
+		})()
+	}, [])
 
 	// Get Header Card Reports
 	useEffect(() => {
@@ -197,6 +247,63 @@ const Dashboard = ({ domain }) => {
 			}
 		})()
 	}, [])
+
+	// Get Recent Webhook Logs
+	useEffect(() => {
+		(async () => {
+			try {
+				const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/get-logs`;
+				const req = await fetch(URL, {
+					headers: {
+						"Content-Type": 'application/json',
+						"x-crawler": token
+					}
+				})
+				const res = await req.json();
+				if (req.status !== 200 || res.err) {
+					showToast({ message: res.err, type: 'error' });
+					return;
+				}
+
+				setWebhookLog(res.data);
+
+			} catch (err) {
+				return toast({ message: "Something went wrong, Logs not fetch", status: 'error' })
+			}
+		})()
+	}, [])
+
+
+	// Generate Webhook Delivery Bar Chart Data
+	useEffect(() => {
+		if (!properties.length || !webhooks.length) return;
+
+		const webhookChartArr = [];
+		const allWebhookNames = new Set();
+
+		properties.forEach((property) => {
+			const row = {
+				name: property.name,
+			};
+
+			const propertyHooks = webhooks.filter((hook) => hook.property_id === property._id);
+
+			propertyHooks.forEach((hook) => {
+				allWebhookNames.add(hook.webhook_name);
+
+				// Count logs for this webhook
+				const count = webhookLog.filter((log) => log.webhook_id._id === hook._id).length;
+				row[hook.webhook_name] = count;
+			});
+
+			webhookChartArr.push(row);
+		});
+
+		setWebhookDeliveryBarChartData(webhookChartArr);
+		setWebhookDeliveryBarChartDataKey([...allWebhookNames]);
+	}, [properties, webhooks, webhookLog]);
+
+
 
 	return (
 		<div className="min-h-screen bg-background text-on-background flex relative">
@@ -347,7 +454,7 @@ const Dashboard = ({ domain }) => {
 								<h1 className='font-semibold mb-5'>Crawl Status</h1>
 								<div className='max-h-62.5 overflow-y-auto'>
 									{
-										Array.from({ length: 2 }).map((p, i) => {
+										properties?.map((p, _) => {
 											return (
 												<div className='w-full flex items-start gap-4 mt-3'>
 													<div className={`bg-blue-100 w-11.25 h-11.25 rounded-md p-1 grid place-items-center`}>
@@ -356,24 +463,32 @@ const Dashboard = ({ domain }) => {
 															size={26}
 														/>
 													</div>
-													<div>
-														<p className='text-xs font-semibold'>souravtechblog.vercel.app</p>
-														<p className='text-[11px] text-gray-500'>Complete on 26 Jul 2026, 10:15AM</p>
-														<div className='flex items-center gap-4 text-xs'>
-															<progress
-																value={10}
-																max={100}
-															/>
-															<span>60%</span>
+													<div className='w-full flex items-center justify-between'>
+														<div>
+															<p className='text-xs font-semibold'>{p.name}</p>
+															{
+																(() => {
+																	if (['crawled', 'failed'].includes(p.is_crawled)) {
+																		const lastCrawl = propertiesLastCrawlLog.find(l => l._id === p._id);
+																		const lastCrawlDate = moment(
+																			lastCrawl?.lastCrawl.createdAt
+																		).format('DD-MMM-YYYY hh:mm A');
+																		const txt = p.is_crawled === 'crawled' ? 'Complete' : "Failed";
+
+																		return <p className='text-[11px] text-gray-500'>{txt} on {lastCrawlDate}</p>
+																	}
+																})()
+															}
 														</div>
+														<span className='badge badge-green capitalize'>{p.is_crawled}</span>
 													</div>
-													<span className='badge badge-green'>Completed</span>
 												</div>
 											)
 										})
 									}
 								</div>
 							</div>
+
 							<div className="content__card">
 								<h1 className='font-semibold mb-5'>
 									Webhook Delivery Overview
@@ -387,7 +502,7 @@ const Dashboard = ({ domain }) => {
 										fontSize: "12px"
 									}}
 									responsive
-									data={data}
+									data={webhookDeliveryBarChartData}
 									margin={{
 										top: 5,
 										right: 0,
@@ -399,9 +514,19 @@ const Dashboard = ({ domain }) => {
 									<XAxis dataKey="name" />
 									<YAxis width="auto" />
 									<Tooltip />
-									<Legend />
-									<Bar dataKey="pv" fill="#8884d8" activeBar={{ fill: 'pink', stroke: 'blue' }} radius={[10, 10, 0, 0]} />
-									<Bar dataKey="uv" fill="#82ca9d" activeBar={{ fill: 'gold', stroke: 'purple' }} radius={[10, 10, 0, 0]} />
+									{/* <Legend /> */}
+									{
+										webhookDeliveryBarChartDataKey.map((k, _) => {
+											return <Bar
+												dataKey={k}
+												fill="#0088FE"
+												barSize={5}
+												style={{ maxWidth: '4px' }}
+												activeBar={{ fill: 'pink', stroke: 'blue' }}
+												radius={[10, 10, 0, 0]}
+											/>
+										})
+									}
 								</BarChart>
 							</div>
 							<div className="content__card">
@@ -410,22 +535,33 @@ const Dashboard = ({ domain }) => {
 								</h1>
 								<div className='w-full overflow-y-auto'>
 									{
-										Array.from({ length: 4 }).map((d, i) => {
+										webhookLog.map((w, _) => {
 											return (
-												<div className='w-full flex items-start justify-between mt-2'>
+												<div className='w-full flex items-start justify-between mt-2' key={w._id}>
 													<div className='w-full flex items-start gap-4'>
-														<IoIosCheckmarkCircleOutline
-															className='text-green-500'
-															size={20}
-														/>
+														{
+															w.status ? (
+																<IoIosCheckmarkCircleOutline
+																	className='text-green-500'
+																	size={20}
+																/>
+															) : (
+																<IoCloseCircleOutline
+																	className='text-red-500'
+																	size={20}
+																/>
+															)
+														}
 														<div className='w-full'>
-															<p className='text-xs'>Admission Form submited</p>
+															<p className='text-xs'>{w.webhook_id?.webhook_name || 'Unknown Webhook'}</p>
 															<p className='text-[11px] text-gray-500'>
-																200 OK
+																{w.status_code}
 															</p>
 														</div>
 													</div>
-													<p className='text-xs w-20'>12:45 PM</p>
+													<p className='text-xs w-20'>
+														{moment(w.createdAt).format('hh:mm A')}
+													</p>
 												</div>
 											)
 										})

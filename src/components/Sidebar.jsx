@@ -69,26 +69,22 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
 			)}
 
 			{/* Sidebar Nav section */}
-			<div className=" flex flex-col gap-4 grow overflow-y-auto overflow-x-hidden">
-				<div>
-					<aside className="flex flex-col gap-1">
-						{navItems.map((item) => (
-							<Link
-								key={item.id}
-								to={item.link}
-								title={isCollapsed ? item.label : undefined}
-								className={`w-full py-2 text-[14px] font-mono flex items-center gap-3 transition-all cursor-pointer ${isCollapsed ? 'justify-center px-0' : 'px-3'
-									} ${activeTab === item.id
-										? 'bg-blue-600 text-white dark:text-white font-semibold shadow-md shadow-secondary/15'
-										: 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/40'
-									}`}
-							>
-								<item.icon size={20}/>
-								{!isCollapsed && <span className="truncate">{item.label}</span>}
-							</Link>
-						))}
-					</aside>
-				</div>
+			<div className=" flex flex-col gap-1 grow overflow-y-auto overflow-x-hidden">
+				{navItems.map((item) => (
+					<Link
+						key={item.id}
+						to={item.link}
+						title={isCollapsed ? item.label : undefined}
+						className={`w-full py-2 text-[14px] font-mono flex items-center gap-3 transition-all cursor-pointer ${isCollapsed ? 'justify-center px-0' : 'px-3'
+							} ${activeTab === item.id
+								? 'bg-blue-600 text-white dark:text-white font-semibold shadow-md shadow-secondary/15'
+								: 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/40'
+							}`}
+					>
+						<item.icon size={20} />
+						{!isCollapsed && <span className="truncate">{item.label}</span>}
+					</Link>
+				))}
 			</div>
 
 			{/* Sidebar Footer */}

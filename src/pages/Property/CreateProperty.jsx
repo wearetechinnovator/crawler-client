@@ -139,7 +139,7 @@ const CreateProperty = () => {
 						</div>
 						<button
 							type="submit"
-							className="w-full mt-4 bg-secondary-container text-on-secondary-container hover:bg-secondary hover:text-on-secondary transition-all py-3 rounded-lg font-label-md text-label-md cursor-pointer glow-accent font-semibold flex items-center justify-center gap-2 transform hover:-translate-y-0.5 active:translate-y-0"
+							className="w-full mt-4 bg-secondary-container text-on-secondary-container transition-all py-3 rounded-lg font-label-md text-label-md cursor-pointer glow-accent font-semibold flex items-center justify-center gap-2 transform hover:-translate-y-0.5 active:translate-y-0"
 						>
 							<span className="material-symbols-outlined text-[18px]">public</span>
 							<span>{loading && <Loader />} Create Property</span>

@@ -1017,19 +1017,20 @@ input[type="number"] {
 }
 
 
-.conversation__table tr.active{
+.conversation__table tr.active {
   background-color: rgba(205, 222, 255, 0.623) !important;
 }
 
 
-.page__limit{
+.page__limit {
   padding: 5px;
   border-radius: 4px;
-  outline:none;
+  outline: none;
   font-size: 13px;
   border: 1px solid rgba(211, 211, 211, 0.651);
   cursor: pointer
 }
+
 progress {
   width: 100%;
   height: 5px;
@@ -1049,4 +1050,24 @@ progress::-webkit-progress-value {
   background: #3b82f6;
   border-radius: 999px;
   transition: width 0.3s ease;
+}
+
+
+.shimmer {
+  background: linear-gradient(90deg,
+      #e2e2e2 25%,
+      #f0f0f0 37%,
+      #e2e2e2 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
 }

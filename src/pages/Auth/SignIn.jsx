@@ -115,7 +115,7 @@ const SignIn = () => {
 						<div className="flex flex-col gap-1.5">
 							<div className="flex justify-between items-center">
 								<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider font-mono">Password</label>
-								<button type="button" className="text-[11px] font-mono text-secondary hover:underline cursor-pointer">Forgot?</button>
+								<button type="button" className="text-[11px] font-mono text-blue-500 hover:underline cursor-pointer">Forgot?</button>
 							</div>
 							<div className="relative">
 								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]  ">key</span>
@@ -132,7 +132,7 @@ const SignIn = () => {
 						{/* Submit Button */}
 						<button
 							type="submit"
-							className="w-full mt-2 bg-secondary-container text-on-secondary-container  hover:bg-blue-800 transition-all py-2.5 rounded font-label-md text-label-md cursor-pointer glow-accent font-semibold flex items-center justify-center gap-3"
+							className="w-full mt-2 bg-secondary-container text-on-secondary-container transition-all py-2.5 rounded font-label-md text-label-md cursor-pointer glow-accent font-semibold flex items-center justify-center gap-3"
 						>
 							{loading && <Loader />} Sign In
 						</button>
@@ -146,7 +146,7 @@ const SignIn = () => {
 					Don't have an account?{' '}
 					<button
 						onClick={() => navigate('/signup')}
-						className="text-secondary hover:underline font-semibold cursor-pointer"
+						className="text-blue-500 hover:underline font-semibold cursor-pointer"
 					>
 						Sign Up
 					</button>

@@ -7,8 +7,8 @@ import useToast from '../hooks/useToast';
 import Toast from './Toast';
 import Cookies from 'js-cookie';
 import { add, addCurrentPropertyId } from '../store/propertySlice';
-import { useDispatch } from 'react-redux';
-import { motion } from 'motion/react'
+import { useDispatch, useSelector } from 'react-redux';
+import { motion } from 'motion/react';
 
 
 
@@ -26,6 +26,24 @@ const PropertiesList = () => {
 
 
 
+    const getSelectedProperty = async () => {
+        try {
+            const URL = `${import.meta.env.VITE_API_URL}/api/v1/users/get-user`;
+            const req = await fetch(URL, { headers: { "x-crawler": token } })
+            const res = await req.json();
+            if (req.status !== 200 || res.err) {
+                showToast({ message: res.err, type: 'error' });
+                return null;
+            }
+
+            return res.data?.selected_property || null;
+
+        } catch (err) {
+            showToast({ message: "Something went wrong!", type: 'error' });
+            return null;
+        }
+    }
+
     useEffect(() => {
         (async () => {
             try {
@@ -33,7 +51,7 @@ const PropertiesList = () => {
                 const req = await fetch(URL, { headers: { "x-crawler": token } })
                 const res = await req.json();
                 if (req.status !== 200) {
-                    showToast({ message: re.err, type: 'error' });
+                    showToast({ message: res.err, type: 'error' });
                     return;
                 }
 
@@ -41,7 +59,7 @@ const PropertiesList = () => {
                 setFilterProperties(res.data);
                 dispatch(add(res.data));
 
-                const getCurrentPropertyId = localStorage.getItem("current-prop");
+                let getCurrentPropertyId = await getSelectedProperty() ||  localStorage.getItem("current-prop");
 
                 // If No Property set, then set first one as a current;
                 if (!getCurrentPropertyId) {
@@ -60,11 +78,11 @@ const PropertiesList = () => {
                 localStorage.setItem("current-prop", currentPropertyData._id);
 
             } catch (err) {
-                console.log(err);
                 showToast({ message: "Something went wrong!", type: 'error' });
             }
         })()
     }, [])
+
 
     const onSearchProperties = (e) => {
         const text = e.target.value;
@@ -79,7 +97,22 @@ const PropertiesList = () => {
         setFilterProperties(searchResult);
     }
 
-    const switchProperty = (pData) => {
+
+    const switchProperty = async (pData) => {
+        const URL = `${import.meta.env.VITE_API_URL}/api/v1/users/switch-property`;
+        const req = await fetch(URL, {
+            method: 'PATCH',
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ propertyId: pData._id, token })
+        })
+        const res = await req.json();
+        if (req.status !== 200) {
+            showToast({ message: res.err, type: 'error' });
+            return;
+        }
+
         setCurrentProperties(pData);
         localStorage.setItem("current-prop", pData._id);
         dispatch(addCurrentPropertyId(pData._id));
@@ -125,9 +158,11 @@ const PropertiesList = () => {
                                 filterProperties?.map((p, _) => {
                                     return (
                                         <li key={p._id}
-                                            onClick={() => switchProperty(p)}
+                                            onClick={async () => await switchProperty(p)}
                                             className={`p-2 hover:bg-gray-300 cursor-pointer 
-                                    ${currentProperties?._id === p?._id ? 'border-l-3 border-indigo-500 bg-indigo-100' : ''}`}>
+                                                ${currentProperties?._id === p?._id ? 'border-l-3 border-indigo-500 bg-indigo-100' : ''}`
+                                            }
+                                        >
                                             {p.name}
                                         </li>
                                     )

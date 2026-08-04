@@ -8,10 +8,10 @@ const profileSlice = createSlice({
     reducers: {
         add: (state, action) => {
             const data = action.payload;
-            return {...state, ...data};
+            return { ...state, ...data };
         }
     }
 })
 
-export const {add} = profileSlice.actions;
+export const { add } = profileSlice.actions;
 export default profileSlice.reducer;

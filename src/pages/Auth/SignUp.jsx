@@ -199,7 +199,7 @@ const SignUp = () => {
 						{/* Submit Button */}
 						<button
 							type="submit"
-							className={`w-full mt-2 py-2.5 rounded font-label-md text-label-md transition-all font-semibold   bg-secondary-container text-on-secondary-container hover:bg-secondary hover:text-on-secondary cursor-pointer glow-accent`}
+							className={`w-full mt-2 py-2.5 rounded font-label-md text-label-md transition-all font-semibold bg-secondary-container text-on-secondary-container flex items-center justify-center gap-3 cursor-pointer glow-accent`}
 						>
 							{loading && <Loader />} Create Account
 						</button>
@@ -211,7 +211,7 @@ const SignUp = () => {
 					Already have an account?{' '}
 					<button
 						onClick={() => navigate('/signin')}
-						className="text-secondary hover:underline font-semibold cursor-pointer font-mono"
+						className="text-blue-500 hover:underline font-semibold cursor-pointer font-mono"
 					>
 						Log In
 					</button>

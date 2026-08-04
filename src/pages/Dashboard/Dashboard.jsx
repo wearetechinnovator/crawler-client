@@ -10,9 +10,7 @@ import Chat from '../../components/Chat';
 import DashboardReportCard from '@/components/DashboardReportCard';
 import {
 	LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
-	Pie, PieChart,
-	Bar,
-	BarChart
+	Pie, PieChart, Bar, BarChart, ResponsiveContainer
 } from 'recharts';
 
 
@@ -24,8 +22,12 @@ import { BsGraphUpArrow } from "react-icons/bs";
 import { IoIosCheckmarkCircleOutline } from "react-icons/io";
 import { GoArrowRight } from "react-icons/go";
 import { IoCloseCircleOutline } from "react-icons/io5";
+import { TbWebhookOff } from "react-icons/tb";
+import { TbMessageReport } from "react-icons/tb";
+
 
 import moment from 'moment/moment';
+import Shimmer from '@/components/Shimmer';
 
 
 
@@ -33,39 +35,30 @@ const data = [
 	{
 		name: 'Page A',
 		pv: 2400,
-		amt: 2400,
 	},
 	{
 		name: 'Page B',
 		pv: 1398,
-		amt: 2210,
 	},
 	{
 		name: 'Page C',
-		uv: 2000,
 		pv: 9800,
-		tv: 9800,
-		amt: 2290,
 	},
 	{
 		name: 'Page D',
 		pv: 3908,
-		amt: 2000,
 	},
 	{
 		name: 'Page E',
 		pv: 4800,
-		amt: 2181,
 	},
 	{
 		name: 'Page F',
 		pv: 3800,
-		amt: 2500,
 	},
 	{
 		name: 'Page G',
 		pv: 4300,
-		amt: 2100,
 	},
 ];
 
@@ -74,51 +67,6 @@ const traficSource = [
 	{ name: 'Group B', value: 300, fill: '#00C49F' },
 	{ name: 'Group C', value: 300, fill: '#FFBB28' },
 	{ name: 'Group D', value: 200, fill: '#FF8042' },
-];
-
-const crawlStatus = [
-	{
-		name: 'Page A',
-		uv: 4000,
-		pv: 2400,
-		amt: 2400,
-	},
-	{
-		name: 'Page B',
-		uv: 3000,
-		pv: 1398,
-		amt: 2210,
-	},
-	{
-		name: 'Page C',
-		uv: 2000,
-		pv: 9800,
-		amt: 2290,
-	},
-	{
-		name: 'Page D',
-		uv: 2780,
-		pv: 3908,
-		amt: 2000,
-	},
-	{
-		name: 'Page E',
-		uv: 1890,
-		pv: 4800,
-		amt: 2181,
-	},
-	{
-		name: 'Page F',
-		uv: 2390,
-		pv: 3800,
-		amt: 2500,
-	},
-	{
-		name: 'Page G',
-		uv: 3490,
-		pv: 4300,
-		amt: 2100,
-	},
 ];
 
 const howItWorkData = [
@@ -161,6 +109,10 @@ const Dashboard = () => {
 
 	const [webhookDeliveryBarChartData, setWebhookDeliveryBarChartData] = useState([]);
 	const [webhookDeliveryBarChartDataKey, setWebhookDeliveryBarChartDataKey] = useState([]);
+	const [popularQuires, setPopularQuires] = useState([]);
+	const [conversationLineChart, setConversationLineChart] = useState([]);
+
+
 
 
 	// Get current Property Data;
@@ -244,6 +196,63 @@ const Dashboard = () => {
 				setReport(res)
 			} catch (err) {
 				return showToast({ message: "Something went wrong!", type: 'error' });
+			}
+		})()
+	}, [])
+
+	// Get Conversation Trande
+	useEffect(() => {
+		if (!properties) return;
+
+		(async () => {
+			try {
+				const URL = `${import.meta.env.VITE_API_URL}/api/v1/report/get-conversation-trande`;
+				const req = await fetch(URL, { headers: { "x-crawler": token } })
+				const res = await req.json();
+				if (req.status !== 200 || res.err) {
+					showToast({ message: res.err, type: 'error' });
+					return;
+				}
+
+				const chartArr = [];
+
+				if (properties && res.data) {
+					Object.keys(res.data).forEach((d, _) => {
+						const property = properties.find(p => p._id === d);
+						const count = res.data[d];
+
+						chartArr.push({
+							name: property?.name,
+							count: count
+						})
+					})
+				}
+
+				setConversationLineChart(chartArr)
+
+			} catch (err) {
+				console.log(err)
+				return showToast({ message: "Something went wrong, Logs not fetch", status: 'error' })
+			}
+		})()
+	}, [properties])
+
+	// Get Popular Quires
+	useEffect(() => {
+		(async () => {
+			try {
+				const URL = `${import.meta.env.VITE_API_URL}/api/v1/report/get-popular-quires`;
+				const req = await fetch(URL, { headers: { "x-crawler": token } })
+				const res = await req.json();
+				if (req.status !== 200 || res.err) {
+					showToast({ message: res.err, type: 'error' });
+					return;
+				}
+
+				setPopularQuires(res.data)
+
+			} catch (err) {
+				return toast({ message: "Something went wrong, Logs not fetch", status: 'error' })
 			}
 		})()
 	}, [])
@@ -354,7 +363,7 @@ const Dashboard = () => {
 
 					{/* `Conversation Chart` & `Trafic Source` & `Popular Queries` */}
 					<section className='w-full'>
-						<div className='w-[full] flex flex-col md:flex-row items-start gap-3'>
+						<div className='w-[full] flex flex-col md:flex-row items-stretch gap-3'>
 							<div className="content__card flex-2">
 								<h1 className='font-semibold mb-5'>Conversation Trend</h1>
 								<LineChart
@@ -363,16 +372,17 @@ const Dashboard = () => {
 										maxWidth: '700px',
 										height: '100%', maxHeight: '200px',
 										aspectRatio: 1.618,
-										fontSize: "12px"
+										fontSize: "12px",
 									}}
 									responsive
-									data={data}
+									data={conversationLineChart}
 									margin={{
 										top: 5,
-										right: 0,
-										left: 0,
+										right: 20,
+										left: 30,
 										bottom: 5,
 									}}
+									
 								>
 									<CartesianGrid strokeDasharray="3 3" />
 									<XAxis dataKey="name" stroke="var(--color-text-3)" />
@@ -389,7 +399,7 @@ const Dashboard = () => {
 									<Legend />
 									<Line
 										type="monotone"
-										dataKey="pv"
+										dataKey="count"
 										stroke="skyblue"
 										dot={{
 											fill: 'blue',
@@ -398,7 +408,7 @@ const Dashboard = () => {
 									/>
 								</LineChart>
 							</div>
-							<div className="content__card flex-1">
+							{/* <div className="content__card flex-1">
 								<h1 className='font-semibold mb-5'>Traffic Source</h1>
 								<PieChart style={{
 									width: '100%',
@@ -422,27 +432,35 @@ const Dashboard = () => {
 										isAnimationActive={true}
 									/>
 								</PieChart>
-							</div>
+							</div> */}
 							<div className="content__card flex-1">
 								<h1 className='font-semibold mb-5'>Popular Quries</h1>
 
 								<div className='w-full flex flex-col gap-2 text-xs overflow-y-auto max-h-50'>
 									{
-										Array.from({ length: 10 }).map((d, i) => {
+										popularQuires.map((pq, i) => {
 											return (
 												<div className='w-full flex items-center gap-4'>
 													<div className='min-w-7.5 h-7.5 rounded-md bg-gray-100 grid place-items-center'>
-														{i}
+														{i + 1}
 													</div>
-													<p className='w-full border-b pb-2'>Admission Process</p>
+													<p className='w-full border-b pb-2 max-w-150 truncate'>{pq._id}</p>
 													<div className='w-7.5 h-7.5 '>
-														{i}
+														{pq.count}
 													</div>
 												</div>
 											)
 										})
 									}
 								</div>
+								{
+									popularQuires.length === 0 && (
+										<div className='h-full w-full flex flex-col items-center justify-center text-gray-500 gap-1'>
+											<TbMessageReport size={30} />
+											<p className='text-xs'>No Quiry found</p>
+										</div>
+									)
+								}
 							</div>
 						</div>
 					</section>
@@ -472,7 +490,7 @@ const Dashboard = () => {
 																		const lastCrawl = propertiesLastCrawlLog.find(l => l._id === p._id);
 																		const lastCrawlDate = moment(
 																			lastCrawl?.lastCrawl.createdAt
-																		).format('DD-MMM-YYYY hh:mm A');
+																		).format('DD MMM YYYY hh:mm A');
 																		const txt = p.is_crawled === 'crawled' ? 'Complete' : "Failed";
 
 																		return <p className='text-[11px] text-gray-500'>{txt} on {lastCrawlDate}</p>
@@ -535,7 +553,7 @@ const Dashboard = () => {
 								</h1>
 								<div className='w-full overflow-y-auto'>
 									{
-										webhookLog.map((w, _) => {
+										webhookLog.length > 0 && webhookLog.map((w, _) => {
 											return (
 												<div className='w-full flex items-start justify-between mt-2' key={w._id}>
 													<div className='w-full flex items-start gap-4'>
@@ -567,13 +585,21 @@ const Dashboard = () => {
 										})
 									}
 								</div>
+								{
+									webhookLog.length === 0 && (
+										<div className='w-full h-full flex flex-col items-center justify-center gap-2 text-gray-400'>
+											<TbWebhookOff size={30} />
+											<p className='text-xs'>No activity found</p>
+										</div>
+									)
+								}
 							</div>
 						</div>
 					</section>
 
 					{/* `How it work` */}
 					<section className='w-full'>
-						<div className='w-full flex flex-col md:flex-row items-start gap-3'>
+						<div className='w-full flex flex-col md:flex-row items-stretch gap-3'>
 							<div className="content__card flex-3">
 								<h1 className='font-semibold mb-5'>How It Works</h1>
 								<img src="/how_it_work.png" className='px-8' />
@@ -592,7 +618,7 @@ const Dashboard = () => {
 									}
 								</div>
 							</div>
-							<div className="content__card flex-1">
+							<div className="content__card flex-1 flex flex-col justify-between">
 								<div className='w-full flex items-center gap-3'>
 									<div>
 										<h1 className='font-semibold text-blue-500'>
@@ -601,16 +627,15 @@ const Dashboard = () => {
 										<p className='text-[11px] text-gray-500'>
 											Connect webhooks to receive form submissions, lead and automate your workflows.
 										</p>
-
-										<button
-											onClick={() => navigate('/webhook-add')}
-											className='mt-4 text-xs bg-white border border-blue-500 hover:border-blue-600 rounded text-blue-600 px-2 py-1.5 cursor-pointer'>
-											<span className='font-semibold'>Create Webhook</span>
-											<GoArrowRight className='inline' size={20} />
-										</button>
 									</div>
 									<img src="/automate_webhook.png" className='h-25' />
 								</div>
+								<button
+									onClick={() => navigate('/webhook-add')}
+									className='mt-4 text-xs bg-white border border-blue-500 hover:bg-blue-500 hover:text-white  rounded text-blue-600 px-2 py-1.5 cursor-pointer'>
+									<span className='font-semibold'>Create Webhook</span>
+									<GoArrowRight className='inline' size={20} />
+								</button>
 							</div>
 						</div>
 					</section>

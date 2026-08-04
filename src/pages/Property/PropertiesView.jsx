@@ -68,9 +68,9 @@ const PropertiesView = ({ customDomain }) => {
 			<div className="content__body">
 				<Navbar />
 				<main>
-					<div className="flex flex-col gap-6 w-full max-w-6xl animate-in fade-in duration-300">
+					<div className="flex flex-col gap-6 w-full animate-in fade-in duration-300">
 						{/* Header Panel Grid */}
-						<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ">
+						<div className="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 							<div>
 								<h1 className="text-xl font-bold text-on-surface tracking-tight">Properties</h1>
 								<p className="text-[12px] text-on-surface-variant mt-0.5 opacity-80">
@@ -79,7 +79,7 @@ const PropertiesView = ({ customDomain }) => {
 							</div>
 							<button
 								onClick={() => navigate("/create-property")}
-								className="bg-blue-600 text-white hover:bg-secondary-container hover:text-on-secondary-container transition-all px-4 py-2 rounded font-mono text-[12px] font-semibold flex items-center gap-1.5 cursor-pointer shadow-md shadow-secondary/15 transform hover:-translate-y-0.5 active:translate-y-0 shrink-0 w-fit"
+								className="bg-blue-600 text-white hover:bg-secondary-container hover:text-on-secondary-container transition-all px-4 py-2 rounded text-[12px] font-semibold flex items-center gap-1.5 cursor-pointer shadow-md shadow-secondary/15 transform hover:-translate-y-0.5 active:translate-y-0 shrink-0 w-fit"
 							>
 								<span className="material-symbols-outlined text-[15px]">add</span>
 								<span>Create Property</span>

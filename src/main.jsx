@@ -1,4 +1,6 @@
-import { StrictMode } from 'react'
+//|============ [🙌🏻 Radhe Radhe 🙏🏻] ============|
+//|::::::::::::: JAY JAGANNATH 0!!0 :::::::::::::|
+//|==============================================|
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import './index.css'

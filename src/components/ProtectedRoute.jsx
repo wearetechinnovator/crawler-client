@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { checkToken } from "@/api/auth";
 import Cookies from 'js-cookie';
 
 const ProtectedRoute = () => {
+    const token = Cookies.get("crawlid");
     const location = useLocation();
     const navigate = useNavigate();
     const [loading, setLoading] = useState(true);
@@ -11,7 +13,8 @@ const ProtectedRoute = () => {
     useEffect(() => {
         const checkAuth = async () => {
             try {
-                const token = Cookies.get("crawlid");
+
+                // const {res, status} = await checkToken();
                 const URL = `${import.meta.env.VITE_API_URL}/api/v1/users/check-token`;
                 const req = await fetch(URL, {
                     method: 'POST',

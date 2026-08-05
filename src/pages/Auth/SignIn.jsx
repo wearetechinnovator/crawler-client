@@ -5,10 +5,12 @@ import { isNumber } from '../../helper/validators';
 import { useNavigate } from 'react-router-dom';
 import Loader from '../../components/Loading';
 import Cookies from 'js-cookie';
+import { signIn } from '@/api/auth';
 
 
 
 const SignIn = () => {
+	const token = Cookies.get("crawlid");
 	const navigate = useNavigate();
 	const [data, setData] = useState({
 		phone: '',
@@ -32,27 +34,20 @@ const SignIn = () => {
 
 		try {
 			setLoading(true);
-			const URL = `${import.meta.env.VITE_API_URL}/api/v1/users/login`;
-			const req = await fetch(URL, {
-				method: 'POST',
-				headers: {
-					"Content-Type": 'application/json'
-				},
-				body: JSON.stringify(data)
-			})
-			const res = await req.json();
 
-			if (req.status !== 200) {
+			const { status, res } = await signIn(data);
+			if (status !== 200) {
 				showToast({ message: res.err, type: 'error' })
 				return
 			}
 
 			Cookies.set("crawlid", res.data.token);
-			if (res.data.properties_count > 0) {
-				return navigate('/dashboard');
-			}
 
-			navigate('/create-property');
+			if (res.data.properties_count > 0) {
+				navigate("/dashboard")
+			} else {
+				navigate("/create-property")
+			}
 
 		} catch (err) {
 			showToast({ message: "Something went wrong", type: 'error' })

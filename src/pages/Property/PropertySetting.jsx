@@ -9,6 +9,7 @@ import Cookies from 'js-cookie';
 import { FaPlay } from "react-icons/fa";
 import { useDispatch } from 'react-redux';
 import { clearAll, add } from '../../store/propertySlice';
+import { updateProperty } from '@/api/property';
 
 
 
@@ -40,20 +41,13 @@ const PropertySetting = () => {
     const updateSetting = async () => {
         try {
             setLoading(true);
-            const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/update-property`;
-            const req = await fetch(URL, {
-                method: 'PATCH',
-                headers: {
-                    "Content-Type": 'application/json'
-                },
-                body: JSON.stringify({ ...settingData, token, id })
-            })
-            const res = await req.json();
-            if (req.status !== 200) {
+            const { res, status } = await updateProperty(settingData, id);
+            if (status !== 200) {
                 return showToast({ message: res.err, type: 'error' });
             }
 
             showToast({ message: res.msg, type: 'success' });
+
             window.location.reload();
 
         } catch (error) {
@@ -65,16 +59,8 @@ const PropertySetting = () => {
 
     const deleteProperty = async () => {
         try {
-            const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/delete-property/${id}`;
-            const req = await fetch(URL, {
-                method: 'DELETE',
-                headers: {
-                    "Content-Type": 'application/json'
-                },
-                body: JSON.stringify({ token })
-            })
-            const res = await req.json();
-            if (req.status !== 200) {
+            const { res, status } = await updateProperty(id);
+            if (status !== 200) {
                 return showToast({ message: res.err, type: 'error' });
             }
 
@@ -92,7 +78,6 @@ const PropertySetting = () => {
             }
 
         } catch (error) {
-            console.log(error)
             return showToast({ message: 'Something went wrong', type: 'error' });
         } finally {
             setLoading(false);

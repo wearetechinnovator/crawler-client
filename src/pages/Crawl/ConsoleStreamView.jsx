@@ -45,7 +45,6 @@ const ConsoleStreamView = () => {
 			setLogs([]);
 			const currentPropertyId = localStorage.getItem("current-prop");
 			const URL = `${import.meta.env.VITE_API_URL}/api/v1/web/crawl`;
-
 			const req = await fetch(URL, {
 				method: "POST",
 				headers: {

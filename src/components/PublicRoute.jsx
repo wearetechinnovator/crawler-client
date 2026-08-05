@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import Cookies from 'js-cookie';
+import { checkToken } from "@/api/auth";
 
 const PublicRoute = () => {
     const [loading, setLoading] = useState(true);
@@ -10,24 +11,24 @@ const PublicRoute = () => {
         const checkAuth = async () => {
             try {
                 const token = Cookies.get("crawlid");
-                if(!token){
+                if (!token) {
                     setIsPublic(true);
                 }
 
-
+                // const {res, status} = await checkToken();
                 const URL = `${import.meta.env.VITE_API_URL}/api/v1/users/check-token`;
                 const req = await fetch(URL, {
                     method: 'POST',
                     headers: {
                         "Content-Type": 'application/json'
                     },
-                    body: JSON.stringify({token})
+                    body: JSON.stringify({ token })
                 })
                 const res = await req.json();
 
-                if(res.valid){
+                if (res.valid) {
                     setIsPublic(false);
-                }else{
+                } else {
                     setIsPublic(true);
                 }
             } catch (error) {

@@ -4,6 +4,7 @@ import useToast from '../../hooks/useToast';
 import { isNumber } from '../../helper/validators';
 import { useNavigate } from 'react-router-dom';
 import Loader from '../../components/Loading';
+import { signUp } from '@/api/auth';
 
 
 
@@ -52,17 +53,9 @@ const SignUp = () => {
 
 		try {
 			setLoading(true);
-			const URL = `${import.meta.env.VITE_API_URL}/api/v1/users/signup`;
-			const req = await fetch(URL, {
-				method: 'POST',
-				headers: {
-					"Content-Type": 'application/json'
-				},
-				body: JSON.stringify(data)
-			})
-			const res = await req.json();
-
-			if (req.status !== 201) {
+			
+			const { status, res } = await signUp(data);
+			if (status !== 201) {
 				showToast({ message: res.err, type: 'error' })
 				return;
 			}

@@ -23,6 +23,7 @@ import Cookies from 'js-cookie';
 import Toast from '@/components/Toast';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { motion } from "motion/react"
+import { delHook, getAllHook, getLogs, getReport } from '@/api/webhook';
 
 
 
@@ -54,26 +55,14 @@ const Webhook = () => {
     useEffect(() => {
         (async () => {
             try {
-                const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/get-all-hook`;
-                const req = await fetch(URL, {
-                    method: 'POST',
-                    headers: {
-                        "Content-Type": 'application/json'
-                    },
-                    body: JSON.stringify({
-                        token,
-                        propertyId
-                    })
-                })
-                const res = await req.json();
-                if (req.status !== 200 || res.err) {
+                const { res, status } = await getAllHook(propertyId);
+                if (status !== 200 || res.err) {
                     showToast({ message: res.err, type: 'error' });
                     return;
                 }
 
                 setWebhooks(res.data)
                 setFilterWebHook(res.data);
-
             } catch (err) {
                 return toast({ message: "Something went wrong, webhooks not fetch", status: 'error' })
             }
@@ -84,15 +73,8 @@ const Webhook = () => {
     useEffect(() => {
         (async () => {
             try {
-                const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/get-logs?propertyId=${propertyId}`;
-                const req = await fetch(URL, {
-                    headers: {
-                        "Content-Type": 'application/json',
-                        "x-crawler": token
-                    }
-                })
-                const res = await req.json();
-                if (req.status !== 200 || res.err) {
+                const { res, status } = await getLogs(propertyId);
+                if (status !== 200 || res.err) {
                     showToast({ message: res.err, type: 'error' });
                     return;
                 }
@@ -125,21 +107,13 @@ const Webhook = () => {
     useEffect(() => {
         (async () => {
             try {
-                const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/get-report?propertyId=${propertyId}`;
-                const req = await fetch(URL, {
-                    headers: {
-                        "Content-Type": 'application/json',
-                        "x-crawler": token
-                    }
-                })
-                const res = await req.json();
-                if (req.status !== 200 || res.err) {
+                const { res, status } = await getReport(propertyId);
+                if (status !== 200 || res.err) {
                     showToast({ message: res.err, type: 'error' });
                     return;
                 }
 
                 setInfoCard(res)
-
             } catch (err) {
                 return toast({ message: "Something went wrong, Logs not fetch", status: 'error' })
             }
@@ -150,21 +124,13 @@ const Webhook = () => {
     // Delete Hook
     const deleteHook = async () => {
         try {
-            const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/delete-hook/${hookId}`;
-            const req = await fetch(URL, {
-                method: 'DELETE',
-                headers: {
-                    "Content-Type": 'application/json'
-                },
-                body: JSON.stringify({ token })
-            })
-            const res = await req.json();
-            if (req.status !== 200 || res.err) {
+            const { res, status } = await delHook(hookId);
+            if (status !== 200 || res.err) {
                 showToast({ message: res.err, type: 'error' });
                 return;
             }
-            showToast({ message: res.msg, type: 'success' });
 
+            showToast({ message: res.msg, type: 'success' });
 
             setWebhooks(pv => {
                 return pv.filter(w => w._id !== hookId)

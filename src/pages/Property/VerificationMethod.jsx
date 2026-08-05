@@ -5,6 +5,7 @@ import Cookies from 'js-cookie';
 import Toast from '../../components/Toast';
 import useToast from '../../hooks/useToast';
 import constant from '../../utils/constant';
+import { checkVerification } from '@/api/property';
 
 
 const VerificationMethod = () => {
@@ -60,26 +61,16 @@ const VerificationMethod = () => {
 
 
 	const handleStartVerification = async () => {
-		console.log("check");
 		setVerificationState('waiting');
 
 		try {
-			const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/check-property-verification`;
-			const req = await fetch(URL, {
-				method: 'POST',
-				headers: {
-					"Content-Type": 'application/json'
-				},
-				body: JSON.stringify({ token, propery_id: state.id })
-			})
-			const res = await req.json();
-			if (req.status !== 200) {
+			const { _, status } = await checkVerification(state.id);
+			if (status !== 200) {
 				setVerificationState('failed');
 				return;
 			}
 
 			setVerificationState('success');
-			console.log(res);
 		} catch (err) {
 			setVerificationState('failed');
 		}
@@ -111,7 +102,7 @@ const VerificationMethod = () => {
 									<h2 className="font-headline-lg text-headline-lg text-on-surface font-semibold mb-2">Property Successfully Created</h2>
 								)
 							}
-							
+
 							<p className="text-body-sm text-on-surface-variant max-w-xl leading-relaxed text-sm">
 								Your property <span className="text-secondary font-semibold font-mono">
 									"{state.name || 'Acme Corp'}"</span> is ready for crawl. Follow the steps below to verify ownership and enable crawling.

@@ -31,11 +31,7 @@ const Navbar = () => {
         (async () => {
             try {
                 const URL = `${import.meta.env.VITE_API_URL}/api/v1/users/get-user`;
-                const req = await fetch(URL, {
-                    headers: {
-                        "x-crawler": token
-                    },
-                })
+                const req = await fetch(URL, { headers: { "x-crawler": token } })
                 const res = await req.json();
                 if (req.status !== 200) {
                     return showToast({ message: res.err, type: 'error' });

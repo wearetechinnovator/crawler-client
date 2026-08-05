@@ -9,7 +9,8 @@ import Cookies from 'js-cookie';
 import { FaCircleUser } from "react-icons/fa6";
 import { useSelector, useDispatch } from 'react-redux';
 import { add } from '../../store/profileSlice';
-
+import { updatePass } from '@/api/auth';
+import { updateUser } from '@/api/user';
 
 
 
@@ -52,20 +53,8 @@ const Profile = () => {
 
         try {
             setLoading(true);
-            const URL = `${import.meta.env.VITE_API_URL}/api/v1/users/change-password`;
-            const req = await fetch(URL, {
-                method: 'PATCH',
-                headers: {
-                    "Content-Type": 'application/json'
-                },
-                body: JSON.stringify({
-                    token,
-                    current_password: securityData.currentPass,
-                    new_password: securityData.newPass
-                })
-            })
-            const res = await req.json();
-            if (req.status !== 200) {
+            const { res, status } = await updatePass(securityData)
+            if (status !== 200) {
                 return showToast({ message: res.err, type: 'error' });
             }
 
@@ -117,24 +106,10 @@ const Profile = () => {
         if (!generalData.fullName)
             return showToast({ message: "FullName can't be blank", type: 'error' });
 
-
         try {
             setLoading(true);
-            const URL = `${import.meta.env.VITE_API_URL}/api/v1/users/update`;
-            const req = await fetch(URL, {
-                method: 'PATCH',
-                headers: {
-                    "Content-Type": 'application/json'
-                },
-                body: JSON.stringify({
-                    token,
-                    name: generalData.fullName,
-                    profile_img: base64Data,
-                    removeImg: generalData.removeImg
-                })
-            })
-            const res = await req.json();
-            if (req.status !== 200) {
+            const {res, status} = await updateUser(generalData, base64Data);
+            if (status !== 200) {
                 return showToast({ message: res.err, type: 'error' });
             }
 

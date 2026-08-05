@@ -36,6 +36,7 @@ import { IoEyeOff } from "react-icons/io5";
 import { IoArrowBackOutline } from "react-icons/io5";
 import { TiFlowMerge } from "react-icons/ti";
 import { RxDragHandleDots2 } from "react-icons/rx";
+import { getHook, saveHook, updateHook } from '@/api/webhook';
 
 
 
@@ -84,14 +85,8 @@ const AddWebhook = ({ mode }) => {
 
         (async () => {
             try {
-                const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/get-hook/${id}`;
-                const req = await fetch(URL, {
-                    headers: {
-                        "x-crawler": token
-                    }
-                })
-                const res = await req.json();
-                if (req.status !== 200 || res.err) {
+                const { res, status } = await getHook(id);
+                if (status !== 200 || res.err) {
                     showToast({ message: res.err, type: 'error' });
                     return;
                 }
@@ -108,7 +103,7 @@ const AddWebhook = ({ mode }) => {
         })()
     }, [mode])
 
-    
+
     const addPayloadData = () => {
         if (payloadData.field_name === "") {
             setPayloadData({ ...payloadData, field_name: null });
@@ -284,20 +279,8 @@ const AddWebhook = ({ mode }) => {
             setLoading(true);
             if (!saveValidation()) return;
 
-            const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/add-hook`;
-            const req = await fetch(URL, {
-                method: 'POST',
-                headers: {
-                    "Content-Type": 'application/json'
-                },
-                body: JSON.stringify({
-                    token,
-                    propertyId,
-                    ...data
-                })
-            })
-            const res = await req.json();
-            if (req.status !== 200 || res.err) {
+            const { res, status } = await saveHook(propertyId, data);
+            if (status !== 200 || res.err) {
                 showToast({ message: res.err, type: 'error' });
                 return;
             }
@@ -307,7 +290,6 @@ const AddWebhook = ({ mode }) => {
             return;
 
         } catch (err) {
-            console.log(err)
             showToast({ message: "Something went wrong", type: 'error' });
         } finally {
             setLoading(false);
@@ -319,21 +301,8 @@ const AddWebhook = ({ mode }) => {
             setLoading(true);
             if (!saveValidation()) return;
 
-            const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/update-hook`;
-            const req = await fetch(URL, {
-                method: 'PATCH',
-                headers: {
-                    "Content-Type": 'application/json'
-                },
-                body: JSON.stringify({
-                    token,
-                    propertyId,
-                    ...data,
-                    id
-                })
-            })
-            const res = await req.json();
-            if (req.status !== 200 || res.err) {
+            const { res, status } = await updateHook(propertyId, data, id);
+            if (status !== 200 || res.err) {
                 showToast({ message: res.err, type: 'error' });
                 return;
             }

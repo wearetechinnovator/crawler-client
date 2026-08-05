@@ -16,6 +16,7 @@ import DynamicForm from './DynamicForm';
 import DynamicInfoTable from './DynamicInfoTable';
 import { motion } from "motion/react"
 import { isBase64 } from '@/helper/isBase64';
+import { getSetting } from '@/api/widget';
 
 
 
@@ -144,18 +145,13 @@ const Chat = () => {
 
     // Get Settings;
     useEffect(() => {
+        if (!propertyId) return;
+        
         (async () => {
             try {
                 setLoading(true);
-                const URL = `${import.meta.env.VITE_API_URL}/api/v1/widget/get-settings/${propertyId}`;
-                const req = await fetch(URL, {
-                    headers: {
-                        "Content-Type": 'application/json',
-                        "x-crawler": token
-                    }
-                })
-                const res = await req.json();
-                if (req.status === 200 || !res.err) {
+                const { res, status } = await getSetting(propertyId);
+                if (status === 200 || !res.err) {
                     setSettings({
                         ...res.data
                     })
@@ -166,7 +162,7 @@ const Chat = () => {
                 setLoading(false)
             }
         })()
-    }, [])
+    }, [propertyId])
 
 
     useEffect(() => {

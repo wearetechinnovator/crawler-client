@@ -5,6 +5,7 @@ import { isValidUrl } from '../../helper/validators';
 import Cookies from 'js-cookie';
 import { useNavigate } from 'react-router-dom';
 import Loader from '../../components/Loading';
+import { addProperty } from '@/api/property';
 
 
 
@@ -14,7 +15,6 @@ const CreateProperty = () => {
 	const [data, setData] = useState({
 		name: '', website_url: ''
 	});
-	const [environment, setEnvironment] = useState('Production');
 	const { toast, showToast, hideToast } = useToast();
 	const [loading, setLoading] = useState(false);
 
@@ -36,17 +36,8 @@ const CreateProperty = () => {
 
 		try {
 			setLoading(true);
-			const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/add-properties`;
-			const req = await fetch(URL, {
-				method: 'POST',
-				headers: {
-					"Content-Type": 'application/json'
-				},
-				body: JSON.stringify({...data, token})
-			})
-			const res = await req.json();
-
-			if (req.status !== 201) {
+			const { res, status } = await addProperty(data);
+			if (status !== 201) {
 				showToast({ message: res.err, type: 'error' })
 				return
 			}
@@ -59,7 +50,6 @@ const CreateProperty = () => {
 				}
 			});
 			return;
-
 		} catch (err) {
 			return showToast({ message: 'Something went wrong', type: 'error' })
 		} finally {
@@ -81,7 +71,7 @@ const CreateProperty = () => {
 				<div className="p-8 md:p-12 flex flex-col justify-between border-b md:border-b-0 md:border-r border-outline-variant bg-surface-container-lowest/30 backdrop-blur-md">
 					<div>
 						{/* Header chip icon */}
-						<div className="w-12 h-12 bg-surface-container border border-outline-variant rounded-xl flex items-center justify-center mb-6 text-secondary shadow-[0_0_15px_rgba(0,68,235,0.15)]">
+						<div className="w-12 h-12 bg-surface-container border border-outline-variant rounded-xl flex items-center justify-center mb-6 text-blue-500 shadow-[0_0_15px_rgba(0,68,235,0.15)]">
 							<span className="material-symbols-outlined text-[24px]">memory</span>
 						</div>
 

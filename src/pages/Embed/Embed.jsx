@@ -39,6 +39,8 @@ import { TbBoxAlignTopRight } from "react-icons/tb";
 
 import { chatIcons, sendIcons } from '@/helper/chatIcons';
 import { isBase64 } from '@/helper/isBase64';
+import { rotateKey } from '@/api/property';
+import { updateSetting } from '@/api/widget';
 
 
 
@@ -128,17 +130,8 @@ const Embed = () => {
     const rotateApiKey = async () => {
         try {
             setLoading(true);
-            const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/rotate-key`;
-            const req = await fetch(URL, {
-                method: 'PATCH',
-                headers: {
-                    "Content-Type": 'application/json'
-                },
-                body: JSON.stringify({ propertyId: propertyId, token })
-            })
-            const res = await req.json();
-
-            if (req.status !== 200) {
+            const { res, status } = await rotateKey(propertyId);
+            if (status !== 200) {
                 showToast({ message: res.err, type: 'error' });
                 return
             }
@@ -194,26 +187,13 @@ const Embed = () => {
 
     const updateWidgetSetting = async () => {
         try {
-            const URL = `${import.meta.env.VITE_API_URL}/api/v1/widget/update-settings`;
-            const req = await fetch(URL, {
-                method: 'PATCH',
-                headers: {
-                    "Content-Type": 'application/json'
-                },
-                body: JSON.stringify({
-                    token,
-                    propertyId,
-                    ...widgetSettings
-                })
-            })
-            const res = await req.json();
-            if (req.status !== 200 || res.err) {
+            const { res, status } = await updateSetting(propertyId, widgetSettings);
+            if (status !== 200 || res.err) {
                 showToast({ message: res.err, type: 'error' });
                 return;
             }
 
             return showToast({ message: res.msg, type: 'success' });
-
         } catch (err) {
             return showToast({ message: "Something went wrong", type: 'error' });
         }
@@ -237,24 +217,11 @@ const Embed = () => {
         }
 
         try {
-            const URL = `${import.meta.env.VITE_API_URL}/api/v1/widget/update-settings`;
-            const req = await fetch(URL, {
-                method: 'PATCH',
-                headers: {
-                    "Content-Type": 'application/json'
-                },
-                body: JSON.stringify({
-                    token,
-                    propertyId,
-                    ...resetData
-                })
-            })
-            const res = await req.json();
-            if (req.status !== 200 || res.err) {
+            const { res, status } = await updateSetting(propertyId, resetData);
+            if (status !== 200 || res.err) {
                 showToast({ message: res.err, type: 'error' });
                 return;
             }
-
             window.location.reload();
 
         } catch (err) {

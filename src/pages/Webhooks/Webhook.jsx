@@ -202,7 +202,7 @@ const Webhook = () => {
                                 <button
                                     onClick={() => navigate('/webhook-add')}
                                     className='bg-blue-600 hover:bg-blue-500 rounded text-white px-3 py-1.5 text-xs font-bold cursor-pointer flex items-center gap-1.5'>
-                                    <IoMdAdd className='inline mb-1' size={20} />
+                                    <IoMdAdd className='inline' size={20} />
                                     Create Webhook
                                 </button>
                             </div>
@@ -397,7 +397,7 @@ const Webhook = () => {
                                         >
                                             View All Logs
                                         </button>
-                                        <Popover>
+                                        <Popover >
                                             <PopoverTrigger asChild>
                                                 <button
                                                     onClick={null}
@@ -416,9 +416,17 @@ const Webhook = () => {
                                                     <Calendar
                                                         mode="single"
                                                         selected={date}
-                                                        onSelect={setDate}
+                                                        onSelect={(v)=>{
+                                                            setDate(v);
+                                                            const date = new Date(v);
+                                                            console.log(date.toISOString().split('T')[0]);
+                                                        }}
                                                         className="rounded-lg border"
                                                     />
+                                                    <div className='flex items-center justify-end gap-2 mt-2 text-xs text-white'>
+                                                        <button className='px-2 py-1.5 rounded bg-green-400 cursor-pointer'>OK</button>
+                                                        <button className='px-2 py-1.5 rounded bg-blue-400 cursor-pointer'>Close</button>
+                                                    </div>
                                                 </div>
                                             </PopoverContent>
                                         </Popover>

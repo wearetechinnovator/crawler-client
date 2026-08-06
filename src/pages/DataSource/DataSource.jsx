@@ -9,15 +9,15 @@ import { getDuration } from '@/helper/getDuration';
 import useToast from '@/hooks/useToast';
 import Toast from '@/components/Toast';
 import Pagination from '@/components/Pagination';
+import KnowledgeDialog from '@/components/KnowledgeDialog';
 
-import { HiOutlineChatBubbleLeftRight } from "react-icons/hi2";
-import { FaAngleRight } from "react-icons/fa6";
 import { FiUser } from "react-icons/fi";
 import { RiRobot3Line } from "react-icons/ri";
 import { BiArrowBack } from "react-icons/bi";
 import { BsDatabaseUp } from "react-icons/bs";
 import { PiMicrosoftExcelLogo } from "react-icons/pi";
 import { IoMdAdd } from 'react-icons/io';
+
 
 
 
@@ -32,6 +32,7 @@ const DataSource = () => {
     const [paginateInfo, setPaginateInfo] = useState({
         page: 1, limit: 5, total: null
     })
+    const [knowledgeDialog, setKnowledgeDialog] = useState(false)
 
 
 
@@ -92,7 +93,7 @@ const DataSource = () => {
                                     </p>
                                 </div>
                                 <button
-                                    onClick={() => navigate('/webhook-add')}
+                                    onClick={() => setKnowledgeDialog(true)}
                                     className='bg-blue-600 hover:bg-blue-500 rounded text-white px-3 py-1.5 text-xs font-bold cursor-pointer flex items-center gap-1.5'>
                                     <IoMdAdd className='inline' size={20} />
                                     Add Knowledge
@@ -127,35 +128,7 @@ const DataSource = () => {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {
-                                            conversation?.map((c, _) => {
-                                                return (
-                                                    <tr key={c._id}
-                                                        onClick={() => {
-                                                            setConversationDetails(c)
-                                                        }}
-                                                        className={`${conversationDetails._id === c._id && 'active'}`}
-                                                    >
-                                                        <td>
-                                                            <p className='truncate max-w-32.5'>#{c.chat_id}</p>
-                                                        </td>
-                                                        <td>{c.ip_address}</td>
-                                                        <td className='min-w-[5%]'>{moment(c.createdAt).format('D MMM YYYY, hh:mmA')}</td>
-                                                        <td className='min-w-[10%]'>
-                                                            <span className='badge badge-blue'>
-                                                                {
-                                                                    getDuration(
-                                                                        c.messages[0].createdAt,
-                                                                        c.messages[c.messages.length - 1].createdAt
-                                                                    ).str
-                                                                }
-                                                            </span>
-                                                            <FaAngleRight className='inline ml-2' />
-                                                        </td>
-                                                    </tr>
-                                                )
-                                            })
-                                        }
+                                       
                                     </tbody>
                                 </table>
 
@@ -276,7 +249,15 @@ const DataSource = () => {
                         </motion.section>
                     </main>
                 </div>
-            </div >
+            </div>
+
+
+            {/* ================================ [Add Knowledge Base Dialog] =================== */}
+            {/* ================================================================================ */}
+            <KnowledgeDialog
+                open={knowledgeDialog}
+                setOpen={(v)=>setKnowledgeDialog(v)}
+            />
             <Toast
                 message={toast.message}
                 type={toast.type}

@@ -10,7 +10,7 @@ import { FaPlay } from "react-icons/fa";
 import { useDispatch } from 'react-redux';
 import { clearAll, add } from '../../store/propertySlice';
 import { updateProperty } from '@/api/property';
-
+import { motion } from "motion/react"
 
 
 

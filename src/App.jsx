@@ -15,7 +15,7 @@ const Embed = React.lazy(() => import("./pages/Embed/Embed"));
 const Webhook = React.lazy(() => import("./pages/Webhooks/Webhook"));
 const AddWebhook = React.lazy(() => import("./pages/Webhooks/AddWebhook"));
 const Conversation = React.lazy(() => import("./pages/Conversation/Conversation"));
-const DataSource = React.lazy(() => import("./pages/Datasource/DataSource"));
+const DataSource = React.lazy(() => import("./pages/DataSource/DataSource"));
 
 
 

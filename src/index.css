@@ -477,7 +477,7 @@
 }
 
 main {
-  @apply grow flex flex-col min-h-screen overflow-y-auto px-6 py-4;
+  @apply grow flex flex-col min-h-screen overflow-y-auto px-4 py-4;
   background-color: #F0F0F1 !important;
 }
 
@@ -1082,4 +1082,9 @@ progress::-webkit-progress-value {
   &:hover {
     background-color: rgb(224, 224, 224);
   }
+}
+
+.add__know__card{
+  @apply border border-gray-300 hover:border-gray-400 p-4 rounded-md cursor-pointer;
+  @apply hover:bg-gray-100
 }

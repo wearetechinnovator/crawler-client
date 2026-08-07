@@ -5,7 +5,6 @@ import { motion } from "motion/react";
 import Cookies from 'js-cookie';
 import moment from 'moment/moment';
 import { pageLimit } from '@/helper/constants';
-import { getDuration } from '@/helper/getDuration';
 import useToast from '@/hooks/useToast';
 import Toast from '@/components/Toast';
 import Pagination from '@/components/Pagination';
@@ -17,6 +16,8 @@ import { BiArrowBack } from "react-icons/bi";
 import { BsDatabaseUp } from "react-icons/bs";
 import { PiMicrosoftExcelLogo } from "react-icons/pi";
 import { IoMdAdd } from 'react-icons/io';
+import { FaRegTrashAlt } from "react-icons/fa";
+import ConfirmDialog from '@/components/ConfirmDialog';
 
 
 
@@ -28,22 +29,24 @@ const DataSource = () => {
     const { toast, showToast, hideToast } = useToast();
     const [conversationDetails, setConversationDetails] = useState(false);
     const [loading, setLoading] = useState(false);
-    const [conversation, setConversation] = useState([]);
+    const [dataSource, setDataSource] = useState([]);
     const [paginateInfo, setPaginateInfo] = useState({
         page: 1, limit: 5, total: null
     })
-    const [knowledgeDialog, setKnowledgeDialog] = useState(false)
+    const [knowledgeDialog, setKnowledgeDialog] = useState(false);
+    const [confirmDialog, setConfirmDialog] = useState(false);
+    const [selectedSource, setSelectedSource] = useState(null);
 
 
 
 
 
-    // Get Settings;
+    // Get Knowledge Source;
     useEffect(() => {
         (async () => {
             try {
                 setLoading(true);
-                const URL = `${import.meta.env.VITE_API_URL}/api/v1/web/get-conversation/${propertyId}?page=${paginateInfo.page}&limit=${paginateInfo.limit}`;
+                const URL = `${import.meta.env.VITE_API_URL}/api/v1/knowledge-source/get-all?propertyId=${propertyId}&page=${paginateInfo.page}&limit=${paginateInfo.limit}`;
                 const req = await fetch(URL, {
                     headers: {
                         "Content-Type": 'application/json',
@@ -54,13 +57,7 @@ const DataSource = () => {
                 if (req.status !== 200 || res.err) {
                     return showToast({ message: res.err, type: 'error' });
                 }
-
-                setConversation(res.data);
-                setPaginateInfo({
-                    page: res.page,
-                    limit: res.limit,
-                    total: res.total
-                })
+                setDataSource(res.data);
             } catch (err) {
                 return showToast({ message: "Something went wrong", type: 'error' });
             } finally {
@@ -70,8 +67,55 @@ const DataSource = () => {
     }, [paginateInfo.page, paginateInfo.limit])
 
 
+    const deleteSource = async () => {
+        try {
+            setLoading(true);
+            const URL = `${import.meta.env.VITE_API_URL}/api/v1/knowledge-source/delete`;
+            const req = await fetch(URL, {
+                method: 'DELETE',
+                headers: {
+                    "Content-Type": 'application/json',
+                },
+                body: JSON.stringify({
+                    token,
+                    type: selectedSource.type,
+                    sourceId: selectedSource._id,
+                    propertyId: propertyId
+                })
+            })
+            const res = await req.json();
+            if (req.status !== 200 || res.err) {
+                return showToast({ message: res.err, type: 'error' });
+            }
+
+            setDataSource(pv => {
+                return pv.filter(pvSource => pvSource._id !== selectedSource._id)
+            })
+
+            return showToast({ message: res.msg, type: 'success' });
+
+        } catch (err) {
+            console.log(err)
+            return showToast({ message: "Something went wrong", type: 'error' });
+        }
+    }
+
     return (
         <>
+            <ConfirmDialog
+                status={confirmDialog}
+                onClose={(v) => {
+                    setConfirmDialog(false)
+                }}
+                onAction={(v) => {
+                    if (v) {
+                        deleteSource();
+                    }
+
+                    setConfirmDialog(false);
+                    setSelectedSource(null);
+                }}
+            />
             <div className="min-h-screen bg-background text-on-background flex relative">
                 <Sidebar activeTab={'datasource'} />
                 <div className="content__body">
@@ -112,7 +156,7 @@ const DataSource = () => {
                             className='w-full flex flex-col md:flex-row items-stretch gap-3 text-xs mt-3'
                         >
                             <div className='content__card conversation__table max-h-112.5 overflow-y-auto'>
-                                <div className="flex justify-end gap-2 mb-4">
+                                <div className="flex justify-end gap-2 mb-2">
                                     <button className='export'>
                                         <PiMicrosoftExcelLogo size={18} className='inline mr-1' />
                                         Export Excel
@@ -121,14 +165,47 @@ const DataSource = () => {
                                 <table className='w-full'>
                                     <thead>
                                         <tr>
-                                            <td width={'20px'}>ID</td>
+                                            <td width={'40px'}></td>
                                             <td>Name</td>
                                             <td>Source</td>
+                                            <td>Crawl Status</td>
                                             <td>Last updated</td>
+                                            <td align='center'>Action</td>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                       
+                                        {
+                                            dataSource.map((d, _) => {
+                                                return (
+                                                    <tr key={d._id}>
+                                                        <td>
+                                                            <input type="checkbox" />
+                                                        </td>
+                                                        <td>{d.name || "-"}</td>
+                                                        <td>
+                                                            <span className='badge badge-blue'>{d.type}</span>
+                                                        </td>
+                                                        <td>
+                                                            <span className='uppercase badge badge-green'>{d.is_crawled}</span>
+                                                        </td>
+                                                        <td>
+                                                            {moment(d.createdAt).format("DD-MM-y h:m:A")}
+                                                        </td>
+                                                        <td align='center'>
+                                                            <div
+                                                                className='w-6.25 h-6.25 rounded bg-red-500 hover:bg-red-400 text-white flex items-center justify-center'
+                                                                onClick={() => {
+                                                                    setConfirmDialog(true);
+                                                                    setSelectedSource(d)
+                                                                }}
+                                                            >
+                                                                <FaRegTrashAlt size={15} />
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                )
+                                            })
+                                        }
                                     </tbody>
                                 </table>
 
@@ -162,90 +239,6 @@ const DataSource = () => {
                                 </div>
                             </div>
 
-                            {
-                                conversationDetails && (
-                                    <motion.div
-                                        initial={{ y: 50, opacity: 0 }}
-                                        animate={{ y: 0, opacity: 1 }}
-                                        transition={{
-                                            duration: 0.4,
-                                            ease: "easeOut",
-                                        }}
-                                        className='content__card'
-                                    >
-                                        <div className='w-full border-b pb-2 mb-2 flex justify-between items-center'>
-                                            <button
-                                                onClick={() => setConversationDetails(false)}
-                                                className='text-blue-500 border border-blue-500 rounded px-2 py-1 font-bold cursor-pointer'
-                                            >
-                                                <BiArrowBack className='inline' size={18} /> Back to List
-                                            </button>
-                                            <p className='text-black font-semibold ml-2 text-sm'>#{conversationDetails.chat_id}</p>
-                                        </div>
-
-                                        <div className='max-h-92.5 overflow-y-auto'>
-                                            {
-                                                conversationDetails.messages.map((cd, _) => {
-                                                    return (() => {
-                                                        if (cd.role === "bot") {
-                                                            return (
-                                                                <motion.div
-                                                                    initial={{ x: -50, opacity: 0 }}
-                                                                    animate={{ x: 0, opacity: 1 }}
-                                                                    transition={{
-                                                                        duration: 0.4,
-                                                                        ease: "easeOut",
-                                                                    }}
-                                                                    className='system__chat mt-2'
-                                                                >
-                                                                    <RiRobot3Line
-                                                                        className='user__icon bg-blue-50 w-7.5 h-7.5 rounded-full p-1'
-                                                                        size={18}
-                                                                    />
-                                                                    <div className='content bg-gray-100'>
-                                                                        {cd.content}
-
-                                                                        <span className='text-[9px] mt-2 block text-gray-600'>
-                                                                            {moment(cd.createdAt).format('hh:mmA')}
-                                                                        </span>
-                                                                    </div>
-                                                                </motion.div>
-                                                            )
-                                                        }
-
-                                                        else if (cd.role === "user") {
-                                                            return (
-                                                                <motion.div
-                                                                    initial={{ x: 50, opacity: 0 }}
-                                                                    animate={{ x: 0, opacity: 1 }}
-                                                                    transition={{
-                                                                        duration: 0.4,
-                                                                        ease: "easeOut",
-                                                                    }}
-                                                                    className='user__chat mt-2'
-                                                                >
-                                                                    <div className='content bg-blue-100'>
-                                                                        {cd.content}
-
-                                                                        <span className='text-[9px] text-end text-gray-600 mt-1 block'>
-                                                                            {moment(cd.createdAt).format('hh:mmA')}
-                                                                        </span>
-                                                                    </div>
-                                                                    <FiUser
-                                                                        className='user__icon bg-blue-50 w-7.5 h-7.5 rounded-full p-1'
-                                                                        size={18}
-                                                                    />
-                                                                </motion.div>
-                                                            )
-                                                        }
-                                                    })()
-
-                                                })
-                                            }
-                                        </div>
-                                    </motion.div>
-                                )
-                            }
                         </motion.section>
                     </main>
                 </div>
@@ -256,7 +249,7 @@ const DataSource = () => {
             {/* ================================================================================ */}
             <KnowledgeDialog
                 open={knowledgeDialog}
-                setOpen={(v)=>setKnowledgeDialog(v)}
+                setOpen={(v) => setKnowledgeDialog(v)}
             />
             <Toast
                 message={toast.message}

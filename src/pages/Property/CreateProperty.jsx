@@ -6,6 +6,7 @@ import Cookies from 'js-cookie';
 import { useNavigate } from 'react-router-dom';
 import Loader from '../../components/Loading';
 import { addProperty } from '@/api/property';
+import { businessTypes } from '../../helper/constants'
 
 
 
@@ -13,7 +14,7 @@ const CreateProperty = () => {
 	const navigate = useNavigate();
 	const token = Cookies.get("crawlid");
 	const [data, setData] = useState({
-		name: '', website_url: ''
+		name: '', website_url: '', business_type: ''
 	});
 	const { toast, showToast, hideToast } = useToast();
 	const [loading, setLoading] = useState(false);
@@ -23,8 +24,8 @@ const CreateProperty = () => {
 
 	const handleSubmit = async (e) => {
 		e.preventDefault();
-		if (data.name.trim() === '' || data.website_url.trim() === '') {
-			showToast({ message: 'Please fill all the fields', type: 'error' });
+		if (data.name.trim() === '' || data.website_url.trim() === '' || data.business_type.trim() === '') {
+			showToast({ message: 'Please fill all the required fields', type: 'error' });
 			return;
 		}
 
@@ -42,7 +43,7 @@ const CreateProperty = () => {
 				return
 			}
 
-			setData({name: "", website_url: ''});
+			setData({ name: "", website_url: '' });
 			navigate("/verification-method", {
 				state: {
 					id: res.data._id,
@@ -104,7 +105,7 @@ const CreateProperty = () => {
 					<form onSubmit={handleSubmit} className="flex flex-col gap-6">
 						<div className="flex flex-col gap-1.5">
 							<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider font-mono">
-								Property Name
+								Property Name*
 							</label>
 							<input
 								type="text"
@@ -115,7 +116,9 @@ const CreateProperty = () => {
 							/>
 						</div>
 						<div className="flex flex-col gap-1.5">
-							<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider font-mono">Website URL</label>
+							<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider font-mono">
+								Website URL*
+							</label>
 							<div className="relative">
 								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]  ">language</span>
 								<input
@@ -126,6 +129,25 @@ const CreateProperty = () => {
 									className="w-full pl-10 pr-4 py-2.5 bg-surface border border-outline-variant rounded focus:outline-none focus:border-secondary text-sm font-mono text-on-surface transition-colors"
 								/>
 							</div>
+						</div>
+						<div className="flex flex-col gap-1.5">
+							<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider font-mono">
+								BUSINESS TYPE*
+							</label>
+							<select
+								value={data.business_type}
+								onChange={(e) => setData({ ...data, business_type: e.target.value })}
+								className="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded focus:outline-none focus:border-secondary text-sm font-mono text-on-surface transition-colors"
+							>
+								<option value="">Select</option>
+								{
+									businessTypes.map((b, i) => {
+										return (
+											<option key={i}>{b}</option>
+										)
+									})
+								}
+							</select>
 						</div>
 						<button
 							type="submit"

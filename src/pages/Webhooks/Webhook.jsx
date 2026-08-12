@@ -178,7 +178,7 @@ const Webhook = () => {
                     setConfirmDialog(false)
                 }}
             />
-            <div className="min-h-screen bg-background flex text-on-background relative">
+            <div className="h-screen w-full bg-background text-on-background flex fixed">
                 <Sidebar activeTab={'webhooks'} />
                 <div className="content__body">
                     <Navbar />

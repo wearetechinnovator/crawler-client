@@ -151,7 +151,7 @@ const AddWebhook = ({ mode }) => {
 
 
         setPayloadData({
-            field_name: '', type: 'string', is_required: 'no', placeholder: '',
+            field_name: '', type: 'text', is_required: 'no', placeholder: '',
             index: null, field_label: '', set_of_value: "", file_type: '', file_size: null,
             min_date: null, max_date: null, min_len: null, max_len: null
         });
@@ -327,9 +327,6 @@ const AddWebhook = ({ mode }) => {
         setPayloadPreview({});
     }
 
-    const testWebhook = async () => {
-
-    }
 
     const handleDrop = (dropIndex) => {
         if (dragIndex === null || dragIndex === dropIndex) return;
@@ -351,7 +348,7 @@ const AddWebhook = ({ mode }) => {
 
     return (
         <>
-            <div className="min-h-screen bg-background flex text-on-background relative">
+            <div className="h-screen w-full bg-background text-on-background flex fixed">
                 <Sidebar activeTab={'webhooks'} />
                 <div className="content__body">
                     <Navbar />
@@ -883,8 +880,6 @@ const AddWebhook = ({ mode }) => {
                                         </label>
                                     </div>
                                 </div>
-
-
                             </div>
                         </section>
 

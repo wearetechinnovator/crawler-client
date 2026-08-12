@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Chat from './Chat';
 import Cookies from 'js-cookie';
@@ -12,8 +12,12 @@ import { BsDatabaseUp } from "react-icons/bs";
 
 
 
-const Sidebar = ({ activeTab, setActiveTab }) => {
-	const [isCollapsed, setIsCollapsed] = useState(false);
+const Sidebar = ({ activeTab }) => {
+	const [isCollapsed, setIsCollapsed] = useState(() => {
+		return localStorage.getItem("crawl-sidebar") === "true";
+	});
+
+
 	const navigate = useNavigate();
 	const navItems = [
 		{ id: 'dashboard', label: 'Dashboard', icon: MdSpaceDashboard, link: '/' },
@@ -35,14 +39,21 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
 		return navigate("/");
 	}
 
+	const collapsedSidebar = () => {
+		const newValue = !isCollapsed;
+
+		setIsCollapsed(newValue);
+		localStorage.setItem("crawl-sidebar", newValue);
+	}
+
 	return (
-		<aside className={`bg-surface-container border-r border-outline-variant flex flex-col shrink-0 transition-all duration-300 ease-in-out ${isCollapsed ? 'w-16' : 'w-50'
+		<aside className={`bg-surface-container border-r border-outline-variant 
+			flex flex-col shrink-0 transition-all duration-300 ease-in-out ${isCollapsed ? 'w-16' : 'w-50'
 			}`}>
 			{/* Sidebar Header */}
 			{isCollapsed ? (
-				<div className="h-14 border-b border-outline-variant/60 flex items-center justify-center shrink-0">
-					<button
-						onClick={() => setIsCollapsed(false)}
+				<div className="h-12 border-b border-outline-variant/60 flex items-center justify-center shrink-0">
+					<button onClick={collapsedSidebar}
 						className="text-on-surface-variant hover:text-on-surface p-1 rounded hover:bg-surface-container-high/60 transition-colors cursor-pointer flex items-center justify-center"
 						title="Expand Sidebar"
 					>
@@ -50,7 +61,7 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
 					</button>
 				</div>
 			) : (
-				<div className="h-14 border-b border-outline-variant/60 flex items-center px-4 justify-between shrink-0">
+				<div className="h-12 border-b border-outline-variant/60 flex items-center px-4 justify-between shrink-0">
 					<span
 						onClick={() => navigate('/')}
 						className="text-sm font-bold text-on-surface tracking-tight cursor-pointer hover:opacity-85 transition-opacity"
@@ -58,8 +69,7 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
 						CrawlBot AI
 					</span>
 					<div className="flex items-center gap-1.5">
-						<button
-							onClick={() => setIsCollapsed(true)}
+						<button onClick={collapsedSidebar}
 							className="text-on-surface-variant hover:text-on-surface p-1 rounded hover:bg-surface-container-high/60 transition-colors cursor-pointer flex items-center justify-center"
 							title="Collapse Sidebar"
 						>
@@ -101,13 +111,13 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
 					</button>
 				</div>
 			) : (
-				<div className="p-4 border-t border-outline-variant/50 text-[11px] font-mono text-on-surface-variant shrink-0">
+				<div className="p-4 border-t border-outline-variant/50 text-[11px] text-on-surface-variant shrink-0">
 					<span className="block opacity-75">Logged in as admin</span>
 					<button
 						onClick={logout}
-						className="text-secondary hover:underline cursor-pointer block mt-1 text-[11px] font-mono font-semibold"
+						className="text-blue-500 hover:underline cursor-pointer block mt-1 text-[11px] font-semibold"
 					>
-						Sign Out
+						Logout
 					</button>
 				</div>
 			)}

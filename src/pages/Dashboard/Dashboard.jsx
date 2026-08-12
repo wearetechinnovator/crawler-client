@@ -24,6 +24,9 @@ import { GoArrowRight } from "react-icons/go";
 import { IoCloseCircleOutline } from "react-icons/io5";
 import { TbWebhookOff } from "react-icons/tb";
 import { TbMessageReport } from "react-icons/tb";
+import { FaChartBar } from "react-icons/fa";
+import { PiChartLine } from "react-icons/pi";
+
 
 
 import moment from 'moment/moment';
@@ -31,43 +34,6 @@ import Shimmer from '@/components/Shimmer';
 
 
 
-const data = [
-	{
-		name: 'Page A',
-		pv: 2400,
-	},
-	{
-		name: 'Page B',
-		pv: 1398,
-	},
-	{
-		name: 'Page C',
-		pv: 9800,
-	},
-	{
-		name: 'Page D',
-		pv: 3908,
-	},
-	{
-		name: 'Page E',
-		pv: 4800,
-	},
-	{
-		name: 'Page F',
-		pv: 3800,
-	},
-	{
-		name: 'Page G',
-		pv: 4300,
-	},
-];
-
-const traficSource = [
-	{ name: 'Group A', value: 400, fill: '#0088FE' },
-	{ name: 'Group B', value: 300, fill: '#00C49F' },
-	{ name: 'Group C', value: 300, fill: '#FFBB28' },
-	{ name: 'Group D', value: 200, fill: '#FF8042' },
-];
 
 const howItWorkData = [
 	{
@@ -183,9 +149,11 @@ const Dashboard = () => {
 
 	// Get Header Card Reports
 	useEffect(() => {
+		if (!propertyId) return;
+
 		(async () => {
 			try {
-				const URL = `${import.meta.env.VITE_API_URL}/api/v1/report/dashboard-total-cards`;
+				const URL = `${import.meta.env.VITE_API_URL}/api/v1/report/dashboard-total-cards?propertyId=${propertyId}`;
 				const req = await fetch(URL, { headers: { "x-crawler": token } });
 				const res = await req.json();
 				if (req.status !== 200) {
@@ -198,7 +166,7 @@ const Dashboard = () => {
 				return showToast({ message: "Something went wrong!", type: 'error' });
 			}
 		})()
-	}, [])
+	}, [propertyId])
 
 	// Get Conversation Trande
 	useEffect(() => {
@@ -315,7 +283,7 @@ const Dashboard = () => {
 
 
 	return (
-		<div className="min-h-screen bg-background text-on-background flex relative">
+		<div className="h-screen w-full bg-background text-on-background flex fixed">
 			<Sidebar activeTab={'dashboard'} />
 			<div className="content__body">
 				<Navbar />
@@ -342,7 +310,7 @@ const Dashboard = () => {
 								score={report.conversation}
 								shade={"blue"}
 								title={"Total Conversation"}
-								subtitle={"18% this week"}
+							// subtitle={"18% this week"}
 							/>
 							<DashboardReportCard
 								Icon={BsGraphUpArrow}
@@ -364,75 +332,61 @@ const Dashboard = () => {
 					{/* `Conversation Chart` & `Trafic Source` & `Popular Queries` */}
 					<section className='w-full'>
 						<div className='w-[full] flex flex-col md:flex-row items-stretch gap-3'>
-							<div className="content__card flex-2">
+							<div className="content__card flex-2 min-h-62.5">
 								<h1 className='font-semibold mb-5'>Conversation Trend</h1>
-								<LineChart
-									style={{
-										width: '100%',
-										maxWidth: '700px',
-										height: '100%', maxHeight: '200px',
-										aspectRatio: 1.618,
-										fontSize: "12px",
-									}}
-									responsive
-									data={conversationLineChart}
-									margin={{
-										top: 5,
-										right: 20,
-										left: 30,
-										bottom: 5,
-									}}
-									
-								>
-									<CartesianGrid strokeDasharray="3 3" />
-									<XAxis dataKey="name" stroke="var(--color-text-3)" />
-									<YAxis width="auto" stroke="var(--color-text-3)" />
-									<Tooltip
-										cursor={{
-											stroke: 'var(--color-border-2)',
-										}}
-										contentStyle={{
-											backgroundColor: 'white',
-											borderColor: 'lightgrey',
-										}}
-									/>
-									<Legend />
-									<Line
-										type="monotone"
-										dataKey="count"
-										stroke="skyblue"
-										dot={{
-											fill: 'blue',
-										}}
-										activeDot={{ r: 8, stroke: 'var(--color-surface-base)' }}
-									/>
-								</LineChart>
+								{
+									conversationLineChart.length > 0 ? (
+										<LineChart
+											style={{
+												width: '100%',
+												maxWidth: '700px',
+												height: '100%', maxHeight: '200px',
+												aspectRatio: 1.618,
+												fontSize: "12px",
+											}}
+											responsive
+											data={conversationLineChart}
+											margin={{
+												top: 5,
+												right: 20,
+												left: 30,
+												bottom: 5,
+											}}
+
+										>
+											<CartesianGrid strokeDasharray="3 3" />
+											<XAxis dataKey="name" stroke="var(--color-text-3)" />
+											<YAxis width="auto" stroke="var(--color-text-3)" />
+											<Tooltip
+												cursor={{
+													stroke: 'var(--color-border-2)',
+												}}
+												contentStyle={{
+													backgroundColor: 'white',
+													borderColor: 'lightgrey',
+												}}
+											/>
+											<Legend />
+											<Line
+												type="monotone"
+												dataKey="count"
+												stroke="skyblue"
+												dot={{
+													fill: 'blue',
+												}}
+												activeDot={{ r: 8, stroke: 'var(--color-surface-base)' }}
+											/>
+										</LineChart>
+									) : (
+										<div className='h-full w-full flex flex-col items-center justify-center text-gray-500 gap-1 -mt-10'>
+											<PiChartLine size={30} />
+											<p className='text-xs'>
+												There isn’t enough conversation data to show trends yet.
+											</p>
+										</div>
+									)
+								}
 							</div>
-							{/* <div className="content__card flex-1">
-								<h1 className='font-semibold mb-5'>Traffic Source</h1>
-								<PieChart style={{
-									width: '100%',
-									maxWidth: '500px',
-									maxHeight: '200px',
-									aspectRatio: 1,
-									fontSize: "12px"
-								}}
-									responsive
-								>
-									<Pie
-										data={traficSource}
-										innerRadius="80%"
-										outerRadius="100%"
-										// Corner radius is the rounded edge of each pie slice
-										cornerRadius="50%"
-										fill="#8884d8"
-										// padding angle is the gap between each pie slice
-										paddingAngle={5}
-										dataKey="value"
-										isAnimationActive={true}
-									/>
-								</PieChart>
-							</div> */}
 							<div className="content__card flex-1">
 								<h1 className='font-semibold mb-5'>Popular Quries</h1>
 
@@ -455,9 +409,9 @@ const Dashboard = () => {
 								</div>
 								{
 									popularQuires.length === 0 && (
-										<div className='h-full w-full flex flex-col items-center justify-center text-gray-500 gap-1'>
+										<div className='h-full w-full flex flex-col items-center justify-center text-gray-500 gap-1 -mt-10'>
 											<TbMessageReport size={30} />
-											<p className='text-xs'>No Quiry found</p>
+											<p className='text-xs'>Query processing has not started yet.</p>
 										</div>
 									)
 								}
@@ -475,10 +429,10 @@ const Dashboard = () => {
 										properties?.map((p, _) => {
 											return (
 												<div className='w-full flex items-start gap-4 mt-3'>
-													<div className={`bg-blue-100 w-11.25 h-11.25 rounded-md p-1 grid place-items-center`}>
+													<div className={`bg-blue-100 w-8.5 h-7.5 rounded p-1 grid place-items-center`}>
 														<AiOutlineGlobal
 															className={`text-blue-600`}
-															size={26}
+															size={21}
 														/>
 													</div>
 													<div className='w-full flex items-center justify-between'>
@@ -507,45 +461,56 @@ const Dashboard = () => {
 								</div>
 							</div>
 
-							<div className="content__card">
+							<div className="content__card min-h-62.5">
 								<h1 className='font-semibold mb-5'>
 									Webhook Delivery Overview
 								</h1>
-								<BarChart
-									style={{
-										width: '100%',
-										maxWidth: '700px',
-										maxHeight: '250px',
-										aspectRatio: 1.618,
-										fontSize: "12px"
-									}}
-									responsive
-									data={webhookDeliveryBarChartData}
-									margin={{
-										top: 5,
-										right: 0,
-										left: 0,
-										bottom: 5,
-									}}
-								>
-									<CartesianGrid strokeDasharray="3 3" />
-									<XAxis dataKey="name" />
-									<YAxis width="auto" />
-									<Tooltip />
-									{/* <Legend /> */}
-									{
-										webhookDeliveryBarChartDataKey.map((k, _) => {
-											return <Bar
-												dataKey={k}
-												fill="#0088FE"
-												barSize={5}
-												style={{ maxWidth: '4px' }}
-												activeBar={{ fill: 'pink', stroke: 'blue' }}
-												radius={[10, 10, 0, 0]}
-											/>
-										})
-									}
-								</BarChart>
+								{
+									webhookDeliveryBarChartData.length > 0 ? (
+										<BarChart
+											style={{
+												width: '100%',
+												maxWidth: '700px',
+												maxHeight: '250px',
+												aspectRatio: 1.618,
+												fontSize: "12px"
+											}}
+											responsive
+											data={webhookDeliveryBarChartData}
+											margin={{
+												top: 5,
+												right: 0,
+												left: 0,
+												bottom: 5,
+											}}
+										>
+											<CartesianGrid strokeDasharray="3 3" />
+											<XAxis dataKey="name" />
+											<YAxis width="auto" />
+											<Tooltip />
+											{/* <Legend /> */}
+											{
+												webhookDeliveryBarChartDataKey.map((k, _) => {
+													return <Bar
+														dataKey={k}
+														fill="#0088FE"
+														barSize={5}
+														style={{ maxWidth: '4px' }}
+														activeBar={{ fill: 'pink', stroke: 'blue' }}
+														radius={[10, 10, 0, 0]}
+													/>
+												})
+											}
+										</BarChart>
+									) : (
+										<div className='h-full w-full flex flex-col items-center justify-center text-gray-500 gap-1 -mt-10'>
+											<FaChartBar size={30} />
+											<p className='text-xs'>
+												No webhook delivery data available yet.
+											</p>
+										</div>
+									)
+								}
 							</div>
 							<div className="content__card">
 								<h1 className='font-semibold mb-5'>
@@ -587,9 +552,9 @@ const Dashboard = () => {
 								</div>
 								{
 									webhookLog.length === 0 && (
-										<div className='w-full h-full flex flex-col items-center justify-center gap-2 text-gray-400'>
+										<div className='w-full h-full flex flex-col items-center justify-center gap-2 text-gray-400 -mt-10'>
 											<TbWebhookOff size={30} />
-											<p className='text-xs'>No activity found</p>
+											<p className='text-xs'>No webhook activity yet</p>
 										</div>
 									)
 								}

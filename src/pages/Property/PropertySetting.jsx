@@ -11,6 +11,7 @@ import { useDispatch } from 'react-redux';
 import { clearAll, add } from '../../store/propertySlice';
 import { updateProperty } from '@/api/property';
 import { motion } from "motion/react"
+import { businessTypes } from '@/helper/constants';
 
 
 
@@ -25,7 +26,7 @@ const PropertySetting = () => {
     const property = useSelector((state) => state.property.properties.find(
         (p) => p._id.toString() === id.toString()
     ));
-    const [settingData, setSettingData] = useState({ name: '' });
+    const [settingData, setSettingData] = useState({ name: '', business_type: '' });
     const dialogRef = useRef(null);
     const [confirmationText, setConfirmationText] = useState('');
     const [isDelete, setIsDelete] = useState(false);
@@ -34,7 +35,10 @@ const PropertySetting = () => {
     // Set Property Data (LIKE: name, etc.)
     useEffect(() => {
         if (property)
-            setSettingData({ ...settingData, name: property.name })
+            setSettingData({
+                ...settingData, name: property.name,
+                business_type: property.business_type
+            })
     }, [property])
 
 
@@ -86,7 +90,7 @@ const PropertySetting = () => {
 
     return (
         <>
-            <div className="min-h-screen bg-background text-on-background flex relative">
+            <div className="h-screen w-full bg-background text-on-background flex fixed">
                 <Sidebar activeTab={'properties'} />
                 <div className="content__body">
                     <Navbar />
@@ -102,20 +106,42 @@ const PropertySetting = () => {
                                     <div className='w-full max-h-47.5 rounded-md border-gray-100 bg-white shadow'>
                                         <p className='p-4 font-semibold'>General Settings</p>
                                         <hr className='text-gray-200' />
-                                        <div className='p-4 w-full'>
-                                            <label htmlFor="propertyName" className='uppercase text-xs text-gray-500'>
-                                                Property Name
-                                            </label>
-                                            <input
-                                                id='propertyName'
-                                                type="text"
-                                                className='border border-gray-300 rounded w-full outline-none p-2 text-xs'
-                                                value={settingData.name}
-                                                onChange={(e) => {
-                                                    setSettingData({ ...settingData, name: e.target.value })
-                                                }}
-                                            />
+                                        <div className='w-full flex flex-col md:flex-row'>
+                                            <div className='p-4 w-full'>
+                                                <label htmlFor="propertyName" className='uppercase text-xs text-gray-500'>
+                                                    Property Name
+                                                </label>
+                                                <input
+                                                    id='propertyName'
+                                                    type="text"
+                                                    className='border border-gray-300 rounded w-full outline-none p-2 text-xs'
+                                                    value={settingData.name}
+                                                    onChange={(e) => {
+                                                        setSettingData({ ...settingData, name: e.target.value })
+                                                    }}
+                                                />
+                                            </div>
+                                            <div className='p-4 w-full'>
+                                                <label htmlFor="propertyName" className='uppercase text-xs text-gray-500'>
+                                                    Business Type
+                                                </label>
+                                                <select
+                                                    value={settingData.business_type}
+                                                    onChange={(e) => setSettingData({ ...settingData, business_type: e.target.value })}
+                                                    className="border border-gray-300 rounded w-full outline-none p-2 text-xs"
+                                                >
+                                                    <option value="">Select</option>
+                                                    {
+                                                        businessTypes.map((b, i) => {
+                                                            return (
+                                                                <option key={i}>{b}</option>
+                                                            )
+                                                        })
+                                                    }
+                                                </select>
+                                            </div>
                                         </div>
+
                                         <div className='w-full px-4 pb-3 text-right'>
                                             <button
                                                 onClick={loading ? null : updateSetting}
@@ -207,7 +233,10 @@ const PropertySetting = () => {
                                                 </span>
                                                 <button
                                                     onClick={() => navigate("/crawl", {
-                                                        state: { propertyId: property?._id }
+                                                        state: { 
+                                                            propertyId: property?._id,
+                                                            reCrawl: true
+                                                        }
                                                     })}
                                                     className='mt-2 w-full cursor-pointer text-xs border border-blue-500 rounded-lg text-blue-600 p-2 flex items-center justify-center gap-1'>
                                                     <FaPlay />

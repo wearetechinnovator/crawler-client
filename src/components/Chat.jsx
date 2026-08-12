@@ -17,6 +17,7 @@ import DynamicInfoTable from './DynamicInfoTable';
 import { motion } from "motion/react"
 import { isBase64 } from '@/helper/isBase64';
 import { getSetting } from '@/api/widget';
+import { chatIcons, sendIcons } from '@/helper/chatIcons';
 
 
 

@@ -479,6 +479,23 @@
 main {
   @apply grow flex flex-col min-h-screen overflow-y-auto px-4 py-4;
   background-color: #F0F0F1 !important;
+  padding-bottom: 60px;
+}
+
+main::-webkit-scrollbar {
+  background-color: transparent;
+   width: 10px;
+   border-radius: 30px;
+}
+
+main::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+main::-webkit-scrollbar-thumb {
+  background-color: #2563eb;
+  width: 5px;
+  border-radius: 20px;
 }
 
 .navbar {
@@ -1084,7 +1101,53 @@ progress::-webkit-progress-value {
   }
 }
 
-.add__know__card{
+.add__know__card {
   @apply border border-gray-300 hover:border-gray-400 p-4 rounded-md cursor-pointer;
   @apply hover:bg-gray-100
+}
+
+
+
+/* ============================[Shimmer Page Code]============================ */
+/* shimmer-layout.css — reusable skeleton building blocks */
+
+.skeleton-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.skeleton-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.skeleton-card.flex-1 {
+  flex: 1;
+}
+
+.skeleton-card.flex-2 {
+  flex: 2;
+}
+
+.skeleton-card.flex-3 {
+  flex: 3;
+}
+
+.skeleton-stat {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.skeleton-list-item {
+  margin-bottom: 12px;
+}
+
+.skeleton-section {
+  margin-bottom: 24px;
 }

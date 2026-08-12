@@ -1,6 +1,6 @@
 import Navbar from '@/components/Navbar'
 import Sidebar from '@/components/Sidebar'
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from "motion/react";
 import Cookies from 'js-cookie';
 import moment from 'moment/moment';
@@ -9,16 +9,13 @@ import useToast from '@/hooks/useToast';
 import Toast from '@/components/Toast';
 import Pagination from '@/components/Pagination';
 import KnowledgeDialog from '@/components/KnowledgeDialog';
+import ConfirmDialog from '@/components/ConfirmDialog';
+import { DownloadTableExcel } from 'react-export-table-to-excel';
 
-import { FiUser } from "react-icons/fi";
-import { RiRobot3Line } from "react-icons/ri";
-import { BiArrowBack } from "react-icons/bi";
 import { BsDatabaseUp } from "react-icons/bs";
 import { PiMicrosoftExcelLogo } from "react-icons/pi";
 import { IoMdAdd } from 'react-icons/io';
 import { FaRegTrashAlt } from "react-icons/fa";
-import ConfirmDialog from '@/components/ConfirmDialog';
-
 
 
 
@@ -36,6 +33,7 @@ const DataSource = () => {
     const [knowledgeDialog, setKnowledgeDialog] = useState(false);
     const [confirmDialog, setConfirmDialog] = useState(false);
     const [selectedSource, setSelectedSource] = useState(null);
+    const dataSourceTableRef = useRef(null);
 
 
 
@@ -116,7 +114,7 @@ const DataSource = () => {
                     setSelectedSource(null);
                 }}
             />
-            <div className="min-h-screen bg-background text-on-background flex relative">
+            <div className="h-screen w-full bg-background text-on-background flex fixed">
                 <Sidebar activeTab={'datasource'} />
                 <div className="content__body">
                     <Navbar />
@@ -157,12 +155,18 @@ const DataSource = () => {
                         >
                             <div className='content__card conversation__table max-h-112.5 overflow-y-auto'>
                                 <div className="flex justify-end gap-2 mb-2">
-                                    <button className='export'>
-                                        <PiMicrosoftExcelLogo size={18} className='inline mr-1' />
-                                        Export Excel
-                                    </button>
+                                    <DownloadTableExcel
+                                        filename="data-source"
+                                        sheet="Sheet1"
+                                        currentTableRef={dataSourceTableRef.current}
+                                    >
+                                        <button className='export'>
+                                            <PiMicrosoftExcelLogo size={18} className='inline mr-1' />
+                                            Export Excel
+                                        </button>
+                                    </DownloadTableExcel>
                                 </div>
-                                <table className='w-full'>
+                                <table className='w-full' ref={dataSourceTableRef}>
                                     <thead>
                                         <tr>
                                             <td width={'40px'}></td>

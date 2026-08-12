@@ -50,7 +50,10 @@ const ConsoleStreamView = () => {
 				headers: {
 					"Content-Type": 'application/json'
 				},
-				body: JSON.stringify({ token, propertyId: currentPropertyId })
+				body: JSON.stringify({
+					token, propertyId: currentPropertyId,
+					reCrawl: state?.reCrawl
+				})
 			})
 			const res = await req.json();
 

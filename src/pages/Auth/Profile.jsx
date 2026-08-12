@@ -131,7 +131,7 @@ const Profile = () => {
 
     return (
         <>
-            <div className="min-h-screen bg-background text-on-background flex relative">
+            <div className="h-screen w-full bg-background text-on-background flex fixed">
                 <Sidebar activeTab={'dashboard'} />
                 <div className="content__body">
                     <Navbar />

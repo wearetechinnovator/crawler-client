@@ -102,7 +102,7 @@ const PropertySetting = () => {
                             </p>
 
                             <div className='mt-4 flex flex-col-reverse md:flex-row gap-4'>
-                                <div className='w-full md:w-[70%]'>
+                                <div className='w-full'>
                                     <div className='w-full max-h-47.5 rounded-md border-gray-100 bg-white shadow'>
                                         <p className='p-4 font-semibold'>General Settings</p>
                                         <hr className='text-gray-200' />
@@ -174,109 +174,6 @@ const PropertySetting = () => {
                                         </div>
                                     </div>
                                 </div>
-
-                                {/*======================== Unverify Status =================*/}
-                                {/* ======================================================== */}
-                                {
-                                    !property?.is_verified && (
-                                        <div className='w-full md:w-[30%] max-h-77.5 rounded-md border-gray-100 bg-white shadow'>
-                                            <p className='p-4 font-semibold'>Verification</p>
-                                            <hr className='text-gray-200' />
-                                            <div className='py-4 px-8 flex flex-col items-center justify-center gap-2'>
-                                                <div className='w-12.5 h-12.5 bg-orange-200 rounded-full p-4 flex items-center justify-center'>
-                                                    <span className="material-symbols-outlined text-orange-700">
-                                                        warning
-                                                    </span>
-                                                </div>
-                                                <p className='text-xs text-orange-700 font-semibold'>CURRENT STATUS</p>
-                                                <span className='bg-orange-100 text-orange-900 rounded-full px-2 py-1 font-semibold text-xs'>
-                                                    UNVERIFIED
-                                                </span>
-                                                <p className='text-xs text-orange-900 text-center w-full md:w-[80%]'>
-                                                    Ownership for this property has not been confirmed yet. Verification is required to enable crawling.
-                                                </p>
-                                                <button
-                                                    onClick={() => navigate("/verification-method", {
-                                                        state: {
-                                                            ...property,
-                                                            from: 'setting'
-                                                        }
-                                                    })}
-                                                    className='mt-2 w-full cursor-pointer text-xs border border-blue-500 rounded-lg text-blue-600 p-2 flex items-center justify-center gap-1'>
-                                                    <span className="material-symbols-outlined text-green-600 text-[15px]!">
-                                                        verified
-                                                    </span>
-                                                    Re-verify Property
-                                                </button>
-                                            </div>
-                                        </div>
-                                    )
-                                }
-
-
-                                {/*======================== Re-crawl =======================*/}
-                                {/* ======================================================== */}
-                                {
-                                    property?.is_verified && property?.is_crawled === 'crawled' && (
-                                        <div className='w-full md:w-[30%] max-h-62 rounded-md border-gray-100 bg-white shadow'>
-                                            <p className='p-4 font-semibold'>Re-Crawl</p>
-                                            <hr className='text-gray-200' />
-                                            <div className='py-4 px-8 flex flex-col items-center justify-center gap-2'>
-                                                <div className='w-12.5 h-12.5 bg-blue-200 rounded-full p-4 flex items-center justify-center'>
-                                                    <span className="material-symbols-outlined text-blue-700">
-                                                        refresh
-                                                    </span>
-                                                </div>
-                                                <p className='text-xs text-blue-700 font-semibold'>CURRENT STATUS</p>
-                                                <span className='bg-blue-100 text-blue-900 rounded-full px-2 py-1 font-semibold text-xs'>
-                                                    VERIFIED
-                                                </span>
-                                                <button
-                                                    onClick={() => navigate("/crawl", {
-                                                        state: { 
-                                                            propertyId: property?._id,
-                                                            reCrawl: true
-                                                        }
-                                                    })}
-                                                    className='mt-2 w-full cursor-pointer text-xs border border-blue-500 rounded-lg text-blue-600 p-2 flex items-center justify-center gap-1'>
-                                                    <FaPlay />
-                                                    Re-crawl Property
-                                                </button>
-                                            </div>
-                                        </div>
-                                    )
-                                }
-
-                                {/*======================== Crawl =======================*/}
-                                {/* ======================================================== */}
-                                {
-                                    property?.is_verified && property?.is_crawled !== 'crawled' && property?.is_crawled !== 'crawling' && (
-                                        <div className='w-full md:w-[30%] max-h-62 rounded-md border-gray-100 bg-white shadow'>
-                                            <p className='p-4 font-semibold'>Crawl</p>
-                                            <hr className='text-gray-200' />
-                                            <div className='py-4 px-8 flex flex-col items-center justify-center gap-2'>
-                                                <div className='w-12.5 h-12.5 bg-blue-200 rounded-full p-4 flex items-center justify-center'>
-                                                    <span className="material-symbols-outlined text-blue-700">
-                                                        refresh
-                                                    </span>
-                                                </div>
-                                                <p className='text-xs text-blue-700 font-semibold'>CURRENT STATUS</p>
-                                                <span className='bg-blue-100 text-blue-900 rounded-full px-2 py-1 font-semibold text-xs'>
-                                                    VERIFIED
-                                                </span>
-                                                <button
-                                                    onClick={() => navigate("/crawl", {
-                                                        state: { propertyId: property?._id }
-                                                    })}
-                                                    className='mt-2 w-full cursor-pointer text-xs border border-blue-500 rounded-lg text-blue-600 p-2 flex items-center justify-center gap-1'>
-                                                    <FaPlay />
-                                                    Crawl Property
-                                                </button>
-                                            </div>
-                                        </div>
-                                    )
-                                }
-
                             </div>
                         </div>
                     </main>

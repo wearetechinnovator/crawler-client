@@ -16,12 +16,16 @@ import { BsDatabaseUp } from "react-icons/bs";
 import { PiMicrosoftExcelLogo } from "react-icons/pi";
 import { IoMdAdd } from 'react-icons/io';
 import { FaRegTrashAlt } from "react-icons/fa";
+import { IoShieldCheckmarkOutline } from 'react-icons/io5';
+import { TfiReload } from "react-icons/tfi";
+import { useNavigate } from 'react-router-dom';
 
 
 
 
 const DataSource = () => {
     const token = Cookies.get('crawlid');
+    const navigate = useNavigate()
     const propertyId = window.localStorage.getItem('current-prop');
     const { toast, showToast, hideToast } = useToast();
     const [conversationDetails, setConversationDetails] = useState(false);
@@ -169,10 +173,10 @@ const DataSource = () => {
                                 <table className='w-full' ref={dataSourceTableRef}>
                                     <thead>
                                         <tr>
-                                            <td width={'40px'}></td>
                                             <td>Name</td>
                                             <td>Source</td>
                                             <td>Crawl Status</td>
+                                            <td>Verification</td>
                                             <td>Last updated</td>
                                             <td align='center'>Action</td>
                                         </tr>
@@ -182,28 +186,67 @@ const DataSource = () => {
                                             dataSource.map((d, _) => {
                                                 return (
                                                     <tr key={d._id}>
-                                                        <td>
-                                                            <input type="checkbox" />
-                                                        </td>
                                                         <td>{d.name || "-"}</td>
                                                         <td>
                                                             <span className='badge badge-blue'>{d.type}</span>
                                                         </td>
                                                         <td>
-                                                            <span className='uppercase badge badge-green'>{d.is_crawled}</span>
+                                                            <span className='capitalize badge badge-green'>{d.is_crawled}</span>
+                                                        </td>
+                                                        <td>
+                                                            <span className='capitalize badge badge-green'>{d.is_verified === true ? "Verify" : "Failed"}</span>
                                                         </td>
                                                         <td>
                                                             {moment(d.createdAt).format("DD-MM-y h:m:A")}
                                                         </td>
                                                         <td align='center'>
-                                                            <div
-                                                                className='w-6.25 h-6.25 rounded bg-red-500 hover:bg-red-400 text-white flex items-center justify-center'
-                                                                onClick={() => {
-                                                                    setConfirmDialog(true);
-                                                                    setSelectedSource(d)
-                                                                }}
-                                                            >
-                                                                <FaRegTrashAlt size={15} />
+                                                            <div className='w-full flex items-center justify-center gap-2'>
+                                                                {
+                                                                    d.type === "website" && !d.is_verified && (
+                                                                        <button
+                                                                            title='Verify Website'
+                                                                            className='cursor-pointer w-6.25 h-6.25 rounded bg-teal-500 hover:bg-teal-400 text-white flex items-center justify-center'
+                                                                            onClick={() => {
+                                                                                navigate("/data-source/verification", {
+                                                                                    state: {
+                                                                                        name: d.name,
+                                                                                        id: d._id
+                                                                                    }
+                                                                                })
+                                                                            }}
+                                                                        >
+                                                                            <IoShieldCheckmarkOutline size={15} />
+                                                                        </button>
+                                                                    )
+                                                                }
+
+                                                                {
+                                                                    d.type === "website" && d.is_verified && (
+                                                                        <button
+                                                                            title='Crawl'
+                                                                            className='cursor-pointer w-6.25 h-6.25 rounded bg-indigo-500 hover:bg-indigo-400 text-white flex items-center justify-center'
+                                                                            onClick={() => navigate("/crawl", {
+                                                                                state:{
+                                                                                    propertyId: propertyId,
+                                                                                    sourceId: d._id
+                                                                                }
+                                                                            })}
+                                                                        >
+                                                                            <TfiReload  size={15} className={`${d.is_crawled === "crawling" && "spin-icon"} `}/>
+                                                                        </button>
+                                                                    )
+                                                                }
+
+                                                                <button
+                                                                    title='Delete Source'
+                                                                    className='cursor-pointer w-6.25 h-6.25 rounded bg-red-500 hover:bg-red-400 text-white flex items-center justify-center'
+                                                                    onClick={() => {
+                                                                        setConfirmDialog(true);
+                                                                        setSelectedSource(d)
+                                                                    }}
+                                                                >
+                                                                    <FaRegTrashAlt size={15} />
+                                                                </button>
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -222,11 +265,9 @@ const DataSource = () => {
                                             })
                                         }}
                                     >
-                                        {
-                                            pageLimit.map(p => {
-                                                return <option value={p}>{p}</option>
-                                            })
-                                        }
+                                        {pageLimit.map(p => {
+                                            return <option value={p}>{p}</option>
+                                        })}
                                     </select>
 
                                     <Pagination

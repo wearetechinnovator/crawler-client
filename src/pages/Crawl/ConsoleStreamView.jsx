@@ -52,7 +52,8 @@ const ConsoleStreamView = () => {
 				},
 				body: JSON.stringify({
 					token, propertyId: currentPropertyId,
-					reCrawl: state?.reCrawl
+					reCrawl: state?.reCrawl,
+					sourceId: state?.sourceId
 				})
 			})
 			const res = await req.json();
@@ -73,6 +74,7 @@ const ConsoleStreamView = () => {
 			// dialogRef.current.showModal()
 
 		} catch (err) {
+			console.log(err)
 			setCrawlStatus("Failed");
 			showToast({ message: "Something went wrong!", type: 'error' });
 		} finally {

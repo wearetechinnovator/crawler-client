@@ -4,30 +4,25 @@ import Loader from '../../components/Loading';
 import Cookies from 'js-cookie';
 import Toast from '../../components/Toast';
 import useToast from '../../hooks/useToast';
-import constant from '../../utils/constant';
 import { checkVerification } from '@/api/property';
+import { VERIFICATION_FILE } from '@/helper/constants';
 
 
 const VerificationMethod = () => {
 	const token = Cookies.get("crawlid");
 	const navigate = useNavigate();
 	const { state } = useLocation()
-	const [activeOption, setActiveOption] = useState('html');
-	const [copiedKey, setCopiedKey] = useState(false);
-	const [copiedScript, setCopiedScript] = useState(false);
 	const [loading, setLoading] = useState(false);
 	const { toast, showToast, hideToast } = useToast();
-
 	// Custom states for verification handshake simulation
 	const [verificationState, setVerificationState] = useState('editing'); // 'editing', 'waiting', 'success', 'failed'
-	const [simulatedOutcome, setSimulatedOutcome] = useState('success'); // 'success' or 'failed'
 
 
 
 	const downloadFile = async () => {
 		try {
 			setLoading(true);
-			const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/get-property-verification/${state.id}`;
+			const URL = `${import.meta.env.VITE_API_URL}/api/v1/knowledge-source/website-verification/${state.id}`;
 			const req = await fetch(URL, {
 				headers: {
 					"x-crawler": token
@@ -35,7 +30,7 @@ const VerificationMethod = () => {
 			})
 			if (req.status !== 200) {
 				const res = await req.json();
-				showToast({ message: re.err, type: 'error' });
+				showToast({ message: res.err, type: 'error' });
 				return;
 			}
 
@@ -44,7 +39,7 @@ const VerificationMethod = () => {
 			const url = window.URL.createObjectURL(blob);
 			const a = document.createElement("a");
 			a.href = url;
-			a.download = constant.VERIFICATION_FILE;
+			a.download = VERIFICATION_FILE;
 
 			document.body.appendChild(a);
 			a.click();
@@ -82,37 +77,19 @@ const VerificationMethod = () => {
 			<div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-200 h-200 bg-secondary-container/5 rounded-full blur-[120px] pointer-events-none"></div>
 
 			<div className="w-full max-w-3xl relative z-10 flex flex-col items-center">
-
 				{verificationState === 'editing' ? (
 					<>
-						{/* Success Header Pill */}
-						{
-							!Object.keys(state).includes("from") && (
-								<div className="w-14 h-14 bg-tertiary/10 border border-tertiary/20 rounded-full flex items-center justify-center mb-6 shadow-[0_0_20px_rgba(78,222,163,0.15)] shrink-0 animate-bounce">
-									<span className="material-symbols-outlined text-tertiary text-[28px]   font-bold">check</span>
-								</div>
-							)
-						}
-
-
 						{/* Title Block */}
 						<div className="text-center mb-10 shrink-0">
-							{
-								!Object.keys(state).includes("from") && (
-									<h2 className="font-headline-lg text-headline-lg text-on-surface font-semibold mb-2">Property Successfully Created</h2>
-								)
-							}
-
 							<p className="text-body-sm text-on-surface-variant max-w-xl leading-relaxed text-sm">
-								Your property <span className="text-secondary font-semibold font-mono">
-									"{state.name || 'Acme Corp'}"</span> is ready for crawl. Follow the steps below to verify ownership and enable crawling.
+								Your Knowledge Source <span className="text-blue-400 font-semibold font-mono">
+									"{state.name}"</span> is ready for crawl. Follow the steps below to verify ownership and enable crawling.
 							</p>
 						</div>
 
 
 						{/* Code Tabs Board */}
 						<div className="w-full bg-surface-container border border-outline-variant rounded-xl shadow-xl overflow-hidden shrink-0 flex flex-col">
-
 							{/* Active Tab Panel */}
 							<div className="p-8 flex flex-col gap-4">
 								<div className="flex flex-col gap-3 animate-in fade-in duration-200">
@@ -128,7 +105,7 @@ const VerificationMethod = () => {
 											{
 												loading ?
 													<Loader />
-													: <span className="material-symbols-outlined text-[16px] text-secondary">download</span>
+													: <span className="material-symbols-outlined text-[16px] text-blue-400">download</span>
 											}
 											<span>Download</span>
 										</button>
@@ -148,7 +125,7 @@ const VerificationMethod = () => {
 									Verify Connection
 								</button>
 								<button
-									onClick={() => navigate('/dashboard')}
+									onClick={() => navigate(-1)}
 									className="border border-outline-variant text-on-surface hover:bg-surface-container transition-colors px-8 py-3 rounded-lg font-label-md text-label-md cursor-pointer"
 								>
 									Complete Later
@@ -177,14 +154,14 @@ const VerificationMethod = () => {
 							{/* Status Visual Icons */}
 							{verificationState === 'waiting' && (
 								<div className="w-24 h-24 rounded-full border-2 border-dashed border-secondary/40 flex items-center justify-center mb-6 relative animate-spin">
-									<span className="material-symbols-outlined text-secondary text-[40px] animate-pulse  ">satellite_alt</span>
+									<span className="material-symbols-outlined text-blue-400 text-[40px] animate-pulse  ">satellite_alt</span>
 									<div className="absolute inset-0 rounded-full border-2 border-transparent border-t-secondary animate-spin"></div>
 								</div>
 							)}
 
 							{verificationState === 'failed' && (
 								<div className="w-24 h-24 rounded-full bg-error/10 border-2 border-error/30 flex items-center justify-center mb-6 shadow-[0_0_20px_rgba(239,68,68,0.15)] animate-in zoom-in duration-300">
-									<span className="material-symbols-outlined text-error text-[40px]  ">warning</span>
+									<span className="material-symbols-outlined text-error text-[40px]">warning</span>
 								</div>
 							)}
 
@@ -209,7 +186,6 @@ const VerificationMethod = () => {
 							{verificationState === 'failed' && (
 								<div className="text-center flex flex-col items-center max-w-md animate-in fade-in duration-300">
 									<h3 className="text-headline-md text-xl font-bold text-on-surface mb-3">Verification Failed</h3>
-
 									<p className="text-body-sm text-[13px] text-on-surface-variant leading-relaxed">
 										We could not detect the CrawlBot crawler file on the target domain. Please ensure the snippet is placed correctly in the root.
 									</p>

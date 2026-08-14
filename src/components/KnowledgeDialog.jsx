@@ -1,15 +1,27 @@
-import React, { useState } from 'react'
+import React, { use, useState } from 'react'
 import { motion } from "motion/react";
 
+import { AiOutlineGlobal } from "react-icons/ai";
 import { TfiPencilAlt } from "react-icons/tfi";
 import { BsFiletypePdf } from "react-icons/bs";
 import { IoClose } from "react-icons/io5";
 import { LuFileText } from "react-icons/lu";
 import { FiUpload } from "react-icons/fi";
 import { IoArrowBack } from "react-icons/io5";
+import { IoShieldCheckmarkOutline } from "react-icons/io5";
+import { FaRegSave } from "react-icons/fa";
+import { MdOutlineWatchLater } from "react-icons/md";
+
+
+
 import useToast from '@/hooks/useToast';
 import Toast from './Toast';
 import Cookies from 'js-cookie';
+import { isValidUrl } from '@/helper/validators';
+import { addKnowledge } from '@/api/knowledgebase';
+import Loader from './Loading';
+import { VERIFICATION_FILE } from '@/helper/constants';
+import { checkVerification } from '@/api/property';
 
 
 
@@ -21,7 +33,15 @@ const KnowledgeDialog = ({ open, setOpen }) => {
     const propertyId = localStorage.getItem('current-prop');
     const [fileData, setFileData] = useState({ data: '', filename: '' })
     const [loading, setLoading] = useState(false);
-    const [manualContent, setManualContent] = useState('')
+    const [manualContent, setManualContent] = useState('');
+
+    // veriry: When user click on verify button then open verify options;
+    const [websiteData, setWebsiteData] = useState({ verify: false, name: '' });
+    // Newly created webiste data store here;
+    const [website, setWebsite] = useState(null);
+    //'waiting', 'success', 'failed'
+    const [verificationState, setVerificationState] = useState(null);
+    const [showVerificationDownloadSection, setShowVerificationDownloadSection] = useState(true);
 
 
 
@@ -94,6 +114,99 @@ const KnowledgeDialog = ({ open, setOpen }) => {
         }
     }
 
+    const downloadFile = async () => {
+        try {
+            setLoading(true);
+            const URL = `${import.meta.env.VITE_API_URL}/api/v1/knowledge-source/website-verification/${website._id}`;
+            const req = await fetch(URL, {
+                headers: {
+                    "x-crawler": token
+                }
+            })
+            if (req.status !== 200) {
+                const res = await req.json();
+                showToast({ message: res.err, type: 'error' });
+                return;
+            }
+
+            const blob = await req.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = VERIFICATION_FILE;
+
+            document.body.appendChild(a);
+            a.click();
+
+            a.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (err) {
+            console.log(err)
+            showToast({ message: 'Something went wrong', type: 'error' });
+            return;
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    const saveWebsite = async () => {
+        if (!isValidUrl(websiteData.name.trim())) {
+            showToast({ message: 'Please enter a valid URL (e.g. https://example.com)', type: 'error' });
+            return;
+        }
+
+        try {
+            setLoading(true);
+            const { res, status } = await addKnowledge({
+                propertyId,
+                type: uploadKnowledge,
+                name: websiteData.name,
+            });
+
+            if (status !== 201) {
+                return showToast({ message: res.err, type: 'error' });
+            }
+
+            showToast({ message: res.msg, type: 'success' });
+            setWebsite(res.data);
+            setWebsiteData({ ...websiteData, verify: true });
+
+        } catch (err) {
+            console.log(err)
+            showToast({ message: "Something went wrong!", type: 'error' });
+        } finally {
+            setLoading(false);
+        }
+
+    }
+
+    const verifyWebsite = async () => {
+        setShowVerificationDownloadSection(false)
+        setVerificationState('waiting');
+
+        try {
+            const { _, status } = await checkVerification(website._id);
+            if (status !== 200) {
+                setVerificationState('failed');
+                return;
+            }
+
+            setVerificationState('success');
+        } catch (err) {
+            setVerificationState('failed');
+        }
+    };
+
+    const colseDialog = () => {
+        setWebsiteData(null);
+        setWebsiteData({ verify: false, name: '' });
+        setVerificationState(null);
+        setShowVerificationDownloadSection(true);
+
+        setOpen(false);
+        setUploadKnowledge(null);
+    }
+
 
 
 
@@ -102,7 +215,7 @@ const KnowledgeDialog = ({ open, setOpen }) => {
     }
 
     return (
-        <div className='w-full h-full bg-[#00000027] z-99999 absolute top-0 flex items-center justify-center' >
+        <div onClick={colseDialog} className='w-full h-full bg-[#00000027] z-99999 absolute top-0 flex items-center justify-center backdrop-blur-[2px]' >
             <motion.div
                 className='rounded-lg bg-white w-[60%] p-6 relative'
                 initial={{ y: -100 }}
@@ -111,12 +224,12 @@ const KnowledgeDialog = ({ open, setOpen }) => {
                     duration: 0.4,
                     ease: "easeOut",
                 }}
+                onClick={(e)=>{
+                    e.stopPropagation()
+                }}
             >
                 <div
-                    onClick={() => {
-                        setOpen(false);
-                        setUploadKnowledge(null);
-                    }}
+                    onClick={colseDialog}
                     className='absolute bg-white p-1 rounded-full shadow -top-3 -right-3 cursor-pointer hover:text-red-400'>
                     <IoClose size={20} />
                 </div>
@@ -139,6 +252,13 @@ const KnowledgeDialog = ({ open, setOpen }) => {
                                 </p>
 
                                 <div className='w-full grid grid-cols-2 md:grid-cols-3 gap-4 mt-6'>
+                                    <div className='add__know__card' onClick={() => setUploadKnowledge('website')}>
+                                        <AiOutlineGlobal className='font-bold mb-4' size={20} />
+                                        <h1 className=' my-2 text-black'>Add Website</h1>
+                                        <p className='text-sm text-gray-600'>
+                                            Add a Website URL to the AI Agent's Knowledge Base
+                                        </p>
+                                    </div>
                                     <div className='add__know__card' onClick={() => setUploadKnowledge('manual')}>
                                         <TfiPencilAlt className='font-bold mb-4' size={20} />
                                         <h1 className=' my-2 text-black'>Add Manually</h1>
@@ -155,6 +275,146 @@ const KnowledgeDialog = ({ open, setOpen }) => {
                                         <p className='text-sm text-gray-600'>Add a PDF to the AI Agent's knowledge base.</p>
                                     </div>
                                 </div>
+                            </motion.div>
+                        )
+                    }
+
+                    {
+                        uploadKnowledge === 'website' && (
+                            <motion.div
+                                initial={{ y: 100 }}
+                                animate={{ y: 0 }}
+                                transition={{
+                                    duration: 0.4,
+                                    ease: "easeOut",
+                                }}
+                            >
+                                <div className='flex items-center gap-1'>
+                                    <IoArrowBack size={25} className='cursor-pointer hover:bg-gray-200 rounded p-1'
+                                        onClick={() => setUploadKnowledge(null)}
+                                    />
+                                    <h1 className='text-xl font-bold'>
+                                        Add Website
+                                    </h1>
+                                </div>
+
+                                <p className='mt-1 text-sm text-black'>
+                                    Add a website URL to the AI Agent's knowledge base to crawl and learn from its content.
+                                </p>
+
+                                {
+                                    websiteData.verify === false ? (
+                                        <>
+                                            <div className='mt-6 flex flex-col items-center justify-center'>
+                                                <input type="text"
+                                                    placeholder='Enter URL here'
+                                                    className='border rounded w-full outline-none p-2 focus:border-blue-400 text-sm'
+                                                    value={websiteData.name}
+                                                    onChange={(e) => {
+                                                        setWebsiteData({ ...websiteData, name: e.target.value })
+                                                    }}
+                                                />
+                                            </div>
+                                            <button
+                                                onClick={saveWebsite}
+                                                disabled={loading}
+                                                className='bg-blue-400 rounded text-white py-2 px-3 text-xs float-end mt-4 cursor-pointer'
+                                            >
+                                                <FaRegSave size={16} className='inline' /> Save
+                                            </button>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <div className='mt-4 border w-full p-4 rounded flex items-center justify-center flex-col'>
+                                                {/* Status Visual Icons */}
+                                                {verificationState === 'waiting' && (
+                                                    <>
+                                                        <div className="w-16 h-16 rounded-full border-2 border-dashed border-secondary/40 flex items-center justify-center mb-6 relative animate-spin">
+                                                            <span className="material-symbols-outlined text-blue-400 text-[40px] animate-pulse  ">satellite_alt</span>
+                                                            <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-secondary animate-spin"></div>
+                                                        </div>
+                                                        <div className="text-center flex flex-col items-center">
+                                                            <h3 className="text-headline-md text-xl font-bold text-on-surface mb-3">Waiting for Verification</h3>
+                                                            <code className="text-[12px] font-mono px-3.5 py-1 bg-surface-container-high rounded border border-outline-variant text-on-surface-variant font-semibold">
+                                                                IDLE_STATE_AWAITING_TRIGGER
+                                                            </code>
+                                                        </div>
+                                                    </>
+
+                                                )}
+
+                                                {verificationState === 'failed' && (
+                                                    <>
+                                                        <div className="w-16 h-16 rounded-full bg-error/10 border-2 border-error/30 flex items-center justify-center mb-6 shadow-[0_0_20px_rgba(239,68,68,0.15)] animate-in zoom-in duration-300">
+                                                            <span className="material-symbols-outlined text-error text-[40px]">warning</span>
+                                                        </div>
+                                                        <div className="text-center flex flex-col items-center max-w-md animate-in fade-in duration-300 mb-4">
+                                                            <h3 className="text-headline-md text-xl font-bold text-on-surface">Verification Failed</h3>
+                                                            <p className="text-xs text-on-surface-variant leading-relaxed">
+                                                                We could not detect the CrawlBot crawler file on the target domain. Please ensure the snippet is placed correctly in the root.
+                                                            </p>
+                                                        </div>
+                                                    </>
+                                                )}
+
+                                                {verificationState === 'success' && (
+                                                    <>
+                                                        <div className="w-16 h-16 rounded-full bg-emerald-500/10 border-2 border-emerald-500/30 flex items-center justify-center mb-6 relative shadow-[0_0_20px_rgba(16,185,129,0.15)] animate-in zoom-in duration-300">
+                                                            <div className="absolute -inset-2 rounded-full border border-emerald-500/20 animate-ping duration-1000"></div>
+                                                            <div className="absolute -inset-4 rounded-full border border-emerald-500/10 animate-ping duration-1500"></div>
+                                                            <span className="material-symbols-outlined text-emerald-400 text-[40px] font-bold  ">check</span>
+                                                        </div>
+                                                        <div className="text-center flex flex-col items-center animate-in fade-in duration-300">
+                                                            <h3 className="text-headline-md text-xl font-bold text-emerald-400 mb-3">Property Verified</h3>
+                                                        </div>
+                                                    </>
+                                                )}
+
+                                                {
+                                                    showVerificationDownloadSection && (
+                                                        <>
+                                                            <h4 className="text-base font-bold text-on-surface ">Verification File</h4>
+                                                            <p className="text-body-sm text-on-surface-variant text-[13px]">
+                                                                Upload this verification hash file to your web server's primary public folder directory.
+                                                            </p>
+
+                                                            <div className="mt-4 bg-surface-container border border-outline-variant p-4 rounded-lg flex items-center gap-4 font-mono text-[12px]">
+                                                                <span className="text-on-surface font-semibold block">crawlbot-ai.json</span>
+                                                                <button
+                                                                    onClick={() => downloadFile()}
+                                                                    className="bg-surface hover:bg-surface-container border border-outline-variant px-3 py-1.5 rounded cursor-pointer transition-colors flex items-center gap-1.5"
+                                                                >
+                                                                    {
+                                                                        loading ?
+                                                                            <Loader />
+                                                                            : <span className="material-symbols-outlined text-[16px] text-blue-400">download</span>
+                                                                    }
+                                                                    <span>Download</span>
+                                                                </button>
+                                                            </div>
+                                                        </>
+                                                    )
+                                                }
+
+                                            </div>
+                                            <div className='flex justify-end gap-4 items-center'>
+                                                <button
+                                                    onClick={verifyWebsite}
+                                                    disabled={loading}
+                                                    className='bg-blue-400 rounded text-white py-2 px-3 text-xs float-end mt-4 cursor-pointer'
+                                                >
+                                                    <IoShieldCheckmarkOutline size={16} className='inline' /> Verify Connection
+                                                </button>
+                                                <button onClick={colseDialog}
+                                                    className='border-teal-400 border rounded  py-2 px-3 text-xs float-end mt-4 cursor-pointer'
+                                                >
+                                                    <MdOutlineWatchLater size={16} className='inline' /> Complete Later
+                                                </button>
+                                            </div>
+                                        </>
+                                    )
+                                }
+
                             </motion.div>
                         )
                     }
@@ -269,7 +529,7 @@ const KnowledgeDialog = ({ open, setOpen }) => {
                                     placeholder='Write here...'
                                     className='w-full border outline-none p-2 text-xs rounded mt-6'
                                     rows={10}
-                                    onChange={(e)=>setManualContent(e.target.value)}
+                                    onChange={(e) => setManualContent(e.target.value)}
                                     value={manualContent}
                                 ></textarea>
                                 <button

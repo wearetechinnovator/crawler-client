@@ -53,14 +53,14 @@ export const delProperty = async (id) => {
     }
 }
 
-export const checkVerification = async (propery_id) => {
-    const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/check-property-verification`;
+export const checkVerification = async (sourceId) => {
+    const URL = `${import.meta.env.VITE_API_URL}/api/v1/knowledge-source/check-website-verification`;
     const req = await fetch(URL, {
         method: 'POST',
         headers: {
             "Content-Type": 'application/json'
         },
-        body: JSON.stringify({ token, propery_id })
+        body: JSON.stringify({ token, sourceId })
     })
     const res = await req.json();
 

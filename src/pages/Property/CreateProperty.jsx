@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import Toast from '../../components/Toast';
 import useToast from '../../hooks/useToast';
-import { isValidUrl } from '../../helper/validators';
 import Cookies from 'js-cookie';
 import { useNavigate } from 'react-router-dom';
 import Loader from '../../components/Loading';
@@ -24,16 +23,10 @@ const CreateProperty = () => {
 
 	const handleSubmit = async (e) => {
 		e.preventDefault();
-		if (data.name.trim() === '' || data.website_url.trim() === '' || data.business_type.trim() === '') {
+		if (data.name.trim() === '' || data.business_type.trim() === '') {
 			showToast({ message: 'Please fill all the required fields', type: 'error' });
 			return;
 		}
-
-		if (!isValidUrl(data.website_url.trim())) {
-			showToast({ message: 'Please enter a valid URL (e.g. https://example.com)', type: 'error' });
-			return;
-		}
-
 
 		try {
 			setLoading(true);
@@ -44,12 +37,13 @@ const CreateProperty = () => {
 			}
 
 			setData({ name: "", website_url: '' });
-			navigate("/verification-method", {
-				state: {
-					id: res.data._id,
-					name: res.data.name
-				}
-			});
+			navigate("/dashboard");
+			// navigate("/verification-method", {
+			// 	state: {
+			// 		id: res.data._id,
+			// 		name: res.data.name
+			// 	}
+			// });
 			return;
 		} catch (err) {
 			return showToast({ message: 'Something went wrong', type: 'error' })
@@ -115,7 +109,7 @@ const CreateProperty = () => {
 								className="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded focus:outline-none focus:border-secondary text-sm font-mono text-on-surface transition-colors"
 							/>
 						</div>
-						<div className="flex flex-col gap-1.5">
+						{/* <div className="flex flex-col gap-1.5">
 							<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider font-mono">
 								Website URL*
 							</label>
@@ -129,7 +123,7 @@ const CreateProperty = () => {
 									className="w-full pl-10 pr-4 py-2.5 bg-surface border border-outline-variant rounded focus:outline-none focus:border-secondary text-sm font-mono text-on-surface transition-colors"
 								/>
 							</div>
-						</div>
+						</div> */}
 						<div className="flex flex-col gap-1.5">
 							<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider font-mono">
 								BUSINESS TYPE*

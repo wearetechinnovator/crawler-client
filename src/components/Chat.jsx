@@ -628,9 +628,7 @@ const Chat = () => {
 
 
 
-    if (property?.is_crawled !== "crawled") {
-        return;
-    }
+    
 
     return (
         <>

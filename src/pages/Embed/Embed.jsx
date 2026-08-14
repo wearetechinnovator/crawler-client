@@ -517,12 +517,12 @@ const Embed = () => {
                                                         <div className='w-full flex items-center mt-1 gap-6'>
                                                             <div className='w-full flex items-center justify-between'>
                                                                 <p className='capitalize'>
-                                                                    {widgetSettings.launcher_button_position.split("-")[0]}
+                                                                    {widgetSettings?.launcher_button_position?.split("-")[0]}
                                                                 </p>
                                                                 <input
                                                                     type="number"
                                                                     className='border outline-none rounded max-w-10 p-1'
-                                                                    value={widgetSettings.launcher_button_offset[0]}
+                                                                    value={widgetSettings?.launcher_button_offset && widgetSettings?.launcher_button_offset[0]}
                                                                     onChange={(e) => {
                                                                         const value = e.target.value;
                                                                         const offset = [...widgetSettings.launcher_button_offset];
@@ -537,12 +537,12 @@ const Embed = () => {
                                                             </div>
                                                             <div className='w-full flex items-center justify-between'>
                                                                 <p className='capitalize'>
-                                                                    {widgetSettings.launcher_button_position.split("-")[1]}
+                                                                    {widgetSettings.launcher_button_position?.split("-")[1]}
                                                                 </p>
                                                                 <input
                                                                     type="number"
                                                                     className='border outline-none rounded max-w-10 p-1'
-                                                                    value={widgetSettings.launcher_button_offset[1]}
+                                                                    value={widgetSettings.launcher_button_offset && widgetSettings.launcher_button_offset[1]}
                                                                     onChange={(e) => {
                                                                         const value = e.target.value;
                                                                         const offset = [...widgetSettings.launcher_button_offset];

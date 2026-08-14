@@ -5,7 +5,7 @@ import PublicRoute from "./components/PublicRoute";
 const SignIn = React.lazy(() => import("./pages/Auth/SignIn"));
 const SignUp = React.lazy(() => import("./pages/Auth/SignUp"));
 const CreateProperty = React.lazy(() => import("./pages/Property/CreateProperty"));
-const VerificationMethod = React.lazy(() => import("./pages/Property/VerificationMethod"));
+const VerificationMethod = React.lazy(() => import("./pages/DataSource/VerificationMethod"));
 const Dashboard = React.lazy(() => import("./pages/Dashboard/Dashboard"));
 const PropertiesView = React.lazy(() => import("./pages/Property/PropertiesView"));
 const PropertySetting = React.lazy(() => import("./pages/Property/PropertySetting"));
@@ -25,8 +25,6 @@ function App() {
   //   return saved !== null ? JSON.parse(saved) : true;
   // });
   const [darkMode, setDarkMode] = useState(false)
-  const [currentPath, setCurrentPath] = useState(window.location.pathname);
-  const [customDomain, setCustomDomain] = useState(null);
 
   useEffect(() => {
     localStorage.setItem('darkMode', JSON.stringify(darkMode));
@@ -36,15 +34,6 @@ function App() {
       document.documentElement.classList.remove('dark');
     }
   }, [darkMode]);
-
-  // Sync pushstate history events
-  useEffect(() => {
-    const handlePopState = () => {
-      setCurrentPath(window.location.pathname);
-    };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
 
 
   return (
@@ -72,7 +61,6 @@ function App() {
           <Route path="/properties" element={<PropertiesView />} />
           <Route path="/property-setting/:id" element={<PropertySetting />} />
 
-          <Route path="/verification-method" element={<VerificationMethod />} />
           <Route path="/embed-bot" element={<Embed />} />
           <Route path="/webhooks" element={<Webhook />} />
           <Route path="/webhook-add" element={<AddWebhook />} />
@@ -80,6 +68,7 @@ function App() {
           <Route path="/crawl" element={<ConsoleStreamView />} />
           <Route path="/conversation" element={<Conversation />} />
           <Route path="/data-source" element={<DataSource />} />
+          <Route path="/data-source/verification" element={<VerificationMethod />} />
         </Route>
       </Routes>
     </Suspense>

@@ -108,61 +108,25 @@ const PropertiesView = ({ customDomain }) => {
 
 										{/* Domain Label Pill */}
 										<div className="inline-flex items-center gap-1 px-2 py-0.5 bg-surface-container-high border border-outline-variant/60 rounded-md text-[10px] font-mono text-on-surface-variant mb-4">
-											<span className="opacity-60">@</span>
-											<span>{prop.website_url}</span>
+											<span>{prop.business_type}</span>
 										</div>
 
 										{/* Grid Metrics Rows */}
-										<div className="flex flex-col gap-2.5 font-mono text-[12px] border-t border-outline-variant/30 pt-3.5 mb-4  ">
+										<div className="flex flex-col gap-2.5 text-[12px] border-t border-outline-variant/30 pt-3.5 mb-4  ">
 											{/* Status Row */}
 											<div className="flex justify-between items-center">
-												<span className="text-on-surface-variant opacity-75">Verification Status</span>
+												<span className="text-on-surface-variant opacity-75">Last Crawl</span>
 												<span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${prop.is_verified === true ? 'bg-green-500/10 border border-green-500/20 text-green-400' :
 													'bg-red-500/10 border border-red-500/20 text-red-400'}`}>
-													{prop.is_verified ? 'verified' : 'unverified'}
+													14/08/2026 05:12 AM
 												</span>
-											</div>
-
-											{/* Crawl Row */}
-											<div className="flex justify-between items-center">
-												<span className="text-on-surface-variant opacity-75">Crawl Status</span>
-												{prop.is_crawled === 'crawling' ? (
-													<span className="text-blue-500 font-semibold flex items-center gap-1">
-														<span className="material-symbols-outlined text-[14px] animate-spin">sync</span>
-														<span>Running</span>
-													</span>
-												) : prop.is_crawled === 'pending' ? (
-													<span className="text-on-surface flex items-center gap-1">
-														<span className="material-symbols-outlined text-[14px] text-outline">schedule</span>
-														<span>Pending</span>
-													</span>
-												) : prop.is_crawled === 'failed' ? (
-													<span className="opacity-60 text-red-600">Failed</span>
-												) : (
-													<span className="text-on-surface-variant opacity-50">Crawled</span>
-												)}
 											</div>
 										</div>
 									</div>
 
 									{/* Bottom Card Actions */}
 									<div className="w-full shrink-0  ">
-										{prop.status === 'Not Connected' ? (
-											<button
-												onClick={null}
-												className="w-full bg-secondary hover:bg-secondary-container hover:text-on-secondary-container text-white py-2 rounded font-mono text-[12px] font-semibold transition-all cursor-pointer text-center block shadow-md shadow-secondary/15"
-											>
-												Complete Setup
-											</button>
-										) : prop.status === 'Connection Failed' ? (
-											<button
-												onClick={() => navigate('/')}
-												className="w-full bg-error hover:bg-error-container hover:text-on-error-container text-white py-2 rounded font-mono text-[12px] font-semibold transition-all cursor-pointer text-center block"
-											>
-												View Logs
-											</button>
-										) : (
-											<div className="w-full">
+										<div className="w-full">
 												<button
 													onClick={() => navigate('/')}
 													className="w-full bg-white border border-blue-200 text-blue-400 hover:text-blue-600 hover:border-blue-600 transition-all py-1.5 rounded font-mono text-[12px] font-semibold cursor-pointer text-center block"
@@ -170,9 +134,7 @@ const PropertiesView = ({ customDomain }) => {
 													View Dashboard
 												</button>
 											</div>
-										)}
 									</div>
-
 								</div>
 							))}
 						</div>

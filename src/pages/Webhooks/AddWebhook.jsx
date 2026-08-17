@@ -36,7 +36,9 @@ import { IoEyeOff } from "react-icons/io5";
 import { IoArrowBackOutline } from "react-icons/io5";
 import { TiFlowMerge } from "react-icons/ti";
 import { RxDragHandleDots2 } from "react-icons/rx";
-import { getHook, saveHook, updateHook } from '@/api/webhook';
+import { RiAiGenerate2 } from "react-icons/ri";
+
+import { getHook, saveHook, updateHook, generateDes } from '@/api/webhook';
 
 
 
@@ -344,6 +346,21 @@ const AddWebhook = ({ mode }) => {
         setDragIndex(null);
     };
 
+    const generateDescription = async () => {
+        try {
+            setLoading(true);
+            const { res, status } = await generateDes(data.description);
+            if (status !== 200) {
+                return showToast({ message: res.err, type: 'error' });
+            }
+
+            setData({ ...data, description: res.data });
+        } catch (err) {
+            return showToast({ message: "Something went wrong", type: 'error' });
+        } finally {
+            setLoading(false);
+        }
+    }
 
 
     return (
@@ -428,14 +445,20 @@ const AddWebhook = ({ mode }) => {
                                     <div>
                                         <label htmlFor="webhook-description" className='text-xs font-semibold'>
                                             Description *
+                                            <button
+                                                onClick={generateDescription}
+                                                className='ml-2 text-blue-400 cursor-pointer hover:underline'>
+                                                <RiAiGenerate2 className='inline' size={20} /> Improve with AI
+                                                {loading && <div className='loading spin-icon inline-block ml-1 -mb-0.5'/>}
+                                            </button>
                                         </label>
-                                        <input
-                                            type="text" id='webhook-description'
+                                        <textarea
+                                            id='webhook-description'
                                             placeholder='Describe your webhook'
                                             className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
-                                            value={data.description}
                                             onChange={(e) => setData({ ...data, description: e.target.value })}
-                                        />
+                                            value={data.description}
+                                        ></textarea>
                                         <p className='text-xs text-gray-500'>
                                             <RiInformation2Fill className='inline mr-1' />
                                             Provide a clear description of this webhook so the AI knows when to use it.

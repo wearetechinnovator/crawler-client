@@ -18,6 +18,7 @@ import { motion } from "motion/react"
 import { isBase64 } from '@/helper/isBase64';
 import { getSetting } from '@/api/widget';
 import { chatIcons, sendIcons } from '@/helper/chatIcons';
+import { BRAND_NAME } from '@/helper/constants';
 
 
 
@@ -657,7 +658,7 @@ const Chat = () => {
 
                                 <div className='text-white'>
                                     <h1>
-                                        {settings?.bot_name ? settings?.bot_name : 'CrawlBot AI'}
+                                        {settings?.bot_name ? settings?.bot_name : BRAND_NAME}
                                     </h1>
                                     <p className='text-[10px]'>
                                         {

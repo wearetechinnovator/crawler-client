@@ -1165,3 +1165,24 @@ progress::-webkit-progress-value {
     transform: rotate(360deg);
   }
 }
+
+.loading {
+  width: 13px;
+  height: 13px;
+  border: 1px solid lightblue;
+  border-top: 1px solid blue;
+  border-radius: 100%;
+}
+
+.datasource__banner {
+  width: 100%;
+  border-radius: 10px;
+  background: linear-gradient(120deg, rgba(219, 234, 254, 0.6), rgba(255, 255, 255, 0.4), rgba(209, 250, 229, 0.5));
+  backdrop-filter: blur(10px);
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  border: 1px solid rgba(211, 211, 211, 0.493);
+}

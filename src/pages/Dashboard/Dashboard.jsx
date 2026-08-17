@@ -26,7 +26,7 @@ import { TbWebhookOff } from "react-icons/tb";
 import { TbMessageReport } from "react-icons/tb";
 import { FaChartBar } from "react-icons/fa";
 import { PiChartLine } from "react-icons/pi";
-
+import { BsDatabaseUp } from "react-icons/bs";
 
 
 import moment from 'moment/moment';
@@ -77,7 +77,9 @@ const Dashboard = () => {
 	const [webhookDeliveryBarChartDataKey, setWebhookDeliveryBarChartDataKey] = useState([]);
 	const [popularQuires, setPopularQuires] = useState([]);
 	const [conversationLineChart, setConversationLineChart] = useState([]);
-
+	const [dataSourceBanner, setDataSourceBanner] = useState(() => {
+		return window.localStorage.getItem("add_data_source_banner") !== "hide";
+	});
 
 
 
@@ -281,6 +283,10 @@ const Dashboard = () => {
 	}, [properties, webhooks, webhookLog]);
 
 
+	const closeBanner = () => {
+		localStorage.setItem("add_data_source_banner", "hide");
+		setDataSourceBanner(false);
+	};
 
 	return (
 		<div className="h-screen w-full bg-background text-on-background flex fixed">
@@ -288,6 +294,28 @@ const Dashboard = () => {
 			<div className="content__body">
 				<Navbar />
 				<main>
+					{/* Create Data Source Banner */}
+					{
+						dataSourceBanner && (
+							<section className='w-full datasource__banner'>
+								<div className='flex items-center'>
+									<BsDatabaseUp className='inline text-black -mt-1' size={25} />
+									<div className='ml-4'>
+										<p className='text-sm'>Add Data source to expand your AI agent's knowledge base.</p>
+										<button
+											onClick={() => navigate("/data-source")}
+											className='mt-1 text-[13px] bg-blue-400 hover:bg-blue-500 cursor-pointer rounded text-white px-1.5 py-1'>
+											Add Data Source
+										</button>
+									</div>
+								</div>
+								<button onClick={closeBanner} className='text-xs underline mr-2 cursor-pointer'>
+									Dismis
+								</button>
+							</section>
+						)
+					}
+
 					{/* Report Card Section */}
 					<section className='w-full'>
 						<div className='w-full grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-2'>

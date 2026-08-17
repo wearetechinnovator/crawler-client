@@ -4,13 +4,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion } from "motion/react";
 import Cookies from 'js-cookie';
 import moment from 'moment/moment';
-import { pageLimit } from '@/helper/constants';
+import { BRAND_NAME, pageLimit } from '@/helper/constants';
 import useToast from '@/hooks/useToast';
 import Toast from '@/components/Toast';
 import Pagination from '@/components/Pagination';
 import KnowledgeDialog from '@/components/KnowledgeDialog';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { DownloadTableExcel } from 'react-export-table-to-excel';
+import { io } from "socket.io-client";
 
 import { BsDatabaseUp } from "react-icons/bs";
 import { PiMicrosoftExcelLogo } from "react-icons/pi";
@@ -28,7 +29,6 @@ const DataSource = () => {
     const navigate = useNavigate()
     const propertyId = window.localStorage.getItem('current-prop');
     const { toast, showToast, hideToast } = useToast();
-    const [conversationDetails, setConversationDetails] = useState(false);
     const [loading, setLoading] = useState(false);
     const [dataSource, setDataSource] = useState([]);
     const [paginateInfo, setPaginateInfo] = useState({
@@ -41,6 +41,52 @@ const DataSource = () => {
 
 
 
+
+
+    useEffect(() => {
+        if (!dataSource) return;
+        try {
+            const currentPropertyId = localStorage.getItem("current-prop");
+            const socket = io(import.meta.env.VITE_CRAWL_SOCKET_API_URL, {
+                autoConnect: false,
+                transports: ["websocket"]
+            });
+
+            socket.connect();
+
+            socket.emit('check_crawl', { propertyId: currentPropertyId });
+
+            socket.on("crawl_complete", (data) => {
+                setDataSource(pv => {
+                    return pv.map(d => {
+                        if (d._id === data.id) {
+                            return {
+                                ...d,
+                                is_crawled: "crawled"
+                            };
+                        }
+
+                        return d;
+                    });
+                });
+
+                const source = dataSource.find(d => d._id.toString() === data.id.toString());
+
+                if (data.status) {
+                    showToast({ message: `${source.name} crawl completed successfully.`, type: 'success' });
+                } else {
+                    showToast({ message: `Failed to crawl ${source.name}. Please try again.`, type: 'error' });
+                }
+            });
+
+
+            return () => {
+                socket.disconnect();
+            };
+        } catch (err) {
+            return showToast({ message: `Something went wrong`, type: 'error' });
+        }
+    }, [dataSource])
 
 
     // Get Knowledge Source;
@@ -135,7 +181,7 @@ const DataSource = () => {
                                         </div>
                                     </div>
                                     <p className='text-xs text-gray-500 mt-2'>
-                                        CrawlBot AI uses the knowledge you add here to answer your customers' questions.
+                                        {BRAND_NAME} uses the knowledge you add here to answer your customers' questions.
                                     </p>
                                 </div>
                                 <button
@@ -178,7 +224,7 @@ const DataSource = () => {
                                             <td>Crawl Status</td>
                                             <td>Verification</td>
                                             <td>Last updated</td>
-                                            <td align='center'>Action</td>
+                                            <td align='right'>Action</td>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -194,13 +240,22 @@ const DataSource = () => {
                                                             <span className='capitalize badge badge-green'>{d.is_crawled}</span>
                                                         </td>
                                                         <td>
-                                                            <span className='capitalize badge badge-green'>{d.is_verified === true ? "Verify" : "Failed"}</span>
+                                                            {
+                                                                d.type === "website" ? (
+                                                                    <span className='capitalize badge badge-green'>
+                                                                        {d.is_verified === true ? "Verify" : "Failed"}
+                                                                    </span>
+                                                                ) : (
+                                                                    "--"
+                                                                )
+                                                            }
+
                                                         </td>
                                                         <td>
                                                             {moment(d.createdAt).format("DD-MM-y h:m:A")}
                                                         </td>
-                                                        <td align='center'>
-                                                            <div className='w-full flex items-center justify-center gap-2'>
+                                                        <td align='right'>
+                                                            <div className='w-full flex items-center justify-end gap-2'>
                                                                 {
                                                                     d.type === "website" && !d.is_verified && (
                                                                         <button
@@ -221,21 +276,22 @@ const DataSource = () => {
                                                                 }
 
                                                                 {
-                                                                    d.type === "website" && d.is_verified && (
+                                                                    ((d.type === "website" && d.is_verified)) && (
                                                                         <button
                                                                             title='Crawl'
                                                                             className='cursor-pointer w-6.25 h-6.25 rounded bg-indigo-500 hover:bg-indigo-400 text-white flex items-center justify-center'
                                                                             onClick={() => navigate("/crawl", {
-                                                                                state:{
+                                                                                state: {
                                                                                     propertyId: propertyId,
-                                                                                    sourceId: d._id
+                                                                                    sourceId: d._id,
                                                                                 }
                                                                             })}
                                                                         >
-                                                                            <TfiReload  size={15} className={`${d.is_crawled === "crawling" && "spin-icon"} `}/>
+                                                                            <TfiReload size={15} className={`${d.is_crawled === "crawling" && "spin-icon"} `} />
                                                                         </button>
                                                                     )
                                                                 }
+                                                                
 
                                                                 <button
                                                                     title='Delete Source'
@@ -290,11 +346,14 @@ const DataSource = () => {
             </div>
 
 
-            {/* ================================ [Add Knowledge Base Dialog] =================== */}
-            {/* ================================================================================ */}
+            {/* ============================ [Add Knowledge Base Dialog] =================== */}
+            {/* ============================================================================ */}
             <KnowledgeDialog
                 open={knowledgeDialog}
                 setOpen={(v) => setKnowledgeDialog(v)}
+                getData={(data) => {
+                    setDataSource([...dataSource, data])
+                }}
             />
             <Toast
                 message={toast.message}

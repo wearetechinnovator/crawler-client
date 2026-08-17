@@ -11,6 +11,7 @@ import { IoArrowBack } from "react-icons/io5";
 import { IoShieldCheckmarkOutline } from "react-icons/io5";
 import { FaRegSave } from "react-icons/fa";
 import { MdOutlineWatchLater } from "react-icons/md";
+import { PiMicrosoftExcelLogoFill } from "react-icons/pi";
 
 
 
@@ -20,12 +21,12 @@ import Cookies from 'js-cookie';
 import { isValidUrl } from '@/helper/validators';
 import { addKnowledge } from '@/api/knowledgebase';
 import Loader from './Loading';
-import { VERIFICATION_FILE } from '@/helper/constants';
+import { BRAND_NAME, VERIFICATION_FILE } from '@/helper/constants';
 import { checkVerification } from '@/api/property';
 
 
 
-const KnowledgeDialog = ({ open, setOpen }) => {
+const KnowledgeDialog = ({ open, setOpen, getData }) => {
     const token = Cookies.get('crawlid');
     const { toast, showToast, hideToast } = useToast();
     // null=`Show options` | Other wise option wise upload options
@@ -55,7 +56,7 @@ const KnowledgeDialog = ({ open, setOpen }) => {
 
             const fileName = file.name;
 
-            if (!fileName.endsWith(type)) {
+            if (!type.some(ext => fileName.endsWith(ext))) {
                 return showToast({ message: "Invalid file", type: 'error' });
             }
 
@@ -104,7 +105,8 @@ const KnowledgeDialog = ({ open, setOpen }) => {
 
             showToast({ message: res.message, type: 'success' });
             setFileData({});
-            setManualContent('')
+            setManualContent('');
+            getData(res.data);
             return;
 
         } catch (err) {
@@ -170,7 +172,7 @@ const KnowledgeDialog = ({ open, setOpen }) => {
             showToast({ message: res.msg, type: 'success' });
             setWebsite(res.data);
             setWebsiteData({ ...websiteData, verify: true });
-
+            getData(res.data);
         } catch (err) {
             console.log(err)
             showToast({ message: "Something went wrong!", type: 'error' });
@@ -224,7 +226,7 @@ const KnowledgeDialog = ({ open, setOpen }) => {
                     duration: 0.4,
                     ease: "easeOut",
                 }}
-                onClick={(e)=>{
+                onClick={(e) => {
                     e.stopPropagation()
                 }}
             >
@@ -273,6 +275,11 @@ const KnowledgeDialog = ({ open, setOpen }) => {
                                         <BsFiletypePdf className='font-bold mb-4' size={20} />
                                         <h1 className=' my-2 text-black'>Upload PDF</h1>
                                         <p className='text-sm text-gray-600'>Add a PDF to the AI Agent's knowledge base.</p>
+                                    </div>
+                                    <div className='add__know__card' onClick={() => setUploadKnowledge('excel')}>
+                                        <PiMicrosoftExcelLogoFill className='font-bold mb-4' size={20} />
+                                        <h1 className=' my-2 text-black'>Upload Excel/CSV</h1>
+                                        <p className='text-sm text-gray-600'>Add a Excel/CSV to the AI Agent's knowledge base.</p>
                                     </div>
                                 </div>
                             </motion.div>
@@ -351,7 +358,7 @@ const KnowledgeDialog = ({ open, setOpen }) => {
                                                         <div className="text-center flex flex-col items-center max-w-md animate-in fade-in duration-300 mb-4">
                                                             <h3 className="text-headline-md text-xl font-bold text-on-surface">Verification Failed</h3>
                                                             <p className="text-xs text-on-surface-variant leading-relaxed">
-                                                                We could not detect the CrawlBot crawler file on the target domain. Please ensure the snippet is placed correctly in the root.
+                                                                We could not detect the crawler file on the target domain. Please ensure the snippet is placed correctly in the root.
                                                             </p>
                                                         </div>
                                                     </>
@@ -444,11 +451,53 @@ const KnowledgeDialog = ({ open, setOpen }) => {
 
                                 <div
                                     className='mt-6 h-50 border border-dashed border-gray-200 rounded flex flex-col items-center justify-center cursor-pointer'
-                                    onClick={() => fielPicker('.pdf')}
+                                    onClick={() => fielPicker(['.pdf'])}
                                 >
                                     <FiUpload size={20} />
                                     <p className='text-blue-500 text-sm'>{fileData.filename || 'Browse'}</p>
                                     <p className='text-gray-400 text-xs'>Up to 30 MB in size. Only accepts .PDF files</p>
+                                </div>
+                                <button
+                                    onClick={uploadAndCrawl}
+                                    disabled={loading}
+                                    className='bg-blue-400 rounded text-white px-2 py-1.5 text-xs float-end mt-2 cursor-pointer'
+                                >
+                                    {loading ? 'Uploading...' : 'Upload'}
+                                </button>
+                            </motion.div>
+                        )
+                    }
+
+                    {
+                        uploadKnowledge === 'excel' && (
+                            <motion.div
+                                initial={{ y: 100 }}
+                                animate={{ y: 0 }}
+                                transition={{
+                                    duration: 0.4,
+                                    ease: "easeOut",
+                                }}
+                            >
+                                <div className='flex items-center gap-1'>
+                                    <IoArrowBack size={25} className='cursor-pointer hover:bg-gray-200 rounded p-1'
+                                        onClick={() => setUploadKnowledge(null)}
+                                    />
+                                    <h1 className='text-xl font-bold'>
+                                        Upload Excel/CSV
+                                    </h1>
+                                </div>
+
+                                <p className='mt-1 text-sm text-black'>
+                                    Add a EXCEL/CSV File to your knowledge base. AI Agent will use it to answer visitor questions.
+                                </p>
+
+                                <div
+                                    className='mt-6 h-50 border border-dashed border-gray-200 rounded flex flex-col items-center justify-center cursor-pointer'
+                                    onClick={() => fielPicker(['.xlsx', '.csv', 'xls'])}
+                                >
+                                    <FiUpload size={20} />
+                                    <p className='text-blue-500 text-sm'>{fileData.filename || 'Browse'}</p>
+                                    <p className='text-gray-400 text-xs'>Up to 30 MB in size. Only accepts .xlsx, .csv, .xls files</p>
                                 </div>
                                 <button
                                     onClick={uploadAndCrawl}
@@ -485,7 +534,7 @@ const KnowledgeDialog = ({ open, setOpen }) => {
                                 </p>
 
                                 <div className='mt-6 h-50 border border-dashed border-gray-200 rounded flex flex-col items-center justify-center cursor-pointer'
-                                    onClick={() => fielPicker('.txt')}
+                                    onClick={() => fielPicker(['.txt'])}
                                 >
                                     <FiUpload size={20} />
                                     <p className='text-blue-500 text-sm'>{fileData.filename || 'Browse'}</p>

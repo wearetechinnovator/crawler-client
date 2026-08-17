@@ -6,7 +6,6 @@ import useToast from '../../hooks/useToast';
 import Toast from '../../components/Toast';
 import Cookies from 'js-cookie';
 import { useDispatch, useSelector } from 'react-redux';
-import { io } from "socket.io-client";
 import { add } from '@/store/propertySlice';
 
 
@@ -20,44 +19,6 @@ const PropertiesView = ({ customDomain }) => {
 
 
 
-	useEffect(() => {
-		const currentPropertyId = localStorage.getItem("current-prop");
-		const socket = io(import.meta.env.VITE_CRAWL_SOCKET_API_URL, {
-			autoConnect: false,
-			transports: ["websocket"]
-		});
-
-		socket.connect();
-
-		socket.emit('check_crawl', { propertyId: currentPropertyId });
-
-		socket.on("crawl_complete", (data) => {
-			const updatedProperties = properties.map((p) => {
-				if (p._id === data.id) {
-					return {
-						...p,
-						is_crawled: data.status ? "crawled" : "failed"
-					};
-				}
-
-				return p;
-			});
-
-			dispatch(add(updatedProperties));
-
-			if (data.status) {
-				showToast({ message: "Property crawl completed successfully.", type: 'success' });
-			}else{
-				showToast({ message: "Failed to crawl property. Please try again.", type: 'error' });
-			}
-
-		});
-
-
-		return () => {
-			socket.disconnect();
-		};
-	}, [])
 
 
 

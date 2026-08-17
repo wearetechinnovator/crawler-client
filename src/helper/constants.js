@@ -26,3 +26,5 @@ export const businessTypes = [
     "Government / Public Services",
     "Other"
 ];
+
+export const BRAND_NAME = "CrawlBot"

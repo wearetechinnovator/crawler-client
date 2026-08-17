@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import Loader from '../../components/Loading';
 import Cookies from 'js-cookie';
 import { signIn } from '@/api/auth';
+import { BRAND_NAME } from '@/helper/constants';
 
 
 
@@ -72,7 +73,7 @@ const SignIn = () => {
 					onClick={() => navigate('/')}
 					className="flex flex-col items-center mb-8 cursor-pointer group"
 				>
-					<h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">CrawlBot AI</h2>
+					<h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">{BRAND_NAME}</h2>
 					<p className="text-body-sm text-on-surface-variant text-sm mt-1">
 						AI Chatbots Powered by Your Content
 					</p>

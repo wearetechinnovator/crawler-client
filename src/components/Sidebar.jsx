@@ -8,6 +8,7 @@ import { TbWorld } from "react-icons/tb";
 import { LuLink } from "react-icons/lu";
 import { HiOutlineChatBubbleLeftRight } from "react-icons/hi2";
 import { BsDatabaseUp } from "react-icons/bs";
+import { BRAND_NAME } from '@/helper/constants';
 
 
 
@@ -66,7 +67,7 @@ const Sidebar = ({ activeTab }) => {
 						onClick={() => navigate('/')}
 						className="text-sm font-bold text-on-surface tracking-tight cursor-pointer hover:opacity-85 transition-opacity"
 					>
-						CrawlBot AI
+						{BRAND_NAME}
 					</span>
 					<div className="flex items-center gap-1.5">
 						<button onClick={collapsedSidebar}

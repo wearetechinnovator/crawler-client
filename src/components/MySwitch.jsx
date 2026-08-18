@@ -40,7 +40,7 @@ const MySwitch = ({ onChange, value, size = 'md' }) => {
             }}
         >
             <div className={`
-                w-${togglerSize.w} h-${togglerSize.h} border rounded-full bg-white 
+                w-${togglerSize.w} h-${togglerSize.h} border-2 rounded-full bg-white
                 ${isTrue ? 'border-blue-500' : 'border-gray-300'}`
             }></div>
         </div>

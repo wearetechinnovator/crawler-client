@@ -6,7 +6,7 @@ import useToast from '../../hooks/useToast';
 import Toast from '../../components/Toast';
 import Cookies from 'js-cookie';
 import { useDispatch, useSelector } from 'react-redux';
-import { add } from '@/store/propertySlice';
+import moment from 'moment/moment';
 
 
 
@@ -16,8 +16,6 @@ const PropertiesView = ({ customDomain }) => {
 	const navigate = useNavigate();
 	const { toast, showToast, hideToast } = useToast();
 	const properties = useSelector((state) => state.property.properties);
-
-
 
 
 
@@ -49,8 +47,9 @@ const PropertiesView = ({ customDomain }) => {
 
 						{/* Properties Bento Grid */}
 						<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-							{properties.map((prop) => (
-								<div
+							{properties?.map((prop) => {
+								console.log(prop)
+								return <div
 									key={prop._id}
 									className={`content__card`}
 								>
@@ -79,7 +78,7 @@ const PropertiesView = ({ customDomain }) => {
 												<span className="text-on-surface-variant opacity-75">Last Crawl</span>
 												<span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${prop.is_verified === true ? 'bg-green-500/10 border border-green-500/20 text-green-400' :
 													'bg-red-500/10 border border-red-500/20 text-red-400'}`}>
-													14/08/2026 05:12 AM
+													{moment(prop?.last_crawl?.lastCrawl?.createdAt).format('D/MM/YY hh:mm A')}
 												</span>
 											</div>
 										</div>
@@ -88,16 +87,16 @@ const PropertiesView = ({ customDomain }) => {
 									{/* Bottom Card Actions */}
 									<div className="w-full shrink-0  ">
 										<div className="w-full">
-												<button
-													onClick={() => navigate('/')}
-													className="w-full bg-white border border-blue-200 text-blue-400 hover:text-blue-600 hover:border-blue-600 transition-all py-1.5 rounded font-mono text-[12px] font-semibold cursor-pointer text-center block"
-												>
-													View Dashboard
-												</button>
-											</div>
+											<button
+												onClick={() => navigate('/')}
+												className="w-full bg-white border border-blue-200 text-blue-400 hover:text-blue-600 hover:border-blue-600 transition-all py-1.5 rounded font-mono text-[12px] font-semibold cursor-pointer text-center block"
+											>
+												View Dashboard
+											</button>
+										</div>
 									</div>
 								</div>
-							))}
+							})}
 						</div>
 					</div>
 				</main>

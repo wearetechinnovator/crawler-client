@@ -27,4 +27,4 @@ export const businessTypes = [
     "Other"
 ];
 
-export const BRAND_NAME = "CrawlBot"
+export const BRAND_NAME = "Quanto Bot"

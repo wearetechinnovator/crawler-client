@@ -6,12 +6,21 @@ import { useSelector } from 'react-redux';
 import useToast from '../../hooks/useToast';
 import Toast from '../../components/Toast';
 import Cookies from 'js-cookie';
-import { FaPlay } from "react-icons/fa";
 import { useDispatch } from 'react-redux';
 import { clearAll, add } from '../../store/propertySlice';
-import { updateProperty } from '@/api/property';
+import { getPropertySetting, updateProperty, updatePropertySetting } from '@/api/property';
 import { motion } from "motion/react"
 import { businessTypes } from '@/helper/constants';
+import { FaUser } from "react-icons/fa6";
+import { PiStarFour } from "react-icons/pi";
+import { CiViewTimeline } from "react-icons/ci";
+import { MdLanguage } from "react-icons/md";
+import { IoShieldCheckmarkOutline } from 'react-icons/io5';
+import { TbPrompt } from "react-icons/tb";
+import { AiTwotoneNotification } from "react-icons/ai";
+
+import MySwitch from '@/components/MySwitch';
+import EditPromptDialog from '@/components/EditPromptDialog';
 
 
 
@@ -26,26 +35,76 @@ const PropertySetting = () => {
     const property = useSelector((state) => state.property.properties.find(
         (p) => p._id.toString() === id.toString()
     ));
-    const [settingData, setSettingData] = useState({ name: '', business_type: '' });
+    const [propertyData, setPropertyData] = useState({ name: '', business_type: '', custom_type: '' });
+    const [propertySetting, setPropertySetting] = useState({
+        behaves_with_human: 'helpful_assistant', response_creativity: 'balanced', response_length: 'detailed',
+        language: 'auto', knowledge_strictness: true, custom_system_prompt: '',
+        tone_of_voice: 'professional'
+    })
     const dialogRef = useRef(null);
     const [confirmationText, setConfirmationText] = useState('');
     const [isDelete, setIsDelete] = useState(false);
+    const [editPromptDialog, setEditPromptDialog] = useState(false);
+    const [isChanged, setIsChanged] = useState(false);
 
 
-    // Set Property Data (LIKE: name, etc.)
+
+    // Set Property Data (LIKE: name, type etc.)
     useEffect(() => {
         if (property)
-            setSettingData({
-                ...settingData, name: property.name,
-                business_type: property.business_type
+            setPropertyData({
+                ...propertyData, name: property.name,
+                business_type: property.business_type,
+                custom_type: property.custom_type,
             })
     }, [property])
 
+    // Update property setting;
+    useEffect(() => {
+        if (!property || !isChanged) return;
+        // const settingValue = Object.values(propertySetting);
+        // if (settingValue.some(f => !f || f === "")) {
+        //     return;
+        // }
+
+        (async () => {
+            try {
+                const { res, status } = await updatePropertySetting(property._id, propertySetting);
+                if (status !== 200) {
+                    return showToast({ message: res.err, type: 'error' });
+                }
+
+                return showToast({ message: 'Setting update successfully', type: 'success' })
+
+            } catch (err) {
+                console.log(err)
+                return showToast({ message: 'Something went wrong', type: 'error' })
+            } finally {
+                setIsChanged(true);
+            }
+        })()
+    }, [propertySetting, property])
+
+    // Get Property Setting.
+    useEffect(() => {
+        if (!property) return;
+        (async () => {
+            try {
+                const { res, status } = await getPropertySetting(property._id);
+                if (status !== 200) {
+                    return showToast({ message: res.err, type: 'error' });
+                }
+                console.log(res);
+            } catch (err) {
+                return showToast({ message: 'Something went wrong', type: 'error' })
+            }
+        })()
+    }, [property])
 
     const updateSetting = async () => {
         try {
             setLoading(true);
-            const { res, status } = await updateProperty(settingData, id);
+            const { res, status } = await updateProperty(propertyData, id);
             if (status !== 200) {
                 return showToast({ message: res.err, type: 'error' });
             }
@@ -53,7 +112,6 @@ const PropertySetting = () => {
             showToast({ message: res.msg, type: 'success' });
 
             window.location.reload();
-
         } catch (error) {
             return showToast({ message: 'Something went wrong', type: 'error' });
         } finally {
@@ -88,6 +146,7 @@ const PropertySetting = () => {
         }
     }
 
+
     return (
         <>
             <div className="h-screen w-full bg-background text-on-background flex fixed">
@@ -95,65 +154,295 @@ const PropertySetting = () => {
                 <div className="content__body">
                     <Navbar />
                     <main>
-                        <div className="w-full">
+                        <section className='w-full'>
                             <h1 className='text-lg font-bold'>Property Setting</h1>
                             <p className='text-gray-600 text-sm'>
                                 Manage your digital assets, verification methods, and property lifecycle.
                             </p>
+                        </section>
 
-                            <div className='mt-4 flex flex-col-reverse md:flex-row gap-4'>
-                                <div className='w-full'>
-                                    <div className='w-full max-h-47.5 rounded-md border-gray-100 bg-white shadow'>
-                                        <p className='p-4 font-semibold'>General Settings</p>
-                                        <hr className='text-gray-200' />
-                                        <div className='w-full flex flex-col md:flex-row'>
-                                            <div className='p-4 w-full'>
-                                                <label htmlFor="propertyName" className='uppercase text-xs text-gray-500'>
-                                                    Property Name
-                                                </label>
-                                                <input
-                                                    id='propertyName'
-                                                    type="text"
-                                                    className='border border-gray-300 rounded w-full outline-none p-2 text-xs'
-                                                    value={settingData.name}
-                                                    onChange={(e) => {
-                                                        setSettingData({ ...settingData, name: e.target.value })
-                                                    }}
+                        <section className='mt-4 w-full rounded-md border-gray-100 bg-white shadow'>
+                            <p className='p-4 font-semibold'>General Settings</p>
+                            <hr className='text-gray-200' />
+                            <div className='w-full flex flex-col md:flex-row'>
+                                <div className='p-4 w-full'>
+                                    <label htmlFor="propertyName" className='uppercase text-xs text-gray-500'>
+                                        Property Name
+                                    </label>
+                                    <input
+                                        id='propertyName'
+                                        type="text"
+                                        className='border border-gray-300 rounded w-full outline-none p-2 text-xs'
+                                        value={propertyData.name}
+                                        onChange={(e) => {
+                                            setPropertyData({ ...propertyData, name: e.target.value })
+                                        }}
+                                    />
+                                </div>
+                                <div className='p-4 w-full'>
+                                    <label htmlFor="propertyName" className='uppercase text-xs text-gray-500'>
+                                        Business Type
+                                    </label>
+                                    <select
+                                        value={propertyData.business_type}
+                                        onChange={(e) => setPropertyData({ ...propertyData, business_type: e.target.value })}
+                                        className="border border-gray-300 rounded w-full outline-none p-2 text-xs"
+                                    >
+                                        <option value="">Select</option>
+                                        {
+                                            businessTypes.map((b, i) => {
+                                                return (
+                                                    <option key={i}>{b}</option>
+                                                )
+                                            })
+                                        }
+                                    </select>
+                                </div>
+                                {
+                                    propertyData.business_type === "Other" && (
+                                        <div className='p-4 w-full'>
+                                            <label htmlFor="propertyName" className='uppercase text-xs text-gray-500'>
+                                                Enter BUSINESS TYPE
+                                            </label>
+                                            <input
+                                                id='propertyName'
+                                                type="text"
+                                                className='border border-gray-300 rounded w-full outline-none p-2 text-xs'
+                                                value={propertyData.custom_type}
+                                                onChange={(e) => {
+                                                    setPropertyData({ ...propertyData, custom_type: e.target.value })
+                                                }}
+                                            />
+                                        </div>
+                                    )
+                                }
+                            </div>
+
+                            <div className='w-full px-4 pb-3 text-right'>
+                                <button
+                                    onClick={loading ? null : updateSetting}
+                                    className='px-2 py-2 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs cursor-pointer'
+                                >
+                                    {loading && <Loader />} Save Changes
+                                </button>
+                            </div>
+                        </section>
+
+                        <section className='w-full flex flex-col md:flex-row md:items-start gap-3'>
+                            <div className='w-full section__card'>
+                                <p className='font-semibold'>AI Behavior Settings</p>
+                                <p className='text-xs text-gray-600'>Control how AI intetacts and work with human user.</p>
+
+                                <div className='mt-4'>
+                                    <div className='behavior__rows'>
+                                        <div className='content__icon'>
+                                            <div className={`bg-blue-100 w-8.5 h-7.5 rounded-sm p-1 grid place-items-center`}>
+                                                <FaUser
+                                                    className={`text-blue-600`}
+                                                    size={16}
                                                 />
                                             </div>
-                                            <div className='p-4 w-full'>
-                                                <label htmlFor="propertyName" className='uppercase text-xs text-gray-500'>
-                                                    Business Type
-                                                </label>
-                                                <select
-                                                    value={settingData.business_type}
-                                                    onChange={(e) => setSettingData({ ...settingData, business_type: e.target.value })}
-                                                    className="border border-gray-300 rounded w-full outline-none p-2 text-xs"
-                                                >
-                                                    <option value="">Select</option>
-                                                    {
-                                                        businessTypes.map((b, i) => {
-                                                            return (
-                                                                <option key={i}>{b}</option>
-                                                            )
-                                                        })
-                                                    }
-                                                </select>
+                                            <div className='content'>
+                                                <p>How AI Behaves with Humans</p>
+                                                <p>Set the AI's role and interaction style.</p>
                                             </div>
                                         </div>
+                                        <select
+                                            value={propertySetting.behaves_with_human}
+                                            onChange={(e) => {
+                                                setPropertySetting({
+                                                    ...propertySetting, behaves_with_human: e.target.value
+                                                })
 
-                                        <div className='w-full px-4 pb-3 text-right'>
-                                            <button
-                                                onClick={loading ? null : updateSetting}
-                                                className='px-2 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs cursor-pointer'
-                                            >
-                                                {loading && <Loader />} Save Changes
-                                            </button>
-                                        </div>
+                                                setIsChanged(true)
+                                            }}
+                                        >
+                                            <option value="helpful_assistant">Helpful Assistant</option>
+                                            <option value="friendly_advisor">Friendly Advisor</option>
+                                            <option value="professional_consultant">Professional Consultant</option>
+                                            <option value="customer_support_agent">Customer Support Agent</option>
+                                            <option value="expert_specialist">Expert Specialist</option>
+                                            <option value="sales_assistant">Sales Assistant</option>
+                                            <option value="strict_knowledge_assistant">Strict Knowledge Assistant</option>
+                                        </select>
                                     </div>
 
-                                    {/* Danger Zone */}
-                                    <div className='mt-5 w-full max-h-47.5 rounded-md border-gray-100 shadow'>
+                                    <div className='behavior__rows'>
+                                        <div className='content__icon'>
+                                            <div className={`bg-blue-100 w-8.5 h-7.5 rounded-sm p-1 grid place-items-center`}>
+                                                <PiStarFour
+                                                    className={`text-blue-600`}
+                                                    size={16}
+                                                />
+                                            </div>
+                                            <div className='content'>
+                                                <p>Response Creativity</p>
+                                                <p>Control the creativity level of AI response</p>
+                                            </div>
+                                        </div>
+                                        <select
+                                            value={propertySetting.response_creativity}
+                                            onChange={(e) => {
+                                                setPropertySetting({
+                                                    ...propertySetting, response_creativity: e.target.value
+                                                })
+                                                setIsChanged(true)
+                                            }}
+                                        >
+                                            <option value="precise">Precise</option>
+                                            <option value="balanced">Balanced</option>
+                                            <option value="creative">Creative</option>
+                                        </select>
+                                    </div>
+
+                                    <div className='behavior__rows'>
+                                        <div className='content__icon'>
+                                            <div className={`bg-blue-100 w-8.5 h-7.5 rounded-sm p-1 grid place-items-center`}>
+                                                <CiViewTimeline
+                                                    className={`text-blue-600`}
+                                                    size={16}
+                                                />
+                                            </div>
+                                            <div className='content'>
+                                                <p>Response Length</p>
+                                                <p>Set the preferred lenght of AI</p>
+                                            </div>
+                                        </div>
+                                        <select
+                                            value={propertySetting.response_length}
+                                            onChange={(e) => {
+                                                setPropertySetting({
+                                                    ...propertySetting, response_length: e.target.value
+                                                })
+                                                setIsChanged(true)
+                                            }}
+                                        >
+                                            <option value="concise">Concise</option>
+                                            <option value="short">Short</option>
+                                            <option value="medium">Medium</option>
+                                            <option value="detailed">Detailed</option>
+                                            <option value="very_detailed">Very Detailed</option>
+                                        </select>
+                                    </div>
+
+                                    <div className='behavior__rows'>
+                                        <div className='content__icon'>
+                                            <div className={`bg-blue-100 w-8.5 h-7.5 rounded-sm p-1 grid place-items-center`}>
+                                                <MdLanguage
+                                                    className={`text-blue-600`}
+                                                    size={16}
+                                                />
+                                            </div>
+                                            <div className='content'>
+                                                <p>Language</p>
+                                                <p>Choose the default language of AI response</p>
+                                            </div>
+                                        </div>
+                                        <select
+                                            value={propertySetting.language}
+                                            onChange={(e) => {
+                                                setPropertySetting({
+                                                    ...propertySetting, language: e.target.value
+                                                })
+                                                setIsChanged(true)
+
+                                            }}
+                                        >
+                                            <option value="english">English</option>
+                                            <option value="hindi">Hindi</option>
+                                            <option value="auto">Auto Detect</option>
+                                        </select>
+                                    </div>
+
+                                    <div className='behavior__rows'>
+                                        <div className='content__icon'>
+                                            <div className={`bg-blue-100 w-8.5 h-7.5 rounded-sm p-1 grid place-items-center`}>
+                                                <IoShieldCheckmarkOutline
+                                                    className={`text-blue-600`}
+                                                    size={16}
+                                                />
+                                            </div>
+                                            <div className='content'>
+                                                <p>Knowledge Strictness</p>
+                                                <p>Limit AI to your data source only.</p>
+                                            </div>
+                                        </div>
+                                        <MySwitch
+                                            value={propertySetting.knowledge_strictness}
+                                            onChange={(v) => {
+                                                setPropertySetting({
+                                                    ...propertySetting,
+                                                    knowledge_strictness: v
+                                                })
+                                                setIsChanged(true)
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div className=''>
+                                <div className='section__card'>
+                                    <p className='font-semibold'>Custom Prompt & Tone</p>
+                                    <p className='text-xs text-gray-600'>Customize the AI's personality and tone.</p>
+
+                                    <div className='mt-4'>
+                                        <div className='behavior__rows'>
+                                            <div className='content__icon'>
+                                                <div className={`bg-blue-100 w-8.5 h-7.5 rounded-sm p-1 grid place-items-center`}>
+                                                    <TbPrompt
+                                                        className={`text-blue-600`}
+                                                        size={16}
+                                                    />
+                                                </div>
+                                                <div className='content'>
+                                                    <p>Custom System Prompt</p>
+                                                    <p>Define how the AI should think and respond.</p>
+                                                </div>
+                                            </div>
+                                            <button onClick={() => setEditPromptDialog(true)} className=' text-xs bg-blue-50 border border-blue-200 text-blue-600 font-semibold rounded p-1.5 cursor-pointer'>
+                                                Edit Prompt
+                                            </button>
+                                        </div>
+
+                                        <div className='behavior__rows'>
+                                            <div className='content__icon'>
+                                                <div className={`bg-blue-100 w-8.5 h-7.5 rounded-sm p-1 grid place-items-center`}>
+                                                    <AiTwotoneNotification
+                                                        className={`text-blue-600`}
+                                                        size={16}
+                                                    />
+                                                </div>
+                                                <div className='content'>
+                                                    <p>Tone of Voice</p>
+                                                    <p>Set the tone the AI should use.</p>
+                                                </div>
+                                            </div>
+                                            <select
+                                                value={propertySetting.tone_of_voice}
+                                                onChange={(e) => {
+                                                    setPropertySetting({
+                                                        ...propertySetting, tone_of_voice: e.target.value
+                                                    })
+                                                    setIsChanged(true)
+                                                }}
+                                            >
+                                                <option value="professional">Professional</option>
+                                                <option value="friendly">Friendly</option>
+                                                <option value="conversational">Conversational</option>
+                                                <option value="formal">Formal</option>
+                                                <option value="casual">Casual</option>
+                                                <option value="empathetic">Empathetic</option>
+                                                <option value="confident">Confident</option>
+                                                <option value="direct">Direct</option>
+                                                <option value="helpful">Helpful</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className='mt-3 rounded-md flex flex-col-reverse md:flex-row gap-4 overflow-hidden shadow border-gray-100'>
+                                    <div className=''>
                                         <p className='p-4 font-semibold text-red-700 bg-red-50'>Danger Zone</p>
                                         <hr className='text-red-200' />
                                         <div className='p-4 bg-gray-50 flex items-center justify-center'>
@@ -166,7 +455,7 @@ const PropertySetting = () => {
                                                     onClick={() => {
                                                         dialogRef.current.showModal();
                                                     }}
-                                                    className='bg-red-700 hover:bg-red-600 text-white rounded-lg text-xs w-30 p-2 cursor-pointer outline-none'
+                                                    className='bg-red-700 hover:bg-red-600 text-white rounded text-xs w-27 p-2 cursor-pointer outline-none'
                                                 >
                                                     Delete Property
                                                 </button>
@@ -175,7 +464,7 @@ const PropertySetting = () => {
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </section>
                     </main>
                 </div>
             </div>
@@ -223,6 +512,27 @@ const PropertySetting = () => {
                     </button>
                 </div>
             </dialog>
+
+            <EditPromptDialog
+                open={editPromptDialog}
+                setOpen={(v) => {
+                    setEditPromptDialog(v);
+                }}
+                value={propertySetting.custom_system_prompt}
+                getData={(data) => {
+                    setPropertySetting({
+                        ...propertySetting,
+                        custom_system_prompt: data
+                    })
+                    setIsChanged(true)
+                }}
+            />
+            <Toast
+                message={toast.message}
+                type={toast.type}
+                isVisible={toast.isVisible}
+                onClose={hideToast}
+            />
         </>
     )
 }

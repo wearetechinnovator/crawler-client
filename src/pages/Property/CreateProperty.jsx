@@ -13,7 +13,7 @@ const CreateProperty = () => {
 	const navigate = useNavigate();
 	const token = Cookies.get("crawlid");
 	const [data, setData] = useState({
-		name: '', website_url: '', business_type: ''
+		name: '', website_url: '', business_type: '', custom_type: ''
 	});
 	const { toast, showToast, hideToast } = useToast();
 	const [loading, setLoading] = useState(false);
@@ -109,21 +109,6 @@ const CreateProperty = () => {
 								className="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded focus:outline-none focus:border-secondary text-sm font-mono text-on-surface transition-colors"
 							/>
 						</div>
-						{/* <div className="flex flex-col gap-1.5">
-							<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider font-mono">
-								Website URL*
-							</label>
-							<div className="relative">
-								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]  ">language</span>
-								<input
-									type="text"
-									placeholder="https://example.com"
-									value={data.website_url}
-									onChange={(e) => setData({ ...data, website_url: e.target.value })}
-									className="w-full pl-10 pr-4 py-2.5 bg-surface border border-outline-variant rounded focus:outline-none focus:border-secondary text-sm font-mono text-on-surface transition-colors"
-								/>
-							</div>
-						</div> */}
 						<div className="flex flex-col gap-1.5">
 							<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider font-mono">
 								BUSINESS TYPE*
@@ -143,6 +128,21 @@ const CreateProperty = () => {
 								}
 							</select>
 						</div>
+						{
+							data.business_type === "Other" && (
+								<div className="flex flex-col gap-1.5">
+									<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider font-mono">
+										Enter BUSINESS TYPE
+									</label>
+									<input
+										type="text"
+										value={data.custom_type}
+										onChange={(e) => setData({ ...data, custom_type: e.target.value })}
+										className="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded focus:outline-none focus:border-secondary text-sm font-mono text-on-surface transition-colors"
+									/>
+								</div>
+							)
+						}
 						<button
 							type="submit"
 							className="w-full mt-4 bg-secondary-container text-on-secondary-container transition-all py-3 rounded-lg font-label-md text-label-md cursor-pointer glow-accent font-semibold flex items-center justify-center gap-2 transform hover:-translate-y-0.5 active:translate-y-0"

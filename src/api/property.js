@@ -86,3 +86,35 @@ export const rotateKey = async (propertyId) => {
         res: res
     }
 }
+
+export const updatePropertySetting = async (propertyId, data) => {
+    const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/setting/update`;
+    const req = await fetch(URL, {
+        method: 'PATCH',
+        headers: {
+            "Content-Type": 'application/json'
+        },
+        body: JSON.stringify({ propertyId: propertyId, token, ...data })
+    })
+    const res = await req.json();
+
+    return {
+        status: req.status,
+        res: res
+    }
+}
+
+export const getPropertySetting = async (propertyId) => {
+    const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/setting/get/${propertyId}`;
+    const req = await fetch(URL, {
+        headers: {
+            "x-crawler": token
+        }
+    })
+    const res = await req.json();
+
+    return {
+        status: req.status,
+        res: res
+    }
+}

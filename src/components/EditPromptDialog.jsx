@@ -1,15 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from "motion/react";
 import { IoClose } from 'react-icons/io5';
+import { RiAiGenerate2 } from 'react-icons/ri';
+import { getConstantPrompt, polishUserPrompt } from '@/api/property';
 
 
 
-const EditPromptDialog = ({ value, open, setOpen, getData }) => {
+const EditPromptDialog = ({ value, open, setOpen, getData, propertyId }) => {
     const [data, setData] = useState('');
+    const [loading, setLoading] = useState('');
 
 
     useEffect(() => {
-        if (value) setData(value)
+        if (value) {
+            setData(value.toString().trim())
+        }
     }, [value])
 
     const saveData = () => {
@@ -18,19 +23,37 @@ const EditPromptDialog = ({ value, open, setOpen, getData }) => {
     }
 
     const resetData = async () => {
-        const URL = "";
-        const req = await fetch(URL, { headers: { "x-crawler": "key" } });
-        const res = await req.json();
+        try {
+            const { res, status } = await getConstantPrompt();
+            if (status !== 200) {
+                return showToast({ message: res.err, type: 'error' });
+            }
 
-        if (req.status !== 200 || res.err) {
-            alert(res.err);
+            setData(res.data?.trim());
+            getData(res.data?.trim());
+        } catch (err) {
+            return showToast({ message: "Something went wrong", type: 'error' });
         }
-
-        setData(res.data);
     }
 
     const colseDialog = () => {
         setOpen(false);
+    }
+
+    const polishPrompt = async () => {
+        try {
+            setLoading(true);
+            const { res, status } = await polishUserPrompt(propertyId, data);
+            if (status !== 200) {
+                return showToast({ message: res.err, type: 'error' });
+            }
+
+            setData(res.data);
+        } catch (err) {
+            return showToast({ message: "Something went wrong", type: 'error' });
+        } finally {
+            setLoading(false);
+        }
     }
 
 
@@ -57,12 +80,19 @@ const EditPromptDialog = ({ value, open, setOpen, getData }) => {
 
                 <h1 className='font-semibold'>Edit System Prompt</h1>
                 <p className='text-sm text-gray-500 mt-1'>Define how the AI should think and respond.</p>
+
+                <button
+                    onClick={polishPrompt}
+                    className='text-xs mb-1 mt-3 float-end text-blue-400 cursor-pointer hover:underline'>
+                    <RiAiGenerate2 className='inline' size={20} /> Improve with AI
+                    {loading && <div className='loading spin-icon inline-block ml-1 -mb-0.5' />}
+                </button>
                 <textarea
                     placeholder='write your prompt here.'
                     rows={18}
                     value={data}
                     onChange={(e) => setData(e.target.value)}
-                    className='w-full border border-blue-400 text-xs p-2 rounded outline-none mt-4'
+                    className='w-full border border-blue-400 text-xs p-2 rounded outline-none'
                 ></textarea>
                 <div className='flex items-center justify-end text-sm gap-3 mt-1'>
                     <button

@@ -118,3 +118,35 @@ export const getPropertySetting = async (propertyId) => {
         res: res
     }
 }
+
+export const polishUserPrompt = async (propertyId, userPrompt) => {
+    const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/polish-prompt`;
+    const req = await fetch(URL, {
+        method: 'POST',
+        headers: {
+            "Content-Type": 'application/json'
+        },
+        body: JSON.stringify({ propertyId: propertyId, token, userPrompt })
+    })
+    const res = await req.json();
+
+    return {
+        status: req.status,
+        res: res
+    }
+}
+
+export const getConstantPrompt = async () => {
+    const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/get-constant-prompt`;
+    const req = await fetch(URL, {
+        headers: {
+            "x-crawler": token
+        }
+    })
+    const res = await req.json();
+
+    return {
+        status: req.status,
+        res: res
+    }
+}

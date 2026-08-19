@@ -51,12 +51,14 @@ const PropertySetting = () => {
 
     // Set Property Data (LIKE: name, type etc.)
     useEffect(() => {
-        if (property)
+        if (property) {
             setPropertyData({
                 ...propertyData, name: property.name,
                 business_type: property.business_type,
                 custom_type: property.custom_type,
             })
+        }
+
     }, [property])
 
     // Update property setting;
@@ -94,7 +96,8 @@ const PropertySetting = () => {
                 if (status !== 200) {
                     return showToast({ message: res.err, type: 'error' });
                 }
-                console.log(res);
+
+                setPropertySetting(res.data);
             } catch (err) {
                 return showToast({ message: 'Something went wrong', type: 'error' })
             }
@@ -526,6 +529,7 @@ const PropertySetting = () => {
                     })
                     setIsChanged(true)
                 }}
+                propertyId={property?._id}
             />
             <Toast
                 message={toast.message}

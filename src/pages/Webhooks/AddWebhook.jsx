@@ -20,8 +20,8 @@ import Cookies from 'js-cookie';
 import Loading from '../../components/Loading'
 
 
-import { FaLink } from 'react-icons/fa6';
-import { RiInformation2Fill } from "react-icons/ri";
+import { FaCode, FaLink } from 'react-icons/fa6';
+import { RiBracesFill, RiInformation2Fill, RiMindMap } from "react-icons/ri";
 import { LuFileJson } from "react-icons/lu";
 import { FaWpforms } from "react-icons/fa6";
 import { LuShieldEllipsis } from "react-icons/lu";
@@ -39,7 +39,13 @@ import { RxDragHandleDots2 } from "react-icons/rx";
 import { RiAiGenerate2 } from "react-icons/ri";
 
 import { getHook, saveHook, updateHook, generateDes } from '@/api/webhook';
+import { BsFiletypeJson } from 'react-icons/bs';
+import ExportPayloadDialog from '@/components/ExportPayloadDialog';
+import AceEditor from "react-ace";
 
+import "ace-builds/src-noconflict/mode-java";
+import "ace-builds/src-noconflict/theme-github";
+import "ace-builds/src-noconflict/ext-language_tools";
 
 
 
@@ -72,13 +78,14 @@ const AddWebhook = ({ mode }) => {
         webhook_name: '', description: '', status: 'true',
         webhook_url: '', http_method: 'post', payload_format: 'json',
         authentication_type: 'signature', secret_token: '', signature_header_name: 'X-CrawlBot',
-        payload: [], header: [], form_flow: '1'
+        payload: [], header: [], form_flow: '1', isMapped: true
     })
     const [payloadDrawer, setPayloadDrawer] = useState(false);
     const [headerDrawer, setHeaderDrawer] = useState(false);
     const [dragIndex, setDragIndex] = useState(null);
+    const [payloadDialog, setPayloadDialog] = useState(false)
 
-
+    const [allKeys, setAllKeys] = useState([])
 
 
     // Get Data for `Edit Mode`;
@@ -94,6 +101,14 @@ const AddWebhook = ({ mode }) => {
                 }
 
                 setData(res.data)
+
+                // Set Preview
+                const payload = res.data.payload;
+                const preview = payload.reduce((acc, p) => {
+                    acc[p.field_name] = p.default ? p.default : "";
+                    return acc;
+                }, {});
+                setPayloadPreview(preview);
 
             } catch (err) {
                 showToast({
@@ -449,7 +464,7 @@ const AddWebhook = ({ mode }) => {
                                                 onClick={generateDescription}
                                                 className='ml-2 text-blue-400 cursor-pointer hover:underline'>
                                                 <RiAiGenerate2 className='inline' size={20} /> Improve with AI
-                                                {loading && <div className='loading spin-icon inline-block ml-1 -mb-0.5'/>}
+                                                {loading && <div className='loading spin-icon inline-block ml-1 -mb-0.5' />}
                                             </button>
                                         </label>
                                         <textarea
@@ -813,7 +828,7 @@ const AddWebhook = ({ mode }) => {
                                         className='bg-blue-50 hover:bg-blue-100 border border-blue-400 text-blue-600 text-xs px-2 py-1 rounded cursor-pointer'
                                         onClick={reloadPayloadPreview}
                                     >
-                                        <AiOutlineReload className='inline' size={14} /> Refrash
+                                        <AiOutlineReload className='inline' size={14} /> Refresh
                                     </button>
                                 </div>
                                 <SyntaxHighlighter
@@ -837,7 +852,107 @@ const AddWebhook = ({ mode }) => {
                                     This is the sample payload based on the schema above
                                 </p>
                             </div>
+                            <div className='flex items-center justify-end  mt-3 gap-4'>
+                                <button onClick={() => setPayloadDialog(true)}
+                                    className='bg-blue-50 border-blue-500 rounded text-xs border px-1.5 py-1 text-blue-500 font-semibold cursor-pointer'>
+                                    <FaCode className='inline-block mr-1 -mt-0.5' />
+                                    Generate Data Capture Code
+                                </button>
+                                <div
+                                    onClick={() => {
+                                        setData({ ...data, isMapped: !data.isMapped })
+                                    }}
+                                    className='bg-teal-50 flex select-none items-center border-teal-500 rounded text-xs border px-1.5 py-1 text-teal-500 font-semibold cursor-pointer'>
+                                    <input
+                                        type='checkbox'
+                                        className='mr-2'
+                                        checked={data.isMapped}
+                                        onChange={(e) => {
+                                            setData({ ...data, isMapped: e.target.checked })
+                                        }}
+
+                                    />
+                                    <BsFiletypeJson className='inline-block mr-1 ' />
+                                    Map with another JSON
+                                </div>
+                            </div>
                         </section>
+
+                        {/* Payload Mapping */}
+                        {
+                            data.isMapped && (
+                                <section className='section__card'>
+                                    <div className='flex items-center gap-2'>
+                                        <div className='w-7 h-7 bg-blue-50 p-1 flex items-center justify-center rounded'>
+                                            <RiMindMap className='text-blue-500' size={16} />
+                                        </div>
+                                        <div>
+                                            <p className='text-sm font-semibold inline'>Payload Mapping</p>
+                                            <p className='inline text-xs bg-gray-100 border rounded p-1 ml-2'>
+                                                Map system JSON to your own JSON structure</p>
+                                        </div>
+                                    </div>
+                                    <p className='text-[10px] text-gray-400 mt-1 block '>
+                                        Map the system provided data (left) to the JSON structure required by your webhook (right)
+                                    </p>
+                                    <div className='w-full mt-4 flex flex-col md:flex-row gap-3 rounded'>
+                                        {/* Payload Structure */}
+                                        <div className='border rounde w-[50%] rounded'>
+                                            <div className='p-2 bg-blue-50 border-b'>
+                                                <p className='font-semibold text-xs'>
+                                                    Your Payload Structure (Define)
+                                                </p>
+                                            </div>
+                                            <AceEditor
+                                                mode="json"
+                                                theme="github"
+                                                onChange={(v) => {
+                                                    const parsedData = JSON.parse(v)
+                                                    const key = Object.keys(parsedData);
+                                                    console.log(key);
+                                                }}
+                                                name="UNIQUE_ID_OF_DIV"
+                                                editorProps={{ $blockScrolling: true }}
+                                                height='350px'
+                                                width="100%"
+                                            />
+                                        </div>
+
+                                        {/* Mapped JSON */}
+                                        <div className='border rounded w-full'>
+                                            <div className='p-2 bg-blue-50 border-b'>
+                                                <p className='font-semibold text-xs'>
+                                                    Mapped JSON
+                                                </p>
+                                            </div>
+
+                                            <div className=' flex flex-col'>
+                                                <div className='p-2 font-semibold'>
+                                                    <RiBracesFill className='text-blue-400 inline mr-1' />
+                                                    <span className='text-gray-500 text-xs'>
+                                                        ROOT 4
+                                                    </span>
+                                                </div>
+                                                <div className='border-b border-t bg-gray-5 p-1.5 px-3 flex items-center justify-between'>
+                                                    <div>
+                                                        <span className='badge badge-yellow uppercase'>string</span>
+                                                        <span className='text-sm ml-1.5'>status</span>
+                                                    </div>
+                                                    <select
+                                                        className='border bg-blue-50 outline-none rounded text-xs w-[200px] p-1'
+                                                    >
+                                                        <option value="">name</option>
+                                                        <option value="">email</option>
+                                                        <option value="">phone</option>
+                                                    </select>
+                                                </div>
+                                                
+                                            </div>
+                                        </div>
+                                    </div>
+                                </section>
+                            )
+                        }
 
                         {/* Form Flow */}
                         <section className='section__card'>
@@ -1404,6 +1519,16 @@ const AddWebhook = ({ mode }) => {
                 isVisible={toast.isVisible}
                 onClose={hideToast}
             />
+
+            <ExportPayloadDialog
+                open={payloadDialog}
+                setOpen={(v) => {
+                    setPayloadDialog(v)
+                }}
+                payload={payloadPreview}
+
+            />
+
         </>
     )
 }

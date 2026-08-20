@@ -26,7 +26,7 @@ import { LuFileJson } from "react-icons/lu";
 import { FaWpforms } from "react-icons/fa6";
 import { LuShieldEllipsis } from "react-icons/lu";
 import { LuEye } from "react-icons/lu";
-import { MdDataObject } from "react-icons/md";
+import { MdDataObject, MdOutlineDataArray } from "react-icons/md";
 import { MdEdit } from "react-icons/md";
 import { FaRegTrashCan } from "react-icons/fa6";
 import { AiOutlineReload } from "react-icons/ai";
@@ -45,7 +45,10 @@ import AceEditor from "react-ace";
 
 import "ace-builds/src-noconflict/mode-java";
 import "ace-builds/src-noconflict/theme-github";
+import "ace-builds/src-noconflict/theme-monokai";
 import "ace-builds/src-noconflict/ext-language_tools";
+import { getUserPayloadStructure } from '@/helper/getUserPayloadStructure';
+import { isValidJSON } from '@/helper/isValidJson';
 
 
 
@@ -78,14 +81,14 @@ const AddWebhook = ({ mode }) => {
         webhook_name: '', description: '', status: 'true',
         webhook_url: '', http_method: 'post', payload_format: 'json',
         authentication_type: 'signature', secret_token: '', signature_header_name: 'X-CrawlBot',
-        payload: [], header: [], form_flow: '1', isMapped: true
+        payload: [], header: [], form_flow: '1', is_mapped: true
     })
     const [payloadDrawer, setPayloadDrawer] = useState(false);
     const [headerDrawer, setHeaderDrawer] = useState(false);
     const [dragIndex, setDragIndex] = useState(null);
     const [payloadDialog, setPayloadDialog] = useState(false)
-
-    const [allKeys, setAllKeys] = useState([])
+    const [userRawPayload, setUserRawPayload] = useState(null);
+    const [userStructurePayload, setUserStructurePayload] = useState(null);
 
 
     // Get Data for `Edit Mode`;
@@ -110,6 +113,11 @@ const AddWebhook = ({ mode }) => {
                 }, {});
                 setPayloadPreview(preview);
 
+                setUserRawPayload(res.data?.user_raw_payload);
+
+                if(res.data?.mapped_json)
+                    setUserStructurePayload(JSON.parse(res.data?.mapped_json));
+
             } catch (err) {
                 showToast({
                     message: "Something went wrong, data not fetch",
@@ -119,7 +127,6 @@ const AddWebhook = ({ mode }) => {
             }
         })()
     }, [mode])
-
 
     const addPayloadData = () => {
         if (payloadData.field_name === "") {
@@ -296,7 +303,10 @@ const AddWebhook = ({ mode }) => {
             setLoading(true);
             if (!saveValidation()) return;
 
-            const { res, status } = await saveHook(propertyId, data);
+            const { res, status } = await saveHook(propertyId, {
+                ...data, user_raw_payload: userRawPayload,
+                mapped_json: JSON.stringify(userStructurePayload)
+            });
             if (status !== 200 || res.err) {
                 showToast({ message: res.err, type: 'error' });
                 return;
@@ -318,7 +328,10 @@ const AddWebhook = ({ mode }) => {
             setLoading(true);
             if (!saveValidation()) return;
 
-            const { res, status } = await updateHook(propertyId, data, id);
+            const { res, status } = await updateHook(propertyId, {
+                ...data, user_raw_payload: userRawPayload,
+                mapped_json: JSON.stringify(userStructurePayload)
+            }, id);
             if (status !== 200 || res.err) {
                 showToast({ message: res.err, type: 'error' });
                 return;
@@ -377,6 +390,13 @@ const AddWebhook = ({ mode }) => {
         }
     }
 
+    const onJsonMapOptionChange = (idx, val) => {
+        const structurePayload = [...userStructurePayload];
+        structurePayload[idx].map_with = val;
+        structurePayload[idx].is_empty = val === "";
+
+        setUserStructurePayload(structurePayload);
+    }
 
     return (
         <>
@@ -860,15 +880,15 @@ const AddWebhook = ({ mode }) => {
                                 </button>
                                 <div
                                     onClick={() => {
-                                        setData({ ...data, isMapped: !data.isMapped })
+                                        setData({ ...data, is_mapped: !data.is_mapped })
                                     }}
                                     className='bg-teal-50 flex select-none items-center border-teal-500 rounded text-xs border px-1.5 py-1 text-teal-500 font-semibold cursor-pointer'>
                                     <input
                                         type='checkbox'
                                         className='mr-2'
-                                        checked={data.isMapped}
+                                        checked={data.is_mapped}
                                         onChange={(e) => {
-                                            setData({ ...data, isMapped: e.target.checked })
+                                            setData({ ...data, is_mapped: e.target.checked })
                                         }}
 
                                     />
@@ -880,7 +900,7 @@ const AddWebhook = ({ mode }) => {
 
                         {/* Payload Mapping */}
                         {
-                            data.isMapped && (
+                            data.is_mapped && (
                                 <section className='section__card'>
                                     <div className='flex items-center gap-2'>
                                         <div className='w-7 h-7 bg-blue-50 p-1 flex items-center justify-center rounded'>
@@ -897,21 +917,37 @@ const AddWebhook = ({ mode }) => {
                                     </p>
                                     <div className='w-full mt-4 flex flex-col md:flex-row gap-3 rounded'>
                                         {/* Payload Structure */}
-                                        <div className='border rounde w-[50%] rounded'>
-                                            <div className='p-2 bg-blue-50 border-b'>
+                                        <div className='border rounde w-[50%] rounded overflow-hidden'>
+                                            <div className='px-2 py-3 bg-blue-50 border-b flex items-center justify-between'>
                                                 <p className='font-semibold text-xs'>
                                                     Your Payload Structure (Define)
                                                 </p>
+
+                                                <button
+                                                    onClick={() => {
+                                                        if (!userRawPayload) return;
+                                                        if (!isValidJSON(userRawPayload)) {
+                                                            return showToast({ message: "Invalid json", type: "error" })
+                                                        };
+
+                                                        setUserStructurePayload(
+                                                            getUserPayloadStructure(userRawPayload)
+                                                        )
+                                                        console.log(getUserPayloadStructure(userRawPayload))
+                                                    }}
+                                                    className='text-blue-500 font-semibold text-xs px-2 py-1 rounded bg-blue-100 hover:bg-blue-200 border border-blue-400 cursor-pointer'
+                                                >
+                                                    Load JSON
+                                                </button>
                                             </div>
                                             <AceEditor
                                                 mode="json"
-                                                theme="github"
+                                                theme="monokai"
                                                 onChange={(v) => {
-                                                    const parsedData = JSON.parse(v)
-                                                    const key = Object.keys(parsedData);
-                                                    console.log(key);
+                                                    setUserRawPayload(v)
                                                 }}
-                                                name="UNIQUE_ID_OF_DIV"
+                                                value={userRawPayload}
+                                                name="userPayload"
                                                 editorProps={{ $blockScrolling: true }}
                                                 height='350px'
                                                 width="100%"
@@ -920,33 +956,120 @@ const AddWebhook = ({ mode }) => {
 
                                         {/* Mapped JSON */}
                                         <div className='border rounded w-full'>
-                                            <div className='p-2 bg-blue-50 border-b'>
+                                            <div className='px-2 py-3 bg-blue-50 border-b'>
                                                 <p className='font-semibold text-xs'>
                                                     Mapped JSON
                                                 </p>
                                             </div>
 
-                                            <div className=' flex flex-col'>
-                                                <div className='p-2 font-semibold'>
-                                                    <RiBracesFill className='text-blue-400 inline mr-1' />
-                                                    <span className='text-gray-500 text-xs'>
-                                                        ROOT 4
-                                                    </span>
-                                                </div>
-                                                <div className='border-b border-t bg-gray-5 p-1.5 px-3 flex items-center justify-between'>
-                                                    <div>
-                                                        <span className='badge badge-yellow uppercase'>string</span>
-                                                        <span className='text-sm ml-1.5'>status</span>
-                                                    </div>
-                                                    <select
-                                                        className='border bg-blue-50 outline-none rounded text-xs w-[200px] p-1'
-                                                    >
-                                                        <option value="">name</option>
-                                                        <option value="">email</option>
-                                                        <option value="">phone</option>
-                                                    </select>
-                                                </div>
-                                                
+                                            <div className='flex flex-col max-h-87.5 overflow-y-auto'>
+                                                {
+                                                    userStructurePayload && (
+                                                        <div className='p-2 font-semibold'>
+                                                            <RiBracesFill className='text-blue-400 inline mr-1' />
+                                                            <span className='text-gray-500 text-xs'>
+                                                                Root
+                                                            </span>
+                                                        </div>
+                                                    )
+                                                }
+
+                                                {
+                                                    userStructurePayload?.map((p, i) => {
+                                                        const dotDepth = (p.field_name.match(/\./g) || []).length;
+
+                                                        return (
+                                                            <div key={i}
+                                                                className={`
+                                                                    border-b bg-gray-5 p-1.5 px-3 flex items-center justify-between font-mono
+                                                                    pr-2 bg-blue-50 ${p.type !== "object" && p.type !== "array" && 'hover:bg-blue-100'} 
+                                                                `}
+                                                                style={{ paddingLeft: `${12 + dotDepth * 20}px` }}
+                                                            >
+                                                                {
+                                                                    p.type === "object" || p.type === "array" ? (
+                                                                        <div>
+                                                                            {
+                                                                                p.type === "object" ?
+                                                                                    <RiBracesFill className='text-blue-400 inline' /> :
+                                                                                    <MdOutlineDataArray className='text-blue-400 inline' />
+                                                                            }
+                                                                            <span className='text-sm ml-1'>{p.field_name}</span>
+                                                                        </div>
+                                                                    ) : (
+                                                                        <div>
+                                                                            <span className='badge badge-yellow uppercase'>{p.type}</span>
+                                                                            <span className='text-sm ml-1.5'>{p.field_name}</span>
+                                                                        </div>
+                                                                    )
+                                                                }
+
+
+                                                                <div className='flex items-center gap-3'>
+                                                                    {
+                                                                        p.type !== "object" && p.type !== "array" && (
+                                                                            <select
+                                                                                className='border bg-blue-50 outline-none rounded text-xs w-50 p-1 py-1.5'
+                                                                                onChange={(e) => {
+                                                                                    onJsonMapOptionChange(i, e.target.value)
+                                                                                }}
+                                                                                value={p.map_with}
+                                                                            >
+                                                                                {
+                                                                                    Object.keys(payloadPreview).map((op, i) => {
+                                                                                        return (
+                                                                                            <option value={op} key={i}>{op}</option>
+                                                                                        )
+                                                                                    })
+                                                                                }
+                                                                                <option value="other">Other</option>
+                                                                                <option value="timestamp">timestap</option>
+                                                                                <option value="">Empty</option>
+                                                                            </select>
+                                                                        )
+                                                                    }
+
+                                                                    {
+                                                                        p.map_with === "other" && (
+                                                                            <input
+                                                                                type='text'
+                                                                                className='border bg-blue-50 outline-none rounded text-xs w-50 p-1 py-1.5'
+
+                                                                                onChange={(e) => {
+                                                                                    const structurePayload = [...userStructurePayload];
+                                                                                    structurePayload[i].default_value = e.target.value;
+                                                                                    setUserStructurePayload(structurePayload);
+                                                                                }}
+                                                                                value={p.default_value}
+                                                                            />
+                                                                        )
+                                                                    }
+
+                                                                    {
+                                                                        p.map_with === "timestamp" && (
+                                                                            <select
+                                                                                className="border bg-blue-50 outline-none rounded text-xs w-50 p-1 py-1.5"
+
+                                                                                onChange={(e) => {
+                                                                                    const structurePayload = [...userStructurePayload];
+                                                                                    structurePayload[i].default_value = e.target.value;
+                                                                                    setUserStructurePayload(structurePayload);
+                                                                                }}
+                                                                                value={p.default_value}
+                                                                            >
+                                                                                <option value="date">Date — YYYY-MM-DD</option>
+                                                                                <option value="time">Time — HH:mm:ss</option>
+                                                                                <option value="datetime-local">Date & Time — YYYY-MM-DDTHH:mm:ss</option>
+                                                                                <option value="iso">ISO 8601 — 2026-08-20T22:30:00.000Z</option>
+                                                                            </select>
+                                                                        )
+                                                                    }
+
+                                                                </div>
+                                                            </div>
+                                                        )
+                                                    })
+                                                }
                                             </div>
                                         </div>
                                     </div>

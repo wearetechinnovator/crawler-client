@@ -14,6 +14,10 @@ import { FaUser } from "react-icons/fa6";
 import { IoSearchOutline } from "react-icons/io5";
 import { useSelector } from 'react-redux';
 import { isBase64 } from '@/helper/isBase64';
+import { FaWhatsapp } from "react-icons/fa6";
+import { MdCall } from "react-icons/md";
+import { IoIosMail } from "react-icons/io";
+
 
 
 
@@ -559,16 +563,60 @@ const ChatPreview = ({ settings }) => {
                                             </p>
                                         </div>
                                     </div>
-                                    {
-                                        settings?.close_button && (
-                                            <button
-                                                className='text-white cursor-pointer p-2'
-                                                onClick={() => setChatOpen(false)}
-                                            >
-                                                <MdClose />
-                                            </button>
-                                        )
-                                    }
+                                    <div className='flex items-center gap-2 contact__btns'>
+                                        {
+                                            settings.whatsapp_number && (
+                                                <a
+                                                    href={`https://wa.me/${settings.whatsapp_number}`}
+                                                    target='_blank'
+                                                    style={{
+                                                        "backgroundColor": settings.contact_icon_bg || "green",
+                                                        "color": settings.contact_icon_fg || "white"
+                                                    }}
+                                                >
+                                                    <FaWhatsapp />
+                                                </a>
+                                            )
+                                        }
+                                        {
+                                            settings.phone_number && (
+                                                <a
+                                                    href={`tel:${settings.phone_number}`}
+                                                    style={{
+                                                        "backgroundColor": settings.contact_icon_bg || "green",
+                                                        "color": settings.contact_icon_fg || "white"
+                                                    }}
+                                                >
+                                                    <MdCall />
+                                                </a>
+                                            )
+                                        }
+                                        {
+                                            settings.email && (
+                                                <a
+                                                    href={`mailto:${settings.email}`}
+                                                    style={{
+                                                        "backgroundColor": settings.contact_icon_bg || "green",
+                                                        "color": settings.contact_icon_fg || "white"
+                                                    }}
+                                                >
+                                                    <IoIosMail />
+                                                </a>
+                                            )
+                                        }
+
+                                        {
+                                            settings?.close_button && (
+                                                <button
+                                                    className='text-white cursor-pointer p-2'
+                                                    onClick={() => setChatOpen(false)}
+                                                >
+                                                    <MdClose />
+                                                </button>
+                                            )
+                                        }
+                                    </div>
+
                                 </div>
 
                                 <div style={chatBody} ref={chatBodyRef}>

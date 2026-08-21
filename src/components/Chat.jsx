@@ -773,6 +773,10 @@ const Chat = () => {
                                     {ButtonIcon ? <ButtonIcon /> : <IoSendSharp size={15} />}
                                 </button>
                             </div>
+
+                            <p className='chat__poweredby'>
+                                Powered by TECHINNOVATOR
+                            </p>
                         </div>
                     </motion.div>
                 )

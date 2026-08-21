@@ -668,10 +668,19 @@ main::-webkit-scrollbar-thumb {
   right: 0;
   width: 100%;
   padding: 12px;
+  padding-bottom: 5px;
   background-color: white;
   border-end-start-radius: 7px;
   border-end-end-radius: 7px;
   border-top: 1px solid lightgrey;
+}
+.chat__poweredby{
+  font-size: 10px;
+  text-align: center;
+  margin-top: 5px;
+  color: rgb(129, 125, 125);
+  text-shadow: 0px 0px 2px grey;
+  font-family: "arial";
 }
 
 .webhook__info__card {
@@ -1218,4 +1227,17 @@ progress::-webkit-progress-value {
   padding:5px 0px;
   font-size: 13px;
   width: 150px;
+}
+
+.contact__btns a{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  background-color: rgb(37, 161, 37);
+  border-radius: 5px;
+}
+.contact__btns a svg{
+  font-size: 20px;
 }

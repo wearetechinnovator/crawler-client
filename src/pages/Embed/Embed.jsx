@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import Sidebar from '../../components/Sidebar';
 import Navbar from '../../components/Navbar';
 import { TiKey } from "react-icons/ti";
-import { MdContentCopy } from "react-icons/md";
+import { MdConnectWithoutContact, MdContentCopy } from "react-icons/md";
 import { FaCheck } from "react-icons/fa6";
 import useToast from '../../hooks/useToast';
 import Cookies from 'js-cookie';
@@ -70,14 +70,16 @@ const Embed = () => {
         launcher_button_offset: [20, 20], launcher_button_size: '', launcher_button_shadow: true,
         launcher_icon_color: '', launcher_border_radius: 10,
 
-        initial_message: "Hello, i'm CrawlBot Ai", suggested_questions: [''],
+        initial_message: "Hello, i'm Quanto Bot", suggested_questions: [''],
 
         message_font_size: null, message_font_family: '', message_line_height: '',
         place_holder_text: 'Ask a question', send_button_icon: '', input_area_bg: '', header_logo: '', bot_name: '',
         subtitle: '', online_status: true, minimize_button: true, close_button: true, header_bg: '',
         header_text_bg: '', window_width: 380, window_height: 450, bot_bubble_bg: '', bot_bubble_text: '',
         user_bubble_bg: '', user_bubble_text: '', bubble_radius: 25, bubble_spacing: 15, remove_logo: null,
-        window_animation: '', show_window_shadow: true, show_window_bg_img: false
+        window_animation: '', show_window_shadow: true, show_window_bg_img: false,
+
+        whatsapp_number: '', phone_number: '', email: '', contact_icon_bg: '', contact_icon_fg: ''
     })
     const [dragIndex, setDragIndex] = useState(null);
 
@@ -213,7 +215,9 @@ const Embed = () => {
             subtitle: '', online_status: true, minimize_button: true, close_button: true, header_bg: '',
             header_text_bg: '', window_width: 380, window_height: 450, bot_bubble_bg: '', bot_bubble_text: '',
             user_bubble_bg: '', user_bubble_text: '', bubble_radius: 25, bubble_spacing: 15, remove_logo: true,
-            window_animation: '', show_window_shadow: true, show_window_bg_img: false
+            window_animation: '', show_window_shadow: true, show_window_bg_img: false,
+
+            whatsapp_number: '', phone_number: '', email: ''
         }
 
         try {
@@ -283,6 +287,13 @@ const Embed = () => {
                                 >
                                     <IoChatbubbleEllipsesOutline />
                                     <p>Chat Window</p>
+                                </div>
+                                <div
+                                    onClick={() => setActiveTab('contact-info')}
+                                    className={`embed__tab ${activeTab === "contact-info" && 'active'}`}
+                                >
+                                    <MdConnectWithoutContact />
+                                    <p>Setup Contact</p>
                                 </div>
                             </div>
                         </section>
@@ -1244,6 +1255,130 @@ const Embed = () => {
                                         </div>
                                         <ChatPreview settings={widgetSettings} />
                                     </div>
+                                )
+                            }
+
+                            {
+                                activeTab === "contact-info" && (
+                                    <>
+                                        <div className='w-full flex flex-col md:flex-row items-start gap-5'>
+                                            <div className='w-full md:min-w-[50%]'>
+                                                <div className="content__card">
+                                                    <div>
+                                                        <h2 className='font-semibold'>Contact Setup</h2>
+                                                        <p className='text-[11px] text-gray-400 max-w-87.5'>
+                                                            How Would You Like Visitors to Contact You
+                                                        </p>
+                                                    </div>
+
+                                                    <div className='w-full text-xs mt-4'>
+                                                        <p className='font-semibold'>Whatsapp Number</p>
+                                                        <input type='text'
+                                                            rows={4}
+                                                            className='border rounded outline-none w-full mt-1 p-2'
+                                                            onChange={(e) => {
+                                                                setWidgetSettings({
+                                                                    ...widgetSettings,
+                                                                    whatsapp_number: e.target.value
+                                                                })
+                                                            }}
+                                                            value={widgetSettings.whatsapp_number}
+                                                        />
+                                                    </div>
+
+                                                    <div className='w-full text-xs mt-4'>
+                                                        <p className='font-semibold'>Contact Number</p>
+                                                        <input type='text'
+                                                            rows={4}
+                                                            className='border rounded outline-none w-full mt-1 p-2'
+                                                            onChange={(e) => {
+                                                                setWidgetSettings({
+                                                                    ...widgetSettings,
+                                                                    phone_number: e.target.value
+                                                                })
+                                                            }}
+                                                            value={widgetSettings.phone_number}
+                                                        />
+                                                    </div>
+
+                                                    <div className='w-full text-xs mt-4'>
+                                                        <p className='font-semibold'>Email Address</p>
+                                                        <input type='text'
+                                                            rows={4}
+                                                            className='border rounded outline-none w-full mt-1 p-2'
+                                                            onChange={(e) => {
+                                                                setWidgetSettings({
+                                                                    ...widgetSettings,
+                                                                    email: e.target.value
+                                                                })
+                                                            }}
+                                                            value={widgetSettings.email}
+                                                        />
+                                                    </div>
+
+
+                                                    <div className='w-full mt-4'>
+                                                        <p className='font-semibold text-xs'>Icon Background Color</p>
+                                                        <p className='text-[11px] text-gray-400'>
+                                                            Choose icon background color
+                                                        </p>
+                                                        <div className='w-full flex items-center'>
+                                                            <CirclePicker
+                                                                className='mt-1'
+                                                                colors={['darkblue', 'hotpink', 'lightgreen', 'orange', 'black']}
+                                                                onChange={(c) => {
+                                                                    setWidgetSettings({
+                                                                        ...widgetSettings,
+                                                                        contact_icon_bg: c.hex
+                                                                    })
+                                                                }}
+                                                            />
+                                                            <MyPicker
+                                                                id='buttonStyle'
+                                                                value={widgetSettings.contact_icon_bg}
+                                                                onChange={(c) => {
+                                                                    setWidgetSettings({
+                                                                        ...widgetSettings,
+                                                                        contact_icon_bg: c
+                                                                    })
+                                                                }}
+                                                            />
+                                                        </div>
+                                                    </div>
+
+                                                    <div className='w-full mt-4'>
+                                                        <p className='font-semibold text-xs'>Icon Color</p>
+                                                        <p className='text-[11px] text-gray-400'>
+                                                            Choose icon color
+                                                        </p>
+                                                        <div className='w-full flex items-center'>
+                                                            <CirclePicker
+                                                                className='mt-1'
+                                                                colors={['darkblue', 'hotpink', 'lightgreen', 'orange', 'black']}
+                                                                onChange={(c) => {
+                                                                    setWidgetSettings({
+                                                                        ...widgetSettings,
+                                                                        contact_icon_fg: c.hex
+                                                                    })
+                                                                }}
+                                                            />
+                                                            <MyPicker
+                                                                id='buttonStyle'
+                                                                value={widgetSettings.contact_icon_fg}
+                                                                onChange={(c) => {
+                                                                    setWidgetSettings({
+                                                                        ...widgetSettings,
+                                                                        contact_icon_fg: c
+                                                                    })
+                                                                }}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <ChatPreview settings={widgetSettings} />
+                                        </div>
+                                    </>
                                 )
                             }
                         </section>

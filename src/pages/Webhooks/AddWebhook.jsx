@@ -81,7 +81,7 @@ const AddWebhook = ({ mode }) => {
         webhook_name: '', description: '', status: 'true',
         webhook_url: '', http_method: 'post', payload_format: 'json',
         authentication_type: 'signature', secret_token: '', signature_header_name: 'X-CrawlBot',
-        payload: [], header: [], form_flow: '1', is_mapped: true
+        payload: [], header: [], form_flow: '1', is_mapped: false
     })
     const [payloadDrawer, setPayloadDrawer] = useState(false);
     const [headerDrawer, setHeaderDrawer] = useState(false);
@@ -113,9 +113,14 @@ const AddWebhook = ({ mode }) => {
                 }, {});
                 setPayloadPreview(preview);
 
+                // if (res.data?.user_raw_payload) {
+                //     const rawStructure =  buildNestedJson(JSON.parse(res.data?.mapped_json))
+                //     setUserRawPayload(JSON.stringify(rawStructure));
+                // }
+
                 setUserRawPayload(res.data?.user_raw_payload);
 
-                if(res.data?.mapped_json)
+                if (res.data?.mapped_json)
                     setUserStructurePayload(JSON.parse(res.data?.mapped_json));
 
             } catch (err) {
@@ -295,6 +300,11 @@ const AddWebhook = ({ mode }) => {
             return false;
         }
 
+        if(data.is_mapped && (!userRawPayload || !userStructurePayload)){
+            showToast({ message: "Please map your json", type: 'error' });
+            return false;
+        }
+
         return true;
     }
 
@@ -356,7 +366,6 @@ const AddWebhook = ({ mode }) => {
         })
         setPayloadPreview({});
     }
-
 
     const handleDrop = (dropIndex) => {
         if (dragIndex === null || dragIndex === dropIndex) return;
@@ -878,23 +887,27 @@ const AddWebhook = ({ mode }) => {
                                     <FaCode className='inline-block mr-1 -mt-0.5' />
                                     Generate Data Capture Code
                                 </button>
-                                <div
-                                    onClick={() => {
-                                        setData({ ...data, is_mapped: !data.is_mapped })
-                                    }}
-                                    className='bg-teal-50 flex select-none items-center border-teal-500 rounded text-xs border px-1.5 py-1 text-teal-500 font-semibold cursor-pointer'>
-                                    <input
-                                        type='checkbox'
-                                        className='mr-2'
-                                        checked={data.is_mapped}
-                                        onChange={(e) => {
-                                            setData({ ...data, is_mapped: e.target.checked })
-                                        }}
+                                {
+                                    data.payload_format === "json" && (
+                                        <div
+                                            onClick={() => {
+                                                setData({ ...data, is_mapped: !data.is_mapped })
+                                            }}
+                                            className='bg-teal-50 flex select-none items-center border-teal-500 rounded text-xs border px-1.5 py-1 text-teal-500 font-semibold cursor-pointer'>
+                                            <input
+                                                type='checkbox'
+                                                className='mr-2'
+                                                checked={data.is_mapped}
+                                                onChange={(e) => {
+                                                    setData({ ...data, is_mapped: e.target.checked })
+                                                }}
 
-                                    />
-                                    <BsFiletypeJson className='inline-block mr-1 ' />
-                                    Map with another JSON
-                                </div>
+                                            />
+                                            <BsFiletypeJson className='inline-block mr-1 ' />
+                                            Map with another JSON
+                                        </div>
+                                    )
+                                }
                             </div>
                         </section>
 
@@ -917,7 +930,7 @@ const AddWebhook = ({ mode }) => {
                                     </p>
                                     <div className='w-full mt-4 flex flex-col md:flex-row gap-3 rounded'>
                                         {/* Payload Structure */}
-                                        <div className='border rounde w-[50%] rounded overflow-hidden'>
+                                        <div className='border rounde w-full md:w-[50%] rounded overflow-hidden'>
                                             <div className='px-2 py-3 bg-blue-50 border-b flex items-center justify-between'>
                                                 <p className='font-semibold text-xs'>
                                                     Your Payload Structure (Define)
@@ -933,7 +946,6 @@ const AddWebhook = ({ mode }) => {
                                                         setUserStructurePayload(
                                                             getUserPayloadStructure(userRawPayload)
                                                         )
-                                                        console.log(getUserPayloadStructure(userRawPayload))
                                                     }}
                                                     className='text-blue-500 font-semibold text-xs px-2 py-1 rounded bg-blue-100 hover:bg-blue-200 border border-blue-400 cursor-pointer'
                                                 >
@@ -976,15 +988,14 @@ const AddWebhook = ({ mode }) => {
 
                                                 {
                                                     userStructurePayload?.map((p, i) => {
-                                                        const dotDepth = (p.field_name.match(/\./g) || []).length;
 
                                                         return (
                                                             <div key={i}
                                                                 className={`
-                                                                    border-b bg-gray-5 p-1.5 px-3 flex items-center justify-between font-mono
-                                                                    pr-2 bg-blue-50 ${p.type !== "object" && p.type !== "array" && 'hover:bg-blue-100'} 
+                                                                    border-b p-1.5 px-3 flex items-center justify-between font-mono
+                                                                    pr-2 bg-[#F1F5F9] ${p.type !== "object" && p.type !== "array" && 'hover:bg-blue-50'} 
                                                                 `}
-                                                                style={{ paddingLeft: `${12 + dotDepth * 20}px` }}
+                                                                style={{ paddingLeft: `${12 + Number(p.depth) * 12}px` }}
                                                             >
                                                                 {
                                                                     p.type === "object" || p.type === "array" ? (
@@ -1009,7 +1020,7 @@ const AddWebhook = ({ mode }) => {
                                                                     {
                                                                         p.type !== "object" && p.type !== "array" && (
                                                                             <select
-                                                                                className='border bg-blue-50 outline-none rounded text-xs w-50 p-1 py-1.5'
+                                                                                className='border bg-white outline-none rounded text-xs p-1 py-1.5 w-37.5'
                                                                                 onChange={(e) => {
                                                                                     onJsonMapOptionChange(i, e.target.value)
                                                                                 }}
@@ -1033,7 +1044,7 @@ const AddWebhook = ({ mode }) => {
                                                                         p.map_with === "other" && (
                                                                             <input
                                                                                 type='text'
-                                                                                className='border bg-blue-50 outline-none rounded text-xs w-50 p-1 py-1.5'
+                                                                                className='border bg-white outline-none rounded text-xs p-1 py-1.5 w-37.5'
 
                                                                                 onChange={(e) => {
                                                                                     const structurePayload = [...userStructurePayload];
@@ -1048,7 +1059,7 @@ const AddWebhook = ({ mode }) => {
                                                                     {
                                                                         p.map_with === "timestamp" && (
                                                                             <select
-                                                                                className="border bg-blue-50 outline-none rounded text-xs w-50 p-1 py-1.5"
+                                                                                className="border bg-white outline-none rounded text-xs p-1 py-1.5 w-37.5"
 
                                                                                 onChange={(e) => {
                                                                                     const structurePayload = [...userStructurePayload];

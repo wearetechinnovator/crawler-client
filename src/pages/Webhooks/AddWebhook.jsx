@@ -566,7 +566,7 @@ const AddWebhook = ({ mode }) => {
                                                         ? 'border-blue-500 bg-blue-50'
                                                         : 'border-gray-200 hover:bg-gray-100'
                                                     }`}
-                                                onClick={() => setData({ ...data, payload_format: 'form_data' })}
+                                                onClick={() => setData({ ...data, payload_format: 'form_data', is_mapped: false })}
                                             >
                                                 <FaWpforms size={20} />
 

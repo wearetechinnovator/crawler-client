@@ -200,11 +200,11 @@ const SignUp = () => {
 				</div>
 
 				{/* Footer Link */}
-				<p className="mt-6 text-xs text-on-surface-variant font-mono">
+				<p className="mt-6 text-xs text-on-surface-variant">
 					Already have an account?{' '}
 					<button
 						onClick={() => navigate('/signin')}
-						className="text-blue-500 hover:underline font-semibold cursor-pointer font-mono"
+						className="text-blue-500 hover:underline font-semibold cursor-pointer"
 					>
 						Log In
 					</button>

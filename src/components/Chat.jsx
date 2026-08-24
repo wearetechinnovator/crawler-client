@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BsChatLeft } from "react-icons/bs";
 import { BsRobot } from "react-icons/bs";
-import { FaCircle } from "react-icons/fa6";
-import { MdClose } from "react-icons/md";
+import { FaCircle, FaWhatsapp } from "react-icons/fa6";
+import { MdCall, MdClose } from "react-icons/md";
 import { SiGooglegemini } from "react-icons/si";
 import { IoSendSharp } from "react-icons/io5";
 import { FaUser } from "react-icons/fa6";
@@ -19,6 +19,9 @@ import { isBase64 } from '@/helper/isBase64';
 import { getSetting } from '@/api/widget';
 import { chatIcons, sendIcons } from '@/helper/chatIcons';
 import { BRAND_NAME } from '@/helper/constants';
+import { IoIosMail } from 'react-icons/io';
+import { LuMaximize2 } from "react-icons/lu";
+import { MdOutlineCloseFullscreen } from "react-icons/md";
 
 
 
@@ -37,7 +40,7 @@ const Chat = () => {
 
         return [{ type: "system", chat: "" }];
     });
-    const [query, setQuery] = useState('');
+    let [query, setQuery] = useState('');
     const chatBodyRef = useRef(null);
     const property = useSelector((state) => state.property.properties.find(
         (p) => p._id.toString() === propertyId?.toString()
@@ -48,7 +51,13 @@ const Chat = () => {
     const [settings, setSettings] = useState({});
     const [suggestQ, setSuggestQ] = useState([]);
     const [inputBg, setInputBg] = useState('transparent');
-    const [animateData, setAnimateData] = useState({})
+    const [animateData, setAnimateData] = useState({});
+    const [position, setPosition] = useState({
+        x: 0,
+        y: 0
+    });
+    const [dragging, setDragging] = useState(false);
+    const [fullScreen, setFullScreen] = useState(false);
 
 
 
@@ -144,11 +153,27 @@ const Chat = () => {
     })
 
 
+    // SetFull Screen;
+    useEffect(() => {
+        if (fullScreen) {
+            setChatMainCls({
+                ...chatMainCls,
+                width: "70%",
+                height: "520px",
+            })
+        } else {
+            setChatMainCls({
+                ...chatMainCls,
+                width: "380px",
+                height: "450px",
+            })
+        }
+    }, [fullScreen]);
 
     // Get Settings;
     useEffect(() => {
         if (!propertyId) return;
-        
+
         (async () => {
             try {
                 setLoading(true);
@@ -572,7 +597,9 @@ const Chat = () => {
     };
 
 
-    const sendQuery = async () => {
+    const sendQuery = async (q) => {
+        query = query || q;
+
         if (!query) {
             return showToast({ message: "Please ask anything..", type: 'error' });
         }
@@ -629,7 +656,7 @@ const Chat = () => {
 
 
 
-    
+
 
     return (
         <>
@@ -671,16 +698,72 @@ const Chat = () => {
                                 </div>
                             </div>
 
-                            {
-                                settings?.close_button && (
+
+                            <div className='flex items-center gap-2 contact__btns'>
+                                {
+                                    settings.whatsapp_number && (
+                                        <a
+                                            href={`https://wa.me/${settings.whatsapp_number}`}
+                                            target='_blank'
+                                            style={{
+                                                "backgroundColor": settings.contact_icon_bg || "green",
+                                                "color": settings.contact_icon_fg || "white"
+                                            }}
+                                        >
+                                            <FaWhatsapp />
+                                        </a>
+                                    )
+                                }
+                                {
+                                    settings.phone_number && (
+                                        <a
+                                            href={`tel:${settings.phone_number}`}
+                                            style={{
+                                                "backgroundColor": settings.contact_icon_bg || "green",
+                                                "color": settings.contact_icon_fg || "white"
+                                            }}
+                                        >
+                                            <MdCall />
+                                        </a>
+                                    )
+                                }
+                                {
+                                    settings.email && (
+                                        <a
+                                            href={`mailto:${settings.email}`}
+                                            style={{
+                                                "backgroundColor": settings.contact_icon_bg || "green",
+                                                "color": settings.contact_icon_fg || "white"
+                                            }}
+                                        >
+                                            <IoIosMail />
+                                        </a>
+                                    )
+                                }
+
+                                {
                                     <button
                                         className='text-white cursor-pointer p-2'
-                                        onClick={() => setChatOpen(false)}
+                                        onClick={() => setFullScreen(!fullScreen)}
                                     >
-                                        <MdClose />
+                                        {
+                                            fullScreen ? <LuMaximize2 /> :
+                                                <MdOutlineCloseFullscreen />
+                                        }
                                     </button>
-                                )
-                            }
+                                }
+
+                                {
+                                    settings?.close_button && (
+                                        <button
+                                            className='text-white cursor-pointer p-2'
+                                            onClick={() => setChatOpen(false)}
+                                        >
+                                            <MdClose />
+                                        </button>
+                                    )
+                                }
+                            </div>
                         </div>
 
                         <div style={chatBody} ref={chatBodyRef}>
@@ -734,11 +817,17 @@ const Chat = () => {
                             }
                         </div>
 
-                        <div className='w-full flex items-center justify-end gap-1 flex-wrap absolute bottom-18 right-2 text-[12px]'>
+                        <div className='w-full flex items-center justify-end gap-1 flex-wrap absolute bottom-19 right-2 text-[12px]'>
                             {
                                 suggestQ.map((sq, index) => {
+                                    if (sq === "" || !sq) return;
+
                                     return (
-                                        <button key={index} className='cursor-pointer rounded border border-blue-400 text-blue-500 px-0.75'>
+                                        <button key={index}
+                                            onClick={() => {
+                                                sendQuery(sq);
+                                            }}
+                                            className='cursor-pointer rounded border border-blue-400 text-blue-500 hover:bg-blue-400 hover:text-white px-0.75'>
                                             {sq}
                                         </button>
                                     )
@@ -762,11 +851,6 @@ const Chat = () => {
                                         }
                                     }}
                                 />
-                                {/* <button
-                                    onClick={sendQuery}
-                                    className='cursor-pointer text-blue-800'>
-                                    <IoSendSharp size={22} />
-                                </button> */}
                                 <button
                                     onClick={sendQuery}
                                     className='cursor-pointer text-blue-800'>
@@ -774,9 +858,11 @@ const Chat = () => {
                                 </button>
                             </div>
 
-                            <p className='chat__poweredby'>
-                                Powered by TECHINNOVATOR
-                            </p>
+                            <a href="https://www.wearetechinnovator.com/" target='_blank'>
+                                <p className='chat__poweredby'>
+                                    Powered by TECHINNOVATOR
+                                </p>
+                            </a>
                         </div>
                     </motion.div>
                 )

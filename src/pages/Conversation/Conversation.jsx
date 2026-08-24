@@ -6,6 +6,7 @@ import Cookies from 'js-cookie';
 import moment from 'moment/moment';
 import { pageLimit } from '@/helper/constants';
 import { getDuration } from '@/helper/getDuration';
+import ReactMarkdown from "react-markdown";
 
 import { HiOutlineChatBubbleLeftRight } from "react-icons/hi2";
 import { FaAngleRight } from "react-icons/fa6";
@@ -216,7 +217,9 @@ const Conversation = () => {
                                                                         size={18}
                                                                     />
                                                                     <div className='content bg-gray-100'>
-                                                                        {cd.content}
+                                                                        <ReactMarkdown>
+                                                                            {cd.content}
+                                                                        </ReactMarkdown>
 
                                                                         <span className='text-[9px] mt-2 block text-gray-600'>
                                                                             {moment(cd.createdAt).format('hh:mmA')}

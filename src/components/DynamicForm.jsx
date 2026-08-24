@@ -13,8 +13,7 @@ const DynamicForm = ({ data, onSubmit }) => {
 
     // form_flow === "1" => Show complete form
     // Otherwise => Show one question at a time
-    const isSingleQuestionFlow =
-        String(data?.form_flow) !== "1";
+    const isSingleQuestionFlow = String(data?.form_flow) !== "1";
 
     const currentField = fields[currentStep];
 
@@ -551,7 +550,7 @@ const DynamicForm = ({ data, onSubmit }) => {
             className="w-full mx-auto space-y-5 bg-white shadow p-4 border border-blue-100 text-xs rounded auto__form-field"
         >
 
-            {/* ======================================
+            {/* ===================================
                 FULL FORM FLOW
                 form_flow === "1"
             ======================================= */}
@@ -596,7 +595,7 @@ const DynamicForm = ({ data, onSubmit }) => {
                 </>
             )}
 
-            {/* ======================================
+            {/* ===================================
                 QUESTION BY QUESTION FLOW
                 form_flow !== "1"
             ======================================= */}

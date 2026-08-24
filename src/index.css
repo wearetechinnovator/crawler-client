@@ -669,10 +669,12 @@ main::-webkit-scrollbar-thumb {
   width: 100%;
   padding: 12px;
   padding-bottom: 5px;
+  padding-top:7px;
   background-color: white;
   border-end-start-radius: 7px;
   border-end-end-radius: 7px;
   border-top: 1px solid lightgrey;
+  margin-top: 10px;
 }
 .chat__poweredby{
   font-size: 10px;

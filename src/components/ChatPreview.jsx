@@ -616,7 +616,6 @@ const ChatPreview = ({ settings }) => {
                                             )
                                         }
                                     </div>
-
                                 </div>
 
                                 <div style={chatBody} ref={chatBodyRef}>

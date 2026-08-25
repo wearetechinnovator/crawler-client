@@ -12,6 +12,7 @@ import KnowledgeDialog from '@/components/KnowledgeDialog';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { DownloadTableExcel } from 'react-export-table-to-excel';
 import { io } from "socket.io-client";
+import NoData from '../../assets/img/no_data.svg'
 
 import { BsDatabaseUp } from "react-icons/bs";
 import { PiMicrosoftExcelLogo } from "react-icons/pi";
@@ -20,6 +21,8 @@ import { FaRegTrashAlt } from "react-icons/fa";
 import { IoShieldCheckmarkOutline } from 'react-icons/io5';
 import { TfiReload } from "react-icons/tfi";
 import { useNavigate } from 'react-router-dom';
+import { FaRegEye } from 'react-icons/fa6';
+import ViewCrawlLogDialog from '@/components/ViewCrawlLogDialog';
 
 
 
@@ -38,6 +41,8 @@ const DataSource = () => {
     const [confirmDialog, setConfirmDialog] = useState(false);
     const [selectedSource, setSelectedSource] = useState(null);
     const dataSourceTableRef = useRef(null);
+    const [crawlLogDialog, setCrawlLogDialog] = useState(false);
+    const [logUrl, setLogUrl] = useState(null); // Store all log URL when user click on view log button;
 
 
 
@@ -193,166 +198,196 @@ const DataSource = () => {
                             </div>
                         </section>
 
-                        {/* Conversation List Table */}
-                        <motion.section
-                            initial={{ y: 20, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1 }}
-                            transition={{
-                                duration: 0.4,
-                                ease: "easeOut",
-                            }}
-                            className='w-full flex flex-col md:flex-row items-stretch gap-3 text-xs mt-3'
-                        >
-                            <div className='content__card conversation__table max-h-112.5 overflow-y-auto'>
-                                <div className="flex justify-end gap-2 mb-2">
-                                    <DownloadTableExcel
-                                        filename="data-source"
-                                        sheet="Sheet1"
-                                        currentTableRef={dataSourceTableRef.current}
-                                    >
-                                        <button className='export'>
-                                            <PiMicrosoftExcelLogo size={18} className='inline mr-1' />
-                                            Export Excel
-                                        </button>
-                                    </DownloadTableExcel>
-                                </div>
-                                <table className='w-full' ref={dataSourceTableRef}>
-                                    <thead>
-                                        <tr>
-                                            <td>Name</td>
-                                            <td>Source</td>
-                                            <td>Crawl Status</td>
-                                            <td>Verification</td>
-                                            <td>Last updated</td>
-                                            <td align='right'>Action</td>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {
-                                            dataSource.map((d, _) => {
-                                                return (
-                                                    <tr key={d._id}>
-                                                        <td>{d.name || "-"}</td>
-                                                        <td>
-                                                            <span className='badge badge-blue'>{d.type}</span>
-                                                        </td>
-                                                        <td>
-                                                            <span className='capitalize badge badge-green'>{d.is_crawled}</span>
-                                                        </td>
-                                                        <td>
-                                                            {
-                                                                d.type === "website" ? (
-                                                                    <span className='capitalize badge badge-green'>
-                                                                        {d.is_verified === true ? "Verify" : "Failed"}
-                                                                    </span>
-                                                                ) : (
-                                                                    "--"
-                                                                )
-                                                            }
+                        {
+                            dataSource.length > 0 ? (
+                                <motion.section
+                                    initial={{ y: 20, opacity: 0 }}
+                                    animate={{ y: 0, opacity: 1 }}
+                                    transition={{
+                                        duration: 0.4,
+                                        ease: "easeOut",
+                                    }}
+                                    className='w-full flex flex-col md:flex-row items-stretch gap-3 text-xs mt-3'
+                                >
+                                    <div className='content__card conversation__table max-h-112.5 overflow-y-auto'>
+                                        <div className="flex justify-end gap-2 mb-2">
+                                            <DownloadTableExcel
+                                                filename="data-source"
+                                                sheet="Sheet1"
+                                                currentTableRef={dataSourceTableRef.current}
+                                            >
+                                                <button className='export'>
+                                                    <PiMicrosoftExcelLogo size={18} className='inline mr-1' />
+                                                    Export Excel
+                                                </button>
+                                            </DownloadTableExcel>
+                                        </div>
+                                        <table className='w-full' ref={dataSourceTableRef}>
+                                            <thead>
+                                                <tr>
+                                                    <td>Name</td>
+                                                    <td>Source</td>
+                                                    <td>Crawl Status</td>
+                                                    <td>Verification</td>
+                                                    <td>Last updated</td>
+                                                    <td align='center'>View Log</td>
+                                                    <td align='right'>Action</td>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {
+                                                    dataSource.map((d, _) => {
+                                                        return (
+                                                            <tr key={d._id}>
+                                                                <td>{d.name || "-"}</td>
+                                                                <td>
+                                                                    <span className='badge badge-blue'>{d.type}</span>
+                                                                </td>
+                                                                <td>
+                                                                    <span className='capitalize badge badge-green'>{d.is_crawled}</span>
+                                                                </td>
+                                                                <td>
+                                                                    {
+                                                                        d.type === "website" ? (
+                                                                            <span className='capitalize badge badge-green'>
+                                                                                {d.is_verified === true ? "Verified" : "Failed"}
+                                                                            </span>
+                                                                        ) : ("--")
+                                                                    }
 
-                                                        </td>
-                                                        <td>
-                                                            {moment(d.createdAt).format("DD-MM-y h:m:A")}
-                                                        </td>
-                                                        <td align='right'>
-                                                            <div className='w-full flex items-center justify-end gap-2'>
-                                                                {
-                                                                    d.type === "website" && !d.is_verified && (
+                                                                </td>
+                                                                <td>
+                                                                    {moment(d.createdAt).format("DD-MM-y h:m:A")}
+                                                                </td>
+                                                                <td align='center'>
+                                                                    {
+                                                                        d.type === "website" && d.is_crawled === "crawled" ? (
+                                                                            <button
+                                                                                onClick={() => {
+                                                                                    setLogUrl(d.crawled_url);
+                                                                                    setCrawlLogDialog(true);
+                                                                                }}
+                                                                                className='cursor-pointer w-6.25 h-6.25 rounded bg-blue-300 hover:bg-blue-300 text-white flex items-center justify-center'>
+                                                                                <FaRegEye size={16} />
+                                                                            </button>
+                                                                        ) : ("--")
+                                                                    }
+                                                                </td>
+                                                                <td align='right'>
+                                                                    <div className='w-full flex items-center justify-end gap-2'>
+                                                                        {
+                                                                            d.type === "website" && !d.is_verified && (
+                                                                                <button
+                                                                                    title='Verify Website'
+                                                                                    className='cursor-pointer w-6.25 h-6.25 rounded bg-teal-500 hover:bg-teal-400 text-white flex items-center justify-center'
+                                                                                    onClick={() => {
+                                                                                        navigate("/data-source/verification", {
+                                                                                            state: {
+                                                                                                name: d.name,
+                                                                                                id: d._id
+                                                                                            }
+                                                                                        })
+                                                                                    }}
+                                                                                >
+                                                                                    <IoShieldCheckmarkOutline size={15} />
+                                                                                </button>
+                                                                            )
+                                                                        }
+
+                                                                        {
+                                                                            ((d.type === "website" && d.is_verified)) && (
+                                                                                <button
+                                                                                    title='Crawl'
+                                                                                    className='cursor-pointer w-6.25 h-6.25 rounded bg-indigo-500 hover:bg-indigo-400 text-white flex items-center justify-center'
+                                                                                    onClick={() => navigate("/crawl", {
+                                                                                        state: {
+                                                                                            propertyId: propertyId,
+                                                                                            sourceId: d._id,
+                                                                                        }
+                                                                                    })}
+                                                                                >
+                                                                                    <TfiReload size={15} className={`${d.is_crawled === "crawling" && "spin-icon"} `} />
+                                                                                </button>
+                                                                            )
+                                                                        }
+
+
                                                                         <button
-                                                                            title='Verify Website'
-                                                                            className='cursor-pointer w-6.25 h-6.25 rounded bg-teal-500 hover:bg-teal-400 text-white flex items-center justify-center'
+                                                                            title='Delete Source'
+                                                                            className='cursor-pointer w-6.25 h-6.25 rounded bg-red-500 hover:bg-red-400 text-white flex items-center justify-center'
                                                                             onClick={() => {
-                                                                                navigate("/data-source/verification", {
-                                                                                    state: {
-                                                                                        name: d.name,
-                                                                                        id: d._id
-                                                                                    }
-                                                                                })
+                                                                                setConfirmDialog(true);
+                                                                                setSelectedSource(d)
                                                                             }}
                                                                         >
-                                                                            <IoShieldCheckmarkOutline size={15} />
+                                                                            <FaRegTrashAlt size={15} />
                                                                         </button>
-                                                                    )
-                                                                }
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                        )
+                                                    })
+                                                }
+                                            </tbody>
+                                        </table>
 
-                                                                {
-                                                                    ((d.type === "website" && d.is_verified)) && (
-                                                                        <button
-                                                                            title='Crawl'
-                                                                            className='cursor-pointer w-6.25 h-6.25 rounded bg-indigo-500 hover:bg-indigo-400 text-white flex items-center justify-center'
-                                                                            onClick={() => navigate("/crawl", {
-                                                                                state: {
-                                                                                    propertyId: propertyId,
-                                                                                    sourceId: d._id,
-                                                                                }
-                                                                            })}
-                                                                        >
-                                                                            <TfiReload size={15} className={`${d.is_crawled === "crawling" && "spin-icon"} `} />
-                                                                        </button>
-                                                                    )
-                                                                }
-                                                                
+                                        <div className='mt-3 flex items-center justify-between'>
+                                            <select className='page__limit'
+                                                onChange={(e) => {
+                                                    setPaginateInfo({
+                                                        ...paginateInfo,
+                                                        limit: Number(e.target.value)
+                                                    })
+                                                }}
+                                            >
+                                                {pageLimit.map(p => {
+                                                    return <option value={p}>{p}</option>
+                                                })}
+                                            </select>
 
-                                                                <button
-                                                                    title='Delete Source'
-                                                                    className='cursor-pointer w-6.25 h-6.25 rounded bg-red-500 hover:bg-red-400 text-white flex items-center justify-center'
-                                                                    onClick={() => {
-                                                                        setConfirmDialog(true);
-                                                                        setSelectedSource(d)
-                                                                    }}
-                                                                >
-                                                                    <FaRegTrashAlt size={15} />
-                                                                </button>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                )
-                                            })
-                                        }
-                                    </tbody>
-                                </table>
+                                            <Pagination
+                                                activePage={Number(paginateInfo.page)}
+                                                dataLimit={Number(paginateInfo.limit)}
+                                                totalData={Number(paginateInfo.total)}
+                                                setActivePage={(p) => {
+                                                    setPaginateInfo({
+                                                        ...paginateInfo,
+                                                        page: p
+                                                    })
+                                                }}
+                                            />
+                                        </div>
+                                    </div>
 
-                                <div className='mt-3 flex items-center justify-between'>
-                                    <select className='page__limit'
-                                        onChange={(e) => {
-                                            setPaginateInfo({
-                                                ...paginateInfo,
-                                                limit: Number(e.target.value)
-                                            })
-                                        }}
-                                    >
-                                        {pageLimit.map(p => {
-                                            return <option value={p}>{p}</option>
-                                        })}
-                                    </select>
-
-                                    <Pagination
-                                        activePage={Number(paginateInfo.page)}
-                                        dataLimit={Number(paginateInfo.limit)}
-                                        totalData={Number(paginateInfo.total)}
-                                        setActivePage={(p) => {
-                                            setPaginateInfo({
-                                                ...paginateInfo,
-                                                page: p
-                                            })
-                                        }}
-                                    />
-                                </div>
-                            </div>
-
-                        </motion.section>
+                                </motion.section>
+                            ) : (
+                                <section className='section__card'>
+                                    <img src={NoData} className='h-80 mx-auto' />
+                                </section>
+                            )
+                        }
                     </main>
                 </div>
             </div>
 
 
-            {/* ============================ [Add Knowledge Base Dialog] =================== */}
+            {/* ================================= [All Dialog Here] ======================== */}
             {/* ============================================================================ */}
             <KnowledgeDialog
                 open={knowledgeDialog}
                 setOpen={(v) => setKnowledgeDialog(v)}
                 getData={(data) => {
                     setDataSource([...dataSource, data])
+                }}
+            />
+            <ViewCrawlLogDialog
+                open={crawlLogDialog}
+                data={logUrl}
+                setOpen={(v) => {
+                    if (v === false) {
+                        setCrawlLogDialog(false);
+                        setLogUrl(null);
+                    }
                 }}
             />
             <Toast

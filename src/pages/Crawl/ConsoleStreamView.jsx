@@ -59,7 +59,7 @@ const ConsoleStreamView = () => {
 			const res = await req.json();
 
 			if (req.status === 409) {
-				showToast({ message: res.err, type: 'error' });
+				// showToast({ message: res.err, type: 'error' });
 				return;
 			}
 
@@ -70,11 +70,9 @@ const ConsoleStreamView = () => {
 				return;
 			}
 
-			setCrawlStatus("Crawled");
-			// dialogRef.current.showModal()
-
+			setCrawlStatus("Crawling...");
+			
 		} catch (err) {
-			console.log(err)
 			setCrawlStatus("Failed");
 			showToast({ message: "Something went wrong!", type: 'error' });
 		} finally {
@@ -83,6 +81,37 @@ const ConsoleStreamView = () => {
 	}
 	useEffect(() => {
 		crawl();
+	}, [])
+
+	// Chek Crawl Status;
+	useEffect(() => {
+		try {
+			const currentPropertyId = localStorage.getItem("current-prop");
+			const socket = io(import.meta.env.VITE_CRAWL_SOCKET_API_URL, {
+				autoConnect: false,
+				transports: ["websocket"]
+			});
+
+			socket.connect();
+
+			socket.emit('check_crawl', { propertyId: currentPropertyId });
+
+			socket.on("crawl_complete", (data) => {
+
+				if (data.status && data.id === state?.sourceId) {
+					setCrawlStatus("Crawled");
+					dialogRef.current.showModal()
+				} else {
+					setCrawlStatus("Failed");
+				}
+			});
+
+			return () => {
+				socket.disconnect();
+			};
+		} catch (err) {
+			return showToast({ message: `Something went wrong`, type: 'error' });
+		}
 	}, [])
 
 
@@ -142,7 +171,6 @@ const ConsoleStreamView = () => {
 
 						{/* Terminal Sandbox Panel */}
 						<div className="w-full bg-[#010813] border border-outline-variant rounded-xl overflow-hidden shadow-2xl flex flex-col min-h-110">
-
 							{/* Terminal Header Bar */}
 							<div className="bg-[#0b101b] h-10 border-b border-outline-variant/30 flex items-center justify-between px-4 shrink-0">
 								{/* Faux OS buttons */}
@@ -226,7 +254,7 @@ const ConsoleStreamView = () => {
 					</p>
 					<div className='w-full flex items-center gap-4 justify-center mt-2'>
 						<button
-							onClick={() => navigate("/dashboard")}
+							onClick={() => navigate(-1)}
 							className='w-20 rounded bg-gray-300 hover:bg-gray-200 py-2 text-xs cursor-pointer'
 						>
 							OK

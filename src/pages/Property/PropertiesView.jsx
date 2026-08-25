@@ -7,10 +7,11 @@ import Toast from '../../components/Toast';
 import Cookies from 'js-cookie';
 import { useDispatch, useSelector } from 'react-redux';
 import moment from 'moment/moment';
+import { addCurrentPropertyId } from '@/store/propertySlice';
 
 
 
-const PropertiesView = ({ customDomain }) => {
+const PropertiesView = () => {
 	const dispatch = useDispatch();
 	const token = Cookies.get('crawlid');
 	const navigate = useNavigate();
@@ -18,6 +19,28 @@ const PropertiesView = ({ customDomain }) => {
 	const properties = useSelector((state) => state.property.properties);
 
 
+
+	const switchProperty = async (pData) => {
+		const URL = `${import.meta.env.VITE_API_URL}/api/v1/users/switch-property`;
+		const req = await fetch(URL, {
+			method: 'PATCH',
+			headers: {
+				"Content-Type": "application/json"
+			},
+			body: JSON.stringify({ propertyId: pData._id, token })
+		})
+		const res = await req.json();
+		if (req.status !== 200) {
+			showToast({ message: res.err, type: 'error' });
+			return;
+		}
+
+		localStorage.setItem("current-prop", pData._id);
+		dispatch(addCurrentPropertyId(pData._id));
+
+		navigate("/");
+		document.location.reload();
+	}
 
 
 	return (
@@ -48,7 +71,6 @@ const PropertiesView = ({ customDomain }) => {
 						{/* Properties Bento Grid */}
 						<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 							{properties?.map((prop) => {
-								console.log(prop)
 								return <div
 									key={prop._id}
 									className={`content__card`}
@@ -88,7 +110,7 @@ const PropertiesView = ({ customDomain }) => {
 									<div className="w-full shrink-0  ">
 										<div className="w-full">
 											<button
-												onClick={() => navigate('/')}
+												onClick={() => switchProperty(prop)}
 												className="w-full bg-white border border-blue-200 text-blue-400 hover:text-blue-600 hover:border-blue-600 transition-all py-1.5 rounded font-mono text-[12px] font-semibold cursor-pointer text-center block"
 											>
 												View Dashboard

@@ -655,6 +655,30 @@ const Chat = () => {
 
 
 
+    // SetFull Screen;
+    // useEffect(() => {
+    //     if (fullScreen) {
+    //         setChatMainCls({
+    //             ...chatMainCls,
+    //             width: "100%",
+    //             height: "100%",
+    //             top: "0",
+    //             left: "0",
+    //             right: "auto",
+    //             bottom: "auto",
+    //         })
+    //     } else {
+    //         setChatMainCls({
+    //             ...chatMainCls,
+    //             width: "380px",
+    //             height: "450px",
+    //             right: "35px",
+    //             bottom: "80px",
+    //             top: "auto",
+    //             left: "auto"
+    //         })
+    //     }
+    // }, [fullScreen, chatMainCls]);
 
 
 

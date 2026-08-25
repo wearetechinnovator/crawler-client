@@ -8,7 +8,7 @@ import Toast from '../../components/Toast';
 import Cookies from 'js-cookie';
 import { useDispatch } from 'react-redux';
 import { clearAll, add } from '../../store/propertySlice';
-import { getPropertySetting, updateProperty, updatePropertySetting } from '@/api/property';
+import { delProperty, getPropertySetting, updateProperty, updatePropertySetting } from '@/api/property';
 import { motion } from "motion/react"
 import { businessTypes } from '@/helper/constants';
 import { FaUser } from "react-icons/fa6";
@@ -124,7 +124,7 @@ const PropertySetting = () => {
 
     const deleteProperty = async () => {
         try {
-            const { res, status } = await updateProperty(id);
+            const { res, status } = await delProperty(id);
             if (status !== 200) {
                 return showToast({ message: res.err, type: 'error' });
             }

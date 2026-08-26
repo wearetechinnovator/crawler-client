@@ -639,6 +639,9 @@ main::-webkit-scrollbar-thumb {
   font-size: 12px;
   text-wrap: wrap;
 }
+.system__chat:last-child{
+  margin-bottom: 60px;
+}
 
 .user__chat {
   display: flex;
@@ -1242,4 +1245,8 @@ progress::-webkit-progress-value {
 }
 .contact__btns a svg{
   font-size: 20px;
+}
+
+.chat__type__card{
+  @apply w-full flex items-center justify-between p-1 rounded-lg bg-white shadow cursor-pointer hover:bg-gray-100 active:shadow-none hover:ml-3 transition-all;
 }

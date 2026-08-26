@@ -2,9 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { BsChatLeft } from "react-icons/bs";
 import { BsRobot } from "react-icons/bs";
 import { FaCircle, FaWhatsapp } from "react-icons/fa6";
-import { MdCall, MdClose } from "react-icons/md";
+import { MdCall, MdClose, MdOutlineCallEnd, MdOutlineKeyboardArrowRight } from "react-icons/md";
 import { SiGooglegemini } from "react-icons/si";
-import { IoSendSharp } from "react-icons/io5";
+import { IoChatbubbleEllipses, IoSendSharp } from "react-icons/io5";
 import { FaUser } from "react-icons/fa6";
 import useToast from '../hooks/useToast';
 import Toast from './Toast';
@@ -22,6 +22,10 @@ import { BRAND_NAME } from '@/helper/constants';
 import { IoIosMail } from 'react-icons/io';
 import { LuMaximize2 } from "react-icons/lu";
 import { MdOutlineCloseFullscreen } from "react-icons/md";
+import micSvg from '../assets/img/mic.svg';
+import voiceSvg from '../assets/img/voice.svg';
+
+
 
 
 
@@ -58,6 +62,9 @@ const Chat = () => {
     });
     const [dragging, setDragging] = useState(false);
     const [fullScreen, setFullScreen] = useState(false);
+    const [chatType, setChatType] = useState(null) // `chat ` | `voice`;
+    const [userSpeak, setUserSpeak] = useState(false);
+
 
 
 
@@ -153,6 +160,74 @@ const Chat = () => {
     })
 
 
+    const speak = (text) => {
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+
+        utterance.lang = "en-IN";
+        utterance.rate = 1;
+        utterance.pitch = 1;
+        utterance.volume = 1;
+
+        utterance.onstart = () => {
+            console.log("started");
+        };
+
+        utterance.onend = () => {
+            console.log("complete");
+            listen();
+        };
+
+        utterance.onerror = (event) => {
+            console.log("error:", event.error);
+        };
+
+        window.speechSynthesis.speak(utterance);
+    };
+
+    const listen = () => {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+            console.log("Speech Recognition not supported");
+            return;
+        }
+
+        const recognition = new SpeechRecognition();
+
+        //recognition.lang = "en-US";
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        recognition.onstart = () => {
+            console.log("listening started");
+        };
+
+        recognition.onresult = async(event) => {
+            let text = event.results[0][0].transcript;
+
+            if(text === ""){
+                listen();
+            }
+            
+            setQuery(text);
+            await sendQuery(text);
+            text = null;
+
+        };
+
+        recognition.onend = () => {
+            console.log("listening complete");
+        };
+
+        recognition.onerror = (event) => {
+            console.log("listening error:", event.error);
+        };
+
+        recognition.start();
+    };
+
     // SetFull Screen;
     useEffect(() => {
         if (fullScreen) {
@@ -209,7 +284,6 @@ const Chat = () => {
     // Update Settings
     useEffect(() => {
         const [offset01 = 10, offset02 = 10] = (settings?.launcher_button_offset ?? []);
-
 
         if (settings?.initial_message) {
             setChats(prev => {
@@ -575,6 +649,13 @@ const Chat = () => {
     }, [settings])
 
 
+    // Listing Voice;
+    useEffect(() => {
+        if (chatType === "voice" && chats.length === 1) {
+            speak(settings.initial_message);
+        }
+    }, [chatType])
+
     const typeMessage = async (message) => {
         let current = "";
 
@@ -582,6 +663,10 @@ const Chat = () => {
             ...pv,
             { type: "system", chat: "" }
         ]);
+
+        if (chatType === "voice") {
+            speak(message);
+        }
 
         for (let i = 0; i < message.length; i++) {
             current += message[i];
@@ -598,7 +683,9 @@ const Chat = () => {
 
 
     const sendQuery = async (q) => {
-        query = query || q;
+        query = q;
+        //query = query || q;
+        
 
         if (!query) {
             return showToast({ message: "Please ask anything..", type: 'error' });
@@ -610,6 +697,7 @@ const Chat = () => {
         setQuery("");
 
         try {
+            console.log('send', query);
             setLoading(true);
             const chatHistory = sessionStorage.getItem(`chat_${propertyId}`);
             const chatId = `chat_${propertyId}`
@@ -637,8 +725,8 @@ const Chat = () => {
                 return;
             }
 
-
             await typeMessage(res.data);
+
             setChats((pv) => [
                 ...pv,
                 { type: "form", chat: res.hook, payload: null } // if form submit then `payload` have data
@@ -681,7 +769,6 @@ const Chat = () => {
     // }, [fullScreen, chatMainCls]);
 
 
-
     return (
         <>
             {
@@ -692,6 +779,7 @@ const Chat = () => {
                         transition={animateData.transition}
                         style={chatMainCls}
                     >
+                        {/* Chat Header */}
                         <div style={chatHeaderCls}>
                             <div className='flex items-center gap-4'>
                                 <div className='w-8.75 h-8.75 rounded-lg bg-[#004AC6] text-white grid place-items-center overflow-hidden'>
@@ -790,6 +878,37 @@ const Chat = () => {
                             </div>
                         </div>
 
+                        {/* Chat Type */}
+                        {
+                            chatType === null && (
+                                <div className='w-full h-full flex items-center justify-center flex-col gap-3 px-6 -mt-11'>
+                                    <div className='chat__type__card' onClick={() => {
+                                        setChatType('voice');
+                                    }}>
+                                        <div className='w-full flex items-center gap-4'>
+                                            <img src={micSvg} className='h-15' />
+                                            <div>
+                                                <p className='text-sm font-bold'>Voice</p>
+                                                <p className='text-xs text-gray-500'>Natural Talk with AI</p>
+                                            </div>
+                                        </div>
+                                        <MdOutlineKeyboardArrowRight size={25} className='text-gray-500' />
+                                    </div>
+                                    <div className='chat__type__card' onClick={() => setChatType('chat')}>
+                                        <div className='w-full flex items-center gap-4'>
+                                            <IoChatbubbleEllipses size={50} className='text-blue-400' />
+                                            <div>
+                                                <p className='text-sm font-bold'>Text</p>
+                                                <p className='text-xs text-gray-500'>Type your message</p>
+                                            </div>
+                                        </div>
+                                        <MdOutlineKeyboardArrowRight size={25} className='text-gray-500' />
+                                    </div>
+                                </div>
+                            )
+                        }
+
+                        {/* Chat Body */}
                         <div style={chatBody} ref={chatBodyRef}>
                             {
                                 chats?.map((c, index) => {
@@ -841,53 +960,86 @@ const Chat = () => {
                             }
                         </div>
 
-                        <div className='w-full flex items-center justify-end gap-1 flex-wrap absolute bottom-19 right-2 text-[12px]'>
-                            {
-                                suggestQ.map((sq, index) => {
-                                    if (sq === "" || !sq) return;
+                        {/* ================ [Chat Footer Based on Chat Type] ============= */}
+                        {/* =============================================================== */}
+                        {
+                            chatType === "chat" && (
+                                <>
+                                    {/* Suggest Buttons */}
+                                    <div className='w-full flex items-center justify-end gap-1 flex-wrap absolute bottom-19 right-2 text-[12px]'>
+                                        {
+                                            suggestQ.map((sq, index) => {
+                                                if (sq === "" || !sq) return;
 
-                                    return (
-                                        <button key={index}
-                                            onClick={() => {
-                                                sendQuery(sq);
-                                            }}
-                                            className='cursor-pointer rounded border border-blue-400 text-blue-500 hover:bg-blue-400 hover:text-white px-0.75'>
-                                            {sq}
-                                        </button>
-                                    )
-                                })
-                            }
-                        </div>
-                        <div className="chat__footer">
-                            <div
-                                style={{ backgroundColor: inputBg }}
-                                className='w-full flex items-center justify-between border rounded-xl p-2 border-gray-200 focus-within:border-blue-500'>
-                                <input type="text"
-                                    placeholder={settings?.place_holder_text ? settings?.place_holder_text : 'Ask a question...'}
-                                    className='border-none outline-none text-sm w-[90%]'
-                                    value={query}
-                                    onChange={(e) => {
-                                        setQuery(e.target.value);
-                                    }}
-                                    onKeyDown={(e) => {
-                                        if (e.key === "Enter") {
-                                            sendQuery();
+                                                return (
+                                                    <button key={index}
+                                                        onClick={() => {
+                                                            sendQuery(sq);
+                                                        }}
+                                                        className='cursor-pointer rounded border border-blue-400 text-blue-500 hover:bg-blue-400 hover:text-white px-0.75'>
+                                                        {sq}
+                                                    </button>
+                                                )
+                                            })
                                         }
-                                    }}
-                                />
-                                <button
-                                    onClick={sendQuery}
-                                    className='cursor-pointer text-blue-800'>
-                                    {ButtonIcon ? <ButtonIcon /> : <IoSendSharp size={15} />}
-                                </button>
-                            </div>
+                                    </div>
 
-                            <a href="https://www.wearetechinnovator.com/" target='_blank'>
-                                <p className='chat__poweredby'>
-                                    Powered by TECHINNOVATOR
-                                </p>
-                            </a>
-                        </div>
+                                    <div className="chat__footer">
+                                        <div
+                                            style={{ backgroundColor: inputBg }}
+                                            className='w-full flex items-center justify-between border rounded-xl p-2 border-gray-200 focus-within:border-blue-500'>
+                                            <input type="text"
+                                                placeholder={settings?.place_holder_text ? settings?.place_holder_text : 'Ask a question...'}
+                                                className='border-none outline-none text-sm w-[90%]'
+                                                value={query}
+                                                onChange={(e) => {
+                                                    setQuery(e.target.value);
+                                                }}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === "Enter") {
+                                                        sendQuery();
+                                                    }
+                                                }}
+                                            />
+                                            <button
+                                                onClick={sendQuery}
+                                                className='cursor-pointer text-blue-800'>
+                                                {ButtonIcon ? <ButtonIcon /> : <IoSendSharp size={15} />}
+                                            </button>
+                                        </div>
+
+                                        <a href="https://www.wearetechinnovator.com/" target='_blank'>
+                                            <p className='chat__poweredby'>
+                                                Powered by TECHINNOVATOR
+                                            </p>
+                                        </a>
+                                    </div>
+                                </>
+                            )
+                        }
+                        {
+                            chatType === "voice" && (
+                                <div>
+                                    <div className="chat__footer">
+                                        <img src={voiceSvg} className='h-10 mx-auto' />
+                                        <div
+                                            onClick={() => setChatType(null)}
+                                            className='w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center mx-auto hover:scale-110 transition-all cursor-pointer'>
+                                            <MdOutlineCallEnd
+                                                size={20}
+                                            />
+                                        </div>
+
+                                        <a href="https://www.wearetechinnovator.com/" target='_blank'>
+                                            <p className='chat__poweredby'>
+                                                Powered by TECHINNOVATOR
+                                            </p>
+                                        </a>
+                                    </div>
+                                </div>
+                            )
+                        }
+
                     </motion.div>
                 )
             }

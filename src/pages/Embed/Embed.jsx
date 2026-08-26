@@ -1334,7 +1334,7 @@ const Embed = () => {
                                                                 }}
                                                             />
                                                             <MyPicker
-                                                                id='buttonStyle'
+                                                                id='iconbg'
                                                                 value={widgetSettings.contact_icon_bg}
                                                                 onChange={(c) => {
                                                                     setWidgetSettings({
@@ -1363,7 +1363,7 @@ const Embed = () => {
                                                                 }}
                                                             />
                                                             <MyPicker
-                                                                id='buttonStyle'
+                                                                id='iconfg'
                                                                 value={widgetSettings.contact_icon_fg}
                                                                 onChange={(c) => {
                                                                     setWidgetSettings({

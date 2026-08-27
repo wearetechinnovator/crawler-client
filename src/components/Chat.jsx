@@ -24,6 +24,7 @@ import { LuMaximize2 } from "react-icons/lu";
 import { MdOutlineCloseFullscreen } from "react-icons/md";
 import micSvg from '../assets/img/mic.svg';
 import voiceSvg from '../assets/img/voice.svg';
+import { AiSpeakWave, VoiceWave } from './VoiceWave';
 
 
 
@@ -63,7 +64,9 @@ const Chat = () => {
     const [dragging, setDragging] = useState(false);
     const [fullScreen, setFullScreen] = useState(false);
     const [chatType, setChatType] = useState(null) // `chat ` | `voice`;
-    const [userSpeak, setUserSpeak] = useState(false);
+    const [isListen, setIsListen] = useState(false);
+    const [listenContinuous, setListenContinuous] = useState(false);
+    const recognitionRef = useRef(null);
 
 
 
@@ -171,12 +174,13 @@ const Chat = () => {
         utterance.volume = 1;
 
         utterance.onstart = () => {
+            setIsListen(false);
             console.log("started");
         };
 
         utterance.onend = () => {
             console.log("complete");
-            listen();
+            setIsListen(true);
         };
 
         utterance.onerror = (event) => {
@@ -184,48 +188,107 @@ const Chat = () => {
         };
 
         window.speechSynthesis.speak(utterance);
-    };
+    }
+
+    const speak2 = (textBase64) => {
+        const binary = atob(textBase64);
+
+        const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+
+        const blob = new Blob([bytes], {
+            type: "audio/wav"
+        });
+
+        const audioUrl = URL.createObjectURL(blob);
+
+        const audio = new Audio(audioUrl);
+
+        audio.onplay = () => {
+            setIsListen(false);
+            console.log("Audio started");
+        };
+
+        audio.onended = () => {
+            URL.revokeObjectURL(audioUrl);
+
+            setIsListen(true);
+        };
+
+        audio.onerror = (error) => {
+            console.log("Audio error", error);
+        };
+
+        audio.play();
+    }
 
     const listen = () => {
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
 
         if (!SpeechRecognition) {
             console.log("Speech Recognition not supported");
             return;
         }
 
-        const recognition = new SpeechRecognition();
+        if (recognitionRef.current) {
+            recognitionRef.current.abort();
+            recognitionRef.current = null;
+        }
 
         //recognition.lang = "en-US";
-        recognition.continuous = false;
+        recognition.continuous = listenContinuous;
         recognition.interimResults = false;
 
         recognition.onstart = () => {
             console.log("listening started");
         };
 
-        recognition.onresult = async(event) => {
-            let text = event.results[0][0].transcript;
+        recognition.onresult = async (event) => {
+            let text = event.results[event.resultIndex][0].transcript;
+            if (text === "") listen();
 
-            if(text === ""){
-                listen();
-            }
-            
-            setQuery(text);
             await sendQuery(text);
-            text = null;
 
+            text = null;
         };
 
-        recognition.onend = () => {
+        recognition.onend = async () => {
             console.log("listening complete");
+
+            if (recognitionRef.current === recognition) {
+                const check = window.confirm("Do You Continue Chat");
+
+                if (check) {
+                    recognitionRef.current.start();
+                } else {
+                    recognitionRef.current = null;
+                    setChatType(null);
+                }
+            }
         };
 
         recognition.onerror = (event) => {
             console.log("listening error:", event.error);
+
+            if (recognitionRef.current === recognition && event.error !== "no-speech") {
+                recognitionRef.current = null;
+            }
+
         };
 
-        recognition.start();
+        recognitionRef.current = recognition;
+    };
+
+    const startListning = () => {
+        listen();
+        recognitionRef.current.start();
+    }
+
+    const stopListening = () => {
+        if (recognitionRef.current) {
+            recognitionRef.current.abort();
+            recognitionRef.current = null;
+        }
     };
 
     // SetFull Screen;
@@ -244,6 +307,7 @@ const Chat = () => {
             })
         }
     }, [fullScreen]);
+
 
     // Get Settings;
     useEffect(() => {
@@ -281,7 +345,7 @@ const Chat = () => {
     }, [chats])
 
 
-    // Update Settings
+    // Update Settings and Set initial Message also.
     useEffect(() => {
         const [offset01 = 10, offset02 = 10] = (settings?.launcher_button_offset ?? []);
 
@@ -292,6 +356,7 @@ const Chat = () => {
                 }
                 return prev;
             });
+
         }
 
         // Launcher Settings;
@@ -649,12 +714,18 @@ const Chat = () => {
     }, [settings])
 
 
-    // Listing Voice;
+    // First Time Speak inital message;
+    // Listening... Also
     useEffect(() => {
         if (chatType === "voice" && chats.length === 1) {
             speak(settings.initial_message);
         }
-    }, [chatType])
+
+        if (chatType === "voice") {
+            startListning();
+        }
+    }, [chatType]);
+
 
     const typeMessage = async (message) => {
         let current = "";
@@ -679,26 +750,29 @@ const Chat = () => {
 
             await new Promise(resolve => setTimeout(resolve, 20));
         }
+
+        if (!recognitionRef.current && chatType === 'voice') {
+            startListning();
+        }
     };
 
 
     const sendQuery = async (q) => {
-        query = q;
-        //query = query || q;
-        
+        const finalQuery = q || query;
 
-        if (!query) {
+        if (!finalQuery) {
             return showToast({ message: "Please ask anything..", type: 'error' });
         }
 
         setChats((pv) => {
-            return [...pv, { type: 'user', chat: query }]
+            return [...pv, { type: 'user', chat: finalQuery }]
         })
         setQuery("");
 
         try {
-            console.log('send', query);
+            if (chatType === "voice") stopListening();
             setLoading(true);
+
             const chatHistory = sessionStorage.getItem(`chat_${propertyId}`);
             const chatId = `chat_${propertyId}`
             const URL = `${import.meta.env.VITE_API_URL}/api/v1/web/query`;
@@ -709,10 +783,11 @@ const Chat = () => {
                 },
                 body: JSON.stringify({
                     token,
-                    query,
+                    query: finalQuery,
                     history: chatHistory,
                     propertyId: propertyId,
-                    chatId
+                    chatId,
+                    speak: chatType === "voice"
                 })
             })
             const res = await req.json();
@@ -735,38 +810,20 @@ const Chat = () => {
             setDynamicFormFields(res.hook);
 
         } catch (error) {
-            showToast({ message: "Something went wrong!", type: 'error' });
+            showToast({ message: "Something went wrong!" + error.message, type: 'error' });
         } finally {
             setLoading(false);
+            if (chatType === "voice") startListning();
         }
     }
 
-
-
-    // SetFull Screen;
-    // useEffect(() => {
-    //     if (fullScreen) {
-    //         setChatMainCls({
-    //             ...chatMainCls,
-    //             width: "100%",
-    //             height: "100%",
-    //             top: "0",
-    //             left: "0",
-    //             right: "auto",
-    //             bottom: "auto",
-    //         })
-    //     } else {
-    //         setChatMainCls({
-    //             ...chatMainCls,
-    //             width: "380px",
-    //             height: "450px",
-    //             right: "35px",
-    //             bottom: "80px",
-    //             top: "auto",
-    //             left: "auto"
-    //         })
-    //     }
-    // }, [fullScreen, chatMainCls]);
+    // Chat Window Close & Reset All;
+    const chatClose = () => {
+        setChatOpen(false);
+        setQuery('');
+        recognitionRef.current?.stop();
+        setChatType(null);
+    }
 
 
     return (
@@ -869,7 +926,7 @@ const Chat = () => {
                                     settings?.close_button && (
                                         <button
                                             className='text-white cursor-pointer p-2'
-                                            onClick={() => setChatOpen(false)}
+                                            onClick={chatClose}
                                         >
                                             <MdClose />
                                         </button>
@@ -884,6 +941,7 @@ const Chat = () => {
                                 <div className='w-full h-full flex items-center justify-center flex-col gap-3 px-6 -mt-11'>
                                     <div className='chat__type__card' onClick={() => {
                                         setChatType('voice');
+                                        setListenContinuous(true);
                                     }}>
                                         <div className='w-full flex items-center gap-4'>
                                             <img src={micSvg} className='h-15' />
@@ -1021,9 +1079,15 @@ const Chat = () => {
                             chatType === "voice" && (
                                 <div>
                                     <div className="chat__footer">
-                                        <img src={voiceSvg} className='h-10 mx-auto' />
+
+                                        {isListen ? <VoiceWave /> : <AiSpeakWave />}
+
                                         <div
-                                            onClick={() => setChatType(null)}
+                                            onClick={() => {
+                                                setChatType(null);
+                                                setListenContinuous(false);
+                                                stopListening();
+                                            }}
                                             className='w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center mx-auto hover:scale-110 transition-all cursor-pointer'>
                                             <MdOutlineCallEnd
                                                 size={20}
@@ -1039,7 +1103,6 @@ const Chat = () => {
                                 </div>
                             )
                         }
-
                     </motion.div>
                 )
             }

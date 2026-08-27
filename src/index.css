@@ -639,7 +639,12 @@ main::-webkit-scrollbar-thumb {
   font-size: 12px;
   text-wrap: wrap;
 }
-.system__chat:last-child{
+
+.system__chat:last-child {
+  margin-bottom: 60px;
+}
+
+.user__chat:last-child{
   margin-bottom: 60px;
 }
 
@@ -672,14 +677,15 @@ main::-webkit-scrollbar-thumb {
   width: 100%;
   padding: 12px;
   padding-bottom: 5px;
-  padding-top:7px;
+  padding-top: 7px;
   background-color: white;
   border-end-start-radius: 7px;
   border-end-end-radius: 7px;
   border-top: 1px solid lightgrey;
   margin-top: 10px;
 }
-.chat__poweredby{
+
+.chat__poweredby {
   font-size: 10px;
   text-align: center;
   margin-top: 5px;
@@ -1203,38 +1209,42 @@ progress::-webkit-progress-value {
 
 
 
-.behavior__rows{
-  width:100%;
-  padding:10px 5px 10px 5px;
+.behavior__rows {
+  width: 100%;
+  padding: 10px 5px 10px 5px;
   font-size: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid rgb(238, 238, 238);
 }
-.behavior__rows .content__icon{
+
+.behavior__rows .content__icon {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.behavior__rows .content__icon .content p:first-child{
+
+.behavior__rows .content__icon .content p:first-child {
   font-weight: 600;
   font-size: 13px
 }
-.behavior__rows .content__icon .content p:last-child{
+
+.behavior__rows .content__icon .content p:last-child {
   font-size: 12px;
   color: rgb(92, 92, 92);
 }
-.behavior__rows select{
+
+.behavior__rows select {
   border: 1px solid lightgrey;
   border-radius: 5px;
   outline: none;
-  padding:5px 0px;
+  padding: 5px 0px;
   font-size: 13px;
   width: 150px;
 }
 
-.contact__btns a{
+.contact__btns a {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1243,10 +1253,37 @@ progress::-webkit-progress-value {
   background-color: rgb(37, 161, 37);
   border-radius: 5px;
 }
-.contact__btns a svg{
+
+.contact__btns a svg {
   font-size: 20px;
 }
 
-.chat__type__card{
+.chat__type__card {
   @apply w-full flex items-center justify-between p-1 rounded-lg bg-white shadow cursor-pointer hover:bg-gray-100 active:shadow-none hover:ml-3 transition-all;
 }
+
+@keyframes voice-wave {
+
+  0%,
+  100% {
+    transform: scaleY(0.4);
+    opacity: 0.5;
+  }
+
+  50% {
+    transform: scaleY(1.4);
+    opacity: 1;
+  }
+}
+
+.voice-bar {
+  width: 2px;
+  min-height: 4px;
+
+  border-radius: 999px;
+
+  background: #2563eb;
+
+  animation: voice-wave 0.8s ease-in-out infinite;
+}
+

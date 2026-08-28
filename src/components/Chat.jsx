@@ -23,7 +23,6 @@ import { IoIosMail } from 'react-icons/io';
 import { LuMaximize2 } from "react-icons/lu";
 import { MdOutlineCloseFullscreen } from "react-icons/md";
 import micSvg from '../assets/img/mic.svg';
-import voiceSvg from '../assets/img/voice.svg';
 import { AiSpeakWave, VoiceWave } from './VoiceWave';
 
 
@@ -67,12 +66,13 @@ const Chat = () => {
     const [isListen, setIsListen] = useState(false);
     const [listenContinuous, setListenContinuous] = useState(false);
     const recognitionRef = useRef(null);
+    const stopTypingRef = useRef(null);
 
 
 
 
-    // ==================[Dynamic Style here]===============
-    // =====================================================
+    // ========================= [Dynamic Style here] ====================
+    // ===================================================================
     const [chatIconPreviewCls, setChatIconPreviewCls] = useState({
         position: 'fixed',
         right: '30px',
@@ -175,11 +175,9 @@ const Chat = () => {
 
         utterance.onstart = () => {
             setIsListen(false);
-            console.log("started");
         };
 
         utterance.onend = () => {
-            console.log("complete");
             setIsListen(true);
         };
 
@@ -240,7 +238,7 @@ const Chat = () => {
         recognition.interimResults = false;
 
         recognition.onstart = () => {
-            console.log("listening started");
+            //
         };
 
         recognition.onresult = async (event) => {
@@ -253,10 +251,8 @@ const Chat = () => {
         };
 
         recognition.onend = async () => {
-            console.log("listening complete");
-
-            if (recognitionRef.current === recognition) {
-                const check = window.confirm("Do You Continue Chat");
+            if (recognitionRef.current === recognition && isListen === true ) {
+                const check = window.confirm("Do you continue chat", );
 
                 if (check) {
                     recognitionRef.current.start();
@@ -727,8 +723,10 @@ const Chat = () => {
     }, [chatType]);
 
 
-    const typeMessage = async (message) => {
+    const typeMessage = async (message, voice) => {
         let current = "";
+
+        stopTypingRef.current = false;
 
         setChats((pv) => [
             ...pv,
@@ -736,11 +734,13 @@ const Chat = () => {
         ]);
 
         if (chatType === "voice") {
-            speak(message);
+            speak(voice || message);
         }
 
         for (let i = 0; i < message.length; i++) {
             current += message[i];
+
+            if(stopTypingRef.current) break;
 
             setChats((pv) => {
                 const updated = [...pv];
@@ -767,6 +767,7 @@ const Chat = () => {
         setChats((pv) => {
             return [...pv, { type: 'user', chat: finalQuery }]
         })
+
         setQuery("");
 
         try {
@@ -774,7 +775,7 @@ const Chat = () => {
             setLoading(true);
 
             const chatHistory = sessionStorage.getItem(`chat_${propertyId}`);
-            const chatId = `chat_${propertyId}`
+            const chatId = `chat_${propertyId}`;
             const URL = `${import.meta.env.VITE_API_URL}/api/v1/web/query`;
             const req = await fetch(URL, {
                 method: "POST",
@@ -796,11 +797,11 @@ const Chat = () => {
             }
 
             if (res.type === "msg") {
-                await typeMessage(res.data);
+                await typeMessage(res.data, res.speach);
                 return;
             }
 
-            await typeMessage(res.data);
+            await typeMessage(res.data, res.speach);
 
             setChats((pv) => [
                 ...pv,
@@ -1060,7 +1061,7 @@ const Chat = () => {
                                                 }}
                                             />
                                             <button
-                                                onClick={sendQuery}
+                                                onClick={() => sendQuery()}
                                                 className='cursor-pointer text-blue-800'>
                                                 {ButtonIcon ? <ButtonIcon /> : <IoSendSharp size={15} />}
                                             </button>
@@ -1085,8 +1086,13 @@ const Chat = () => {
                                         <div
                                             onClick={() => {
                                                 setChatType(null);
+
                                                 setListenContinuous(false);
                                                 stopListening();
+                                                setIsListen(true);
+
+                                                window.speechSynthesis.cancel();
+                                                stopTypingRef.current = true;
                                             }}
                                             className='w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center mx-auto hover:scale-110 transition-all cursor-pointer'>
                                             <MdOutlineCallEnd

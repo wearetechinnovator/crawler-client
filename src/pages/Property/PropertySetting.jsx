@@ -39,7 +39,7 @@ const PropertySetting = () => {
     const [propertySetting, setPropertySetting] = useState({
         behaves_with_human: 'helpful_assistant', response_creativity: 'balanced', response_length: 'detailed',
         language: 'auto', knowledge_strictness: true, custom_system_prompt: '',
-        tone_of_voice: 'professional'
+        tone_of_voice: 'professional', behavior_equalizer: 'professional_expart'
     })
     const dialogRef = useRef(null);
     const [confirmationText, setConfirmationText] = useState('');
@@ -149,7 +149,101 @@ const PropertySetting = () => {
         }
     }
 
+    const aiBehaviorEqualizer = (e) => {
+        const value = e.target.value;
 
+        switch (value) {
+            case "balance_assistant":
+                setPropertySetting({
+                    ...propertySetting,
+                    behaves_with_human: "helpful_assistant",
+                    response_creativity: "balanced",
+                    response_length: "detailed",
+
+                    behavior_equalizer: value
+                });
+                break;
+            case "friendly_guide":
+                setPropertySetting({
+                    ...propertySetting,
+                    behaves_with_human: "friendly_advisor",
+                    response_creativity: "balanced",
+                    response_length: "medium",
+
+                    behavior_equalizer: value
+                });
+                break;
+            case "professional_expart":
+                setPropertySetting({
+                    ...propertySetting,
+                    behaves_with_human: "professional_consultant",
+                    response_creativity: "precise",
+                    response_length: "detailed",
+
+                    behavior_equalizer: value
+                });
+                break;
+            case "customer_support":
+                setPropertySetting({
+                    ...propertySetting,
+                    behaves_with_human: "customer_support_agent",
+                    response_creativity: "precise",
+                    response_length: "medium",
+
+                    behavior_equalizer: value
+                });
+                break;
+            case "deep_expert":
+                setPropertySetting({
+                    ...propertySetting,
+                    behaves_with_human: "expert_specialist",
+                    response_creativity: "balanced",
+                    response_length: "very_detailed",
+
+                    behavior_equalizer: value
+                });
+                break;
+            case "sales_assitant":
+                setPropertySetting({
+                    ...propertySetting,
+                    behaves_with_human: "sales_assistant",
+                    response_creativity: "creative",
+                    response_length: "medium",
+
+                    behavior_equalizer: value
+                });
+                break;
+            case "knowledge_base_assistant":
+                setPropertySetting({
+                    ...propertySetting,
+                    behaves_with_human: "strict_knowledge_assistant",
+                    response_creativity: "precise",
+                    response_length: "detailed",
+
+                    behavior_equalizer: value
+                });
+                break;
+            case "custom":
+                setPropertySetting({
+                    ...propertySetting,
+                    behavior_equalizer: value
+                });
+                break;
+            default:
+                setPropertySetting({
+                    ...propertySetting,
+                    behaves_with_human: "professional_consultant",
+                    response_creativity: "precise",
+                    response_length: "detailed",
+
+                    behavior_equalizer: "custom"
+                });
+        }
+
+        setIsChanged(true);
+    }
+
+    
     return (
         <>
             <div className="h-screen w-full bg-background text-on-background flex fixed">
@@ -164,6 +258,7 @@ const PropertySetting = () => {
                             </p>
                         </section>
 
+                        {/* General Setting */}
                         <section className='mt-4 w-full rounded-md border-gray-100 bg-white shadow'>
                             <p className='p-4 font-semibold'>General Settings</p>
                             <hr className='text-gray-200' />
@@ -231,10 +326,29 @@ const PropertySetting = () => {
                             </div>
                         </section>
 
+                        {/* AI Behavior Settings & Custome Prompt & Danger Zone */}
                         <section className='w-full flex flex-col md:flex-row md:items-start gap-3'>
                             <div className='w-full section__card'>
-                                <p className='font-semibold'>AI Behavior Settings</p>
-                                <p className='text-xs text-gray-600'>Control how AI intetacts and work with human user.</p>
+                                <div className='w-full flex items-center justify-between'>
+                                    <div>
+                                        <p className='font-semibold'>AI Behavior Settings</p>
+                                        <p className='text-xs text-gray-600'>Control how AI intetacts and work with human user.</p>
+                                    </div>
+                                    <select
+                                        className='border rounded outline-none text-sm p-1 border-blue-400 bg-blue-50'
+                                        onChange={aiBehaviorEqualizer}
+                                        value={propertySetting.behavior_equalizer}
+                                    >
+                                        <option value="balance_assistant">Balanced Assistant</option>
+                                        <option value="friendly_guide">Friendly Guide</option>
+                                        <option value="professional_expart">Professional Expert</option>
+                                        <option value="customer_support">Customer Support</option>
+                                        <option value="deep_expert">Deep Expert</option>
+                                        <option value="sales_assitant">Sales Assistant</option>
+                                        <option value="knowledge_base_assistant">Knowledge Base Assistant</option>
+                                        <option value="custom">Custom</option>
+                                    </select>
+                                </div>
 
                                 <div className='mt-4'>
                                     <div className='behavior__rows'>
@@ -259,6 +373,10 @@ const PropertySetting = () => {
 
                                                 setIsChanged(true)
                                             }}
+                                            disabled={propertySetting.behavior_equalizer !== "custom"}
+                                            className={`
+                                                ${propertySetting.behavior_equalizer !== "custom" && 'bg-gray-200'}
+                                            `}
                                         >
                                             <option value="helpful_assistant">Helpful Assistant</option>
                                             <option value="friendly_advisor">Friendly Advisor</option>
@@ -291,6 +409,10 @@ const PropertySetting = () => {
                                                 })
                                                 setIsChanged(true)
                                             }}
+                                            disabled={propertySetting.behavior_equalizer !== "custom"}
+                                            className={`
+                                                ${propertySetting.behavior_equalizer !== "custom" && 'bg-gray-200'}
+                                            `}
                                         >
                                             <option value="precise">Precise</option>
                                             <option value="balanced">Balanced</option>
@@ -319,6 +441,10 @@ const PropertySetting = () => {
                                                 })
                                                 setIsChanged(true)
                                             }}
+                                            disabled={propertySetting.behavior_equalizer !== "custom"}
+                                            className={`
+                                                ${propertySetting.behavior_equalizer !== "custom" && 'bg-gray-200'}
+                                            `}
                                         >
                                             <option value="concise">Concise</option>
                                             <option value="short">Short</option>
@@ -444,7 +570,8 @@ const PropertySetting = () => {
                                         </div>
                                     </div>
                                 </div>
-                                <div className='mt-3 rounded-md flex flex-col-reverse md:flex-row gap-4 overflow-hidden shadow border-gray-100'>
+                                {/* Danger Zone */}
+                                <div className='mt-3 rounded-lg flex flex-col-reverse md:flex-row gap-4 overflow-hidden shadow border-gray-100'>
                                     <div className=''>
                                         <p className='p-4 font-semibold text-red-700 bg-red-50'>Danger Zone</p>
                                         <hr className='text-red-200' />

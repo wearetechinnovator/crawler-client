@@ -10,3 +10,17 @@ export const isValidUrl = (value) => {
         return false;
     }
 }
+
+export const isValidJSON = (data) => {
+    try {
+        JSON.parse(data);
+        return true;
+    } catch (error) {
+        return false;
+    }
+};
+
+export function isBase64(str) {
+    if (typeof str !== 'string' || str === '') return false;
+    return /^data:.*;base64,/.test(str);
+}

@@ -48,7 +48,7 @@ import "ace-builds/src-noconflict/theme-github";
 import "ace-builds/src-noconflict/theme-monokai";
 import "ace-builds/src-noconflict/ext-language_tools";
 import { getUserPayloadStructure } from '@/helper/getUserPayloadStructure';
-import { isValidJSON } from '@/helper/isValidJson';
+import { isValidJSON } from '@/helper/validators';
 
 
 

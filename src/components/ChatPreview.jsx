@@ -13,7 +13,7 @@ import { IoSendSharp } from "react-icons/io5";
 import { FaUser } from "react-icons/fa6";
 import { IoSearchOutline } from "react-icons/io5";
 import { useSelector } from 'react-redux';
-import { isBase64 } from '@/helper/isBase64';
+import { isBase64 } from '@/helper/validators';
 import { FaWhatsapp } from "react-icons/fa6";
 import { MdCall } from "react-icons/md";
 import { IoIosMail } from "react-icons/io";

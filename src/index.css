@@ -644,7 +644,7 @@ main::-webkit-scrollbar-thumb {
   margin-bottom: 60px;
 }
 
-.user__chat:last-child{
+.user__chat:last-child {
   margin-bottom: 60px;
 }
 
@@ -1279,11 +1279,23 @@ progress::-webkit-progress-value {
 .voice-bar {
   width: 2px;
   min-height: 4px;
-
   border-radius: 999px;
-
   background: #2563eb;
-
   animation: voice-wave 0.8s ease-in-out infinite;
 }
 
+/* This wave in Widget Setting: Setting Tab */
+.animate-wave {
+  animation: wave 1s ease-in-out infinite;
+}
+
+@keyframes wave {
+  0%,
+  100% {
+    height: 0.5rem;
+  }
+
+  50% {
+    height: 2rem;
+  }
+}

@@ -3,7 +3,7 @@ import Sidebar from '../../components/Sidebar';
 import Navbar from '../../components/Navbar';
 import { TiKey } from "react-icons/ti";
 import { MdConnectWithoutContact, MdContentCopy } from "react-icons/md";
-import { FaCheck } from "react-icons/fa6";
+import { FaCheck, FaPlay, FaStop } from "react-icons/fa6";
 import useToast from '../../hooks/useToast';
 import Cookies from 'js-cookie';
 import Toast from '../../components/Toast';
@@ -36,9 +36,11 @@ import { TbBoxAlignBottomRight } from "react-icons/tb";
 import { TbBoxAlignBottomLeft } from "react-icons/tb";
 import { TbBoxAlignTopLeft } from "react-icons/tb";
 import { TbBoxAlignTopRight } from "react-icons/tb";
+import { HiSpeakerWave } from "react-icons/hi2";
+
 
 import { chatIcons, sendIcons } from '@/helper/chatIcons';
-import { isBase64 } from '@/helper/isBase64';
+import { isBase64 } from '@/helper/validators';
 import { rotateKey } from '@/api/property';
 import { updateSetting } from '@/api/widget';
 
@@ -47,9 +49,46 @@ import { updateSetting } from '@/api/widget';
 const FONTFAMILY = [
     "Inter", "Roboto", "Poppins", "Manrope", "DM Sans",
     "Open Sans", "Nunito", "Work Sans", "Figtree",
+];
+const FONTSIZE = ['12', '14', '16', '20'];
+const LINEHEIGHT = ['1', '1.5', '2'];
+const TABS = [
+    {
+        key: "general",
+        name: "General",
+        icon: IoSettingsOutline
+    },
+    {
+        key: "launcher",
+        name: "Launcher",
+        icon: BsStars
+    },
+    {
+        key: "startup-screen",
+        name: "Startup Screen",
+        icon: RiChatNewFill
+    },
+    {
+        key: "chat-window",
+        name: "Chat Window",
+        icon: IoChatbubbleEllipsesOutline
+    },
+    {
+        key: "contact-info",
+        name: "Setup Contact",
+        icon: MdConnectWithoutContact
+    },
+    {
+        key: "speak",
+        name: "Speak Setting",
+        icon: HiSpeakerWave
+    }
 ]
-const FONTSIZE = ['12', '14', '16', '20']
-const LINEHEIGHT = ['1', '1.5', '2']
+const bar = [10, 13, 6, 19, 10, 3, 25, 11, 27, 15, 10, 13, 6, 19, 10, 3, 25, 11, 27, 15,
+    10, 13, 6, 19, 10, 3, 25, 11, 27, 15, 10, 13, 6, 19, 10, 3, 25, 11, 27, 15,
+    25, 11, 27, 15, 10, 13, 10, 13, 6, 19, 10, 3, 25, 11, 27, 15, 10, 13, 6, 19, 10,
+    6, 19, 10, 27, 15, 10
+]
 const Embed = () => {
     const token = Cookies.get("crawlid");
     const { toast, showToast, hideToast } = useToast();
@@ -79,9 +118,13 @@ const Embed = () => {
         user_bubble_bg: '', user_bubble_text: '', bubble_radius: 25, bubble_spacing: 15, remove_logo: null,
         window_animation: '', show_window_shadow: true, show_window_bg_img: false,
 
-        whatsapp_number: '', phone_number: '', email: '', contact_icon_bg: '', contact_icon_fg: ''
+        whatsapp_number: '', phone_number: '', email: '', contact_icon_bg: '', contact_icon_fg: '',
+
+        speak_volume: 1, speak_pitch: 1, speak_rate: 1
     })
     const [dragIndex, setDragIndex] = useState(null);
+    const [isPaly, setIsPlay] = useState(false); // Speaking test check;
+    const [sampleText, setSampleText] = useState("Customize your chatbot widget and embed it on your website")
 
 
 
@@ -217,7 +260,9 @@ const Embed = () => {
             user_bubble_bg: '', user_bubble_text: '', bubble_radius: 25, bubble_spacing: 15, remove_logo: true,
             window_animation: '', show_window_shadow: true, show_window_bg_img: false,
 
-            whatsapp_number: '', phone_number: '', email: ''
+            whatsapp_number: '', phone_number: '', email: '',
+
+            speak_volume: 1, speak_pitch: 1, speak_rate: 1
         }
 
         try {
@@ -233,6 +278,30 @@ const Embed = () => {
         }
     }
 
+    const speak = (text) => {
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+
+        utterance.lang = "en-IN";
+        utterance.rate = widgetSettings.speak_rate;
+        utterance.pitch = widgetSettings.speak_pitch;
+        utterance.volume = widgetSettings.speak_volume;
+
+        utterance.onstart = () => {
+            setIsListen(false);
+        };
+
+        utterance.onend = () => {
+            setIsPlay(false);
+        };
+
+        utterance.onerror = (event) => {
+            console.log("error:", event.error);
+        };
+
+        window.speechSynthesis.speak(utterance);
+    }
 
     return (
         <>
@@ -259,44 +328,24 @@ const Embed = () => {
 
                         {/* Tabs */}
                         <section className='mt-5'>
-                            <div className='w-full flex items-center gap-10 border-b border-gray-300 pb-3'>
-                                <div
-                                    onClick={() => setActiveTab('general')}
-                                    className={`embed__tab ${activeTab === "general" && 'active'}`}
-                                >
-                                    <IoSettingsOutline />
-                                    <p>General</p>
-                                </div>
-                                <div
-                                    onClick={() => setActiveTab('launcher')}
-                                    className={`embed__tab ${activeTab === "launcher" && 'active'}`}
-                                >
-                                    <BsStars />
-                                    <p>Launcher</p>
-                                </div>
-                                <div
-                                    onClick={() => setActiveTab('startup-screen')}
-                                    className={`embed__tab ${activeTab === "startup-screen" && 'active'}`}
-                                >
-                                    <RiChatNewFill />
-                                    <p>Startup Screen</p>
-                                </div>
-                                <div
-                                    onClick={() => setActiveTab('chat-window')}
-                                    className={`embed__tab ${activeTab === "chat-window" && 'active'}`}
-                                >
-                                    <IoChatbubbleEllipsesOutline />
-                                    <p>Chat Window</p>
-                                </div>
-                                <div
-                                    onClick={() => setActiveTab('contact-info')}
-                                    className={`embed__tab ${activeTab === "contact-info" && 'active'}`}
-                                >
-                                    <MdConnectWithoutContact />
-                                    <p>Setup Contact</p>
-                                </div>
+                            <div className='w-full flex items-center gap-6 border-b border-gray-300 pb-3'>
+                                {
+                                    TABS.map((t, _) => {
+                                        return (
+                                            <div
+                                                key={t.key}
+                                                onClick={() => setActiveTab(t.key)}
+                                                className={`embed__tab ${activeTab === t.key && 'active'}`}
+                                            >
+                                                <t.icon />
+                                                <p>{t.name}</p>
+                                            </div>
+                                        )
+                                    })
+                                }
                             </div>
                         </section>
+
 
                         {/* Tab Wise Component Section */}
                         <section className=''>
@@ -1379,6 +1428,118 @@ const Embed = () => {
                                             <ChatPreview settings={widgetSettings} />
                                         </div>
                                     </>
+                                )
+                            }
+
+                            {
+                                activeTab === "speak" && (
+                                    <div className='content__card flex flex-col md:flex-row md:items-start gap-4'>
+                                        <div className='w-full flex flex-col gap-3'>
+                                            <div>
+                                                <p className='text-xs font-semibold'>Voice Rate</p>
+                                                <select
+                                                    className='w-full border rounded p-1.5 text-xs mt-1 outline-none'
+                                                    value={widgetSettings.speak_rate}
+                                                    onChange={(e) => {
+                                                        setWidgetSettings({
+                                                            ...widgetSettings,
+                                                            speak_rate: Number(e.target.value)
+                                                        })
+                                                    }}
+                                                >
+                                                    <option value="0.5">Slow</option>
+                                                    <option value="1">Normal</option>
+                                                    <option value="1.5">Fast</option>
+                                                    <option value="2">Very fast</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <p className='text-xs font-semibold'>Voice Pitch</p>
+                                                <select
+                                                    className='w-full border rounded p-1.5 text-xs mt-1 outline-none'
+                                                    value={widgetSettings.speak_pitch}
+                                                    onChange={(e) => {
+                                                        setWidgetSettings({
+                                                            ...widgetSettings,
+                                                            speak_pitch: Number(e.target.value)
+                                                        })
+                                                    }}
+                                                >
+                                                    <option value="0">Very low</option>
+                                                    <option value="0.5">Low</option>
+                                                    <option value="1">Normal</option>
+                                                    <option value="1.5">High</option>
+                                                    <option value="2">Very High</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <p className='text-xs font-semibold'>Volume</p>
+                                                <input
+                                                    type="range"
+                                                    className='custom-range'
+                                                    value={Number(widgetSettings.speak_volume) * 100}
+                                                    min={0}
+                                                    max={100}
+                                                    step={1}
+                                                    title={Number(widgetSettings.speak_volume) * 100}
+                                                    onChange={(e) => {
+                                                        setWidgetSettings({
+                                                            ...widgetSettings,
+                                                            speak_volume: Number(e.target.value) / 100
+                                                        });
+                                                    }}
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div className='w-full flex flex-col justify-center items-center'>
+                                            <div className="flex items-end h-8 gap-1 mt-5">
+                                                {bar.map((bar) => (
+                                                    <span
+                                                        key={bar}
+                                                        className={`w-1 bg-blue-500 rounded-full ${isPaly && "animate-wave"}`}
+                                                        style={{
+                                                            animationDelay: `${bar * 0.1}s`,
+                                                            height: isPaly ? `${bar+3}px` : `${bar}px`
+                                                        }}
+                                                    />
+                                                ))}
+                                            </div>
+                                            <div className='w-full flex items-stretch text-xs mt-4 gap-3'>
+                                                <div className='w-[80%]'>
+                                                    <p className='font-semibold'>Sample Text</p>
+                                                    <textarea
+                                                        rows={3}
+                                                        className='border outline-none rounded w-full text-xs p-3 mt-1'
+                                                        value={sampleText}
+                                                        onChange={(e) => {
+                                                            setSampleText(e.target.value)
+                                                        }}
+                                                    ></textarea>
+                                                </div>
+                                                <div className='w-[20%] flex flex-col gap-1 mt-4'>
+                                                    <button
+                                                        className='bg-blue-400 text-white rounded px-1 h-full cursor-pointer'
+                                                        onClick={() => {
+                                                            speak(sampleText);
+                                                            setIsPlay(true);
+                                                        }}
+                                                    >
+                                                        <FaPlay className='inline mr-1' />Start
+                                                    </button>
+                                                    <button
+                                                        className='bg-red-400 text-white rounded px-1 h-full cursor-pointer'
+                                                        onClick={() => {
+                                                            window.speechSynthesis.cancel();
+                                                            setIsPlay(false);
+                                                        }}
+                                                    >
+                                                        <FaStop className='inline mr-1' /> Stop
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 )
                             }
                         </section>

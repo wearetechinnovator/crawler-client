@@ -15,7 +15,7 @@ import { useSelector } from 'react-redux';
 import DynamicForm from './DynamicForm';
 import DynamicInfoTable from './DynamicInfoTable';
 import { motion } from "motion/react"
-import { isBase64 } from '@/helper/isBase64';
+import { isBase64 } from '@/helper/validators';
 import { getSetting } from '@/api/widget';
 import { chatIcons, sendIcons } from '@/helper/chatIcons';
 import { BRAND_NAME } from '@/helper/constants';
@@ -169,9 +169,9 @@ const Chat = () => {
         const utterance = new SpeechSynthesisUtterance(text);
 
         utterance.lang = "en-IN";
-        utterance.rate = 1;
-        utterance.pitch = 1;
-        utterance.volume = 1;
+        utterance.rate = settings?.speak_rate || 1;
+        utterance.pitch = settings?.speak_pitch || 1;
+        utterance.volume = settings?.speak_volume || 1;
 
         utterance.onstart = () => {
             setIsListen(false);
@@ -251,8 +251,8 @@ const Chat = () => {
         };
 
         recognition.onend = async () => {
-            if (recognitionRef.current === recognition && isListen === true ) {
-                const check = window.confirm("Do you continue chat", );
+            if (recognitionRef.current === recognition && isListen === true) {
+                const check = window.confirm("Do you continue chat",);
 
                 if (check) {
                     recognitionRef.current.start();
@@ -740,7 +740,7 @@ const Chat = () => {
         for (let i = 0; i < message.length; i++) {
             current += message[i];
 
-            if(stopTypingRef.current) break;
+            if (stopTypingRef.current) break;
 
             setChats((pv) => {
                 const updated = [...pv];

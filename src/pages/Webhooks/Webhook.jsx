@@ -24,6 +24,7 @@ import Toast from '@/components/Toast';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { motion } from "motion/react"
 import { delHook, getAllHook, getLogs, getReport } from '@/api/webhook';
+import { TbWebhookOff } from 'react-icons/tb';
 
 
 
@@ -307,6 +308,7 @@ const Webhook = () => {
                                 className='w-full md:w-[40%] rounded-lg border border-gray-100 bg-white shadow-md p-4'>
                                 <div className='w-full'>
                                     <h1 className='text-sm font-semibold'>All Webhooks</h1>
+
                                     <div className='relative'>
                                         <LuSearch className='absolute left-1.5 top-4 text-gray-400' />
                                         <input
@@ -377,6 +379,15 @@ const Webhook = () => {
                                         ))
                                     }
                                 </div>
+
+                                {
+                                    filterWebHook.length === 0 && (
+                                        <div className='w-full h-25 flex flex-col items-center justify-center gap-2 text-gray-400'>
+                                            <TbWebhookOff size={35} />
+                                            <p className='text-xs'>No webhook yet</p>
+                                        </div>
+                                    )
+                                }
                             </motion.div>
 
                             {/* Recent Deliveries */}
@@ -391,13 +402,13 @@ const Webhook = () => {
                                 <div className='w-full flex item-center justify-between'>
                                     <h1 className='text-sm font-semibold'>Recent Deliveries</h1>
                                     <div className='flex items-center gap-2'>
-                                        <button
+                                        {/* <button
                                             onClick={null}
                                             className='bg-blue-50 hover:bg-blue-100 border border-blue-100 rounded text-blue-600 px-3 py-1.5 text-xs font-bold cursor-pointer flex items-center gap-1.5'
                                         >
                                             View All Logs
-                                        </button>
-                                        <Popover >
+                                        </button> */}
+                                        {/* <Popover >
                                             <PopoverTrigger asChild>
                                                 <button
                                                     onClick={null}
@@ -429,7 +440,7 @@ const Webhook = () => {
                                                     </div>
                                                 </div>
                                             </PopoverContent>
-                                        </Popover>
+                                        </Popover> */}
                                     </div>
                                 </div>
 

@@ -284,6 +284,7 @@ const Dashboard = () => {
 
 
 	const closeBanner = () => {
+		console.log(dataSourceBanner);
 		localStorage.setItem("add_data_source_banner", "hide");
 		setDataSourceBanner(false);
 	};
@@ -426,7 +427,7 @@ const Dashboard = () => {
 													<div className='min-w-7.5 h-7.5 rounded-md bg-gray-100 grid place-items-center'>
 														{i + 1}
 													</div>
-													<p className='w-full border-b pb-2 max-w-150 truncate'>{pq._id}</p>
+													<p className='w-full border-b pb-2 max-w-150 truncate'>{pq.question}</p>
 													<div className='w-7.5 h-7.5 '>
 														{pq.count}
 													</div>

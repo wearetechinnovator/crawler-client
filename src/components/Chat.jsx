@@ -71,8 +71,8 @@ const Chat = () => {
 
 
 
-    // ========================= [Dynamic Style here] ====================
-    // ===================================================================
+    // ========================= [Dynamic Style here] ======================
+    // =====================================================================
     const [chatIconPreviewCls, setChatIconPreviewCls] = useState({
         position: 'fixed',
         right: '30px',
@@ -106,7 +106,8 @@ const Chat = () => {
         overflow: "hidden",
         backgroundImage: ' url("/chat_bg.jpeg")',
         backgroundSize: 'cover',
-        backgroundRepeat: 'no - repeat'
+        backgroundRepeat: 'no - repeat',
+        zIndex: '9999999'
     })
 
     const [launcherIconCls, setLauncherIconCls] = useState({
@@ -937,7 +938,7 @@ const Chat = () => {
                         </div>
 
                         {/* Chat Type */}
-                        {
+                        {/* {
                             chatType === null && (
                                 <div className='w-full h-full flex items-center justify-center flex-col gap-3 px-6 -mt-11'>
                                     <div className='chat__type__card' onClick={() => {
@@ -965,7 +966,7 @@ const Chat = () => {
                                     </div>
                                 </div>
                             )
-                        }
+                        } */}
 
                         {/* Chat Body */}
                         <div style={chatBody} ref={chatBodyRef}>
@@ -1022,7 +1023,7 @@ const Chat = () => {
                         {/* ================ [Chat Footer Based on Chat Type] ============= */}
                         {/* =============================================================== */}
                         {
-                            chatType === "chat" && (
+                            true && (
                                 <>
                                     {/* Suggest Buttons */}
                                     <div className='w-full flex items-center justify-end gap-1 flex-wrap absolute bottom-19 right-2 text-[12px]'>
@@ -1076,7 +1077,7 @@ const Chat = () => {
                                 </>
                             )
                         }
-                        {
+                        {/* {
                             chatType === "voice" && (
                                 <div>
                                     <div className="chat__footer">
@@ -1108,7 +1109,7 @@ const Chat = () => {
                                     </div>
                                 </div>
                             )
-                        }
+                        } */}
                     </motion.div>
                 )
             }

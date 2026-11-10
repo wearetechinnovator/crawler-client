@@ -172,8 +172,8 @@ const PropertiesList = () => {
 
                         <button
                             onClick={() => navigate("/properties")}
-                            className='text-blue-500 cursor-pointer mt-1 w-full p-2 py-3 text-xs text-blue flex items-center gap-1 justify-center border-t border-gray-300'>
-                            <BsFillGridFill />
+                            className='text-blue-500 cursor-pointer mt-1 w-full p-2 py-3 text-xs text-blue flex items-center gap-1 justify-center border-t border-gray-300 z-50'>
+                            <BsFillGridFill /> 
                             <span>View all Properties</span>
                         </button>
                     </motion.div>

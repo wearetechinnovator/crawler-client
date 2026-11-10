@@ -16,26 +16,11 @@ const Webhook = React.lazy(() => import("./pages/Webhooks/Webhook"));
 const AddWebhook = React.lazy(() => import("./pages/Webhooks/AddWebhook"));
 const Conversation = React.lazy(() => import("./pages/Conversation/Conversation"));
 const DataSource = React.lazy(() => import("./pages/DataSource/DataSource"));
+const NotFound = React.lazy(() => import("./pages/Notfound"));
 
 
 
 function App() {
-  // const [darkMode, setDarkMode] = useState(() => {
-  //   const saved = localStorage.getItem('darkMode');
-  //   return saved !== null ? JSON.parse(saved) : true;
-  // });
-  const [darkMode, setDarkMode] = useState(false)
-
-  useEffect(() => {
-    localStorage.setItem('darkMode', JSON.stringify(darkMode));
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [darkMode]);
-
-
   return (
     <Suspense fallback={<div className="grid place-items-center w-full min-h-screen">
       <div className="flex flex-row gap-2">
@@ -51,11 +36,9 @@ function App() {
           <Route path="/signup" element={<SignUp />} />
         </Route>
 
-
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/profile" element={<Profile />} />
-
 
           <Route path="/create-property" element={<CreateProperty />} />
           <Route path="/properties" element={<PropertiesView />} />
@@ -70,6 +53,8 @@ function App() {
           <Route path="/data-source" element={<DataSource />} />
           <Route path="/data-source/verification" element={<VerificationMethod />} />
         </Route>
+        
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>
   )

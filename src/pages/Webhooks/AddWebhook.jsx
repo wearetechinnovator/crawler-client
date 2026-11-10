@@ -882,11 +882,11 @@ const AddWebhook = ({ mode }) => {
                                 </p>
                             </div>
                             <div className='flex items-center justify-end  mt-3 gap-4'>
-                                <button onClick={() => setPayloadDialog(true)}
+                                {/* <button onClick={() => setPayloadDialog(true)}
                                     className='bg-blue-50 border-blue-500 rounded text-xs border px-1.5 py-1 text-blue-500 font-semibold cursor-pointer'>
                                     <FaCode className='inline-block mr-1 -mt-0.5' />
                                     Generate Data Capture Code
-                                </button>
+                                </button> */}
                                 {
                                     data.payload_format === "json" && (
                                         <div

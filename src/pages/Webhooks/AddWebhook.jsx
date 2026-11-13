@@ -300,7 +300,7 @@ const AddWebhook = ({ mode }) => {
             return false;
         }
 
-        if(data.is_mapped && (!userRawPayload || !userStructurePayload)){
+        if (data.is_mapped && (!userRawPayload || !userStructurePayload)) {
             showToast({ message: "Please map your json", type: 'error' });
             return false;
         }
@@ -1227,20 +1227,20 @@ const AddWebhook = ({ mode }) => {
                         </section>
 
                         {/* Save section */}
-                        <section className='section__card flex items-center justify-between'>
-                            <button
-                                className='text-xs px-3 py-2 rounded bg-teal-400 hover:bg-teal-300 text-white cursor-pointer'
-                                onClick={() => navigate(-1)}
-                            >
-                                <IoArrowBackOutline className='inline mr-1' size={16} />
-                                Back
-                            </button>
+                        <section className='section__card flex items-center justify-end'>
                             <div className='flex items-center gap-4'>
-                                <button
+                                {/* <button
                                     className='text-xs px-3 py-2 rounded bg-blue-500 hover:bg-blue-400 text-white cursor-pointer'
                                 >
                                     <AiOutlineReload className='inline mr-1' size={16} />
                                     Test Webhook
+                                </button> */}
+                                <button
+                                    className='text-xs px-3 py-2 rounded bg-teal-400 hover:bg-teal-300 text-white cursor-pointer'
+                                    onClick={() => navigate(-1)}
+                                >
+                                    <IoArrowBackOutline className='inline mr-1' size={16} />
+                                    Back
                                 </button>
                                 <button
                                     className='flex items-center gap-1 text-xs px-3 py-2 rounded bg-green-400 hover:bg-green-300 text-white cursor-pointer'

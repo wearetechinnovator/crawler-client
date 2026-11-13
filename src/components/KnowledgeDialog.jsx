@@ -219,7 +219,7 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
     return (
         <div onClick={colseDialog} className='w-full h-full bg-[#00000027] z-99999 absolute top-0 flex items-center justify-center backdrop-blur-[2px]' >
             <motion.div
-                className='rounded-lg bg-white w-[60%] p-6 relative'
+                className='rounded-lg bg-white w-[90%] lg:w-[60%] p-6 relative'
                 initial={{ y: -100 }}
                 animate={{ y: 0 }}
                 transition={{

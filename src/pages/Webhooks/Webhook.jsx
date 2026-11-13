@@ -49,6 +49,7 @@ const Webhook = () => {
         successPercentage: 0,
         failPercentage: 0
     });
+    const [webhookSearchInput, setWebhookSearchInput] = useState('');
 
 
 
@@ -104,6 +105,7 @@ const Webhook = () => {
         })()
     }, [])
 
+
     // Get Reports
     useEffect(() => {
         (async () => {
@@ -136,6 +138,7 @@ const Webhook = () => {
             setWebhooks(pv => {
                 return pv.filter(w => w._id !== hookId)
             })
+            
             setFilterWebHook(pv => {
                 return pv.filter(w => w._id !== hookId)
             })
@@ -295,8 +298,8 @@ const Webhook = () => {
                             </motion.div>
                         </section>
 
-                        {/* ===============[WebhookList & Recent delivery]========== */}
-                        {/* ======================================================== */}
+                        {/* ===============[Webhook List & Recent delivery]========== */}
+                        {/* ========================================================= */}
                         <section className='w-full flex flex-col gap-4 md:flex-row'>
                             <motion.div
                                 initial={{ x: -30, opacity: 0 }}
@@ -309,14 +312,23 @@ const Webhook = () => {
                                 <div className='w-full'>
                                     <h1 className='text-sm font-semibold'>All Webhooks</h1>
 
-                                    <div className='relative'>
-                                        <LuSearch className='absolute left-1.5 top-4 text-gray-400' />
-                                        <input
-                                            type="text" placeholder="Search webhooks..."
-                                            className='webhook__search_input'
-                                            onChange={searchWebHook}
-                                        />
-                                    </div>
+                                    {
+                                        (filterWebHook.length > 0 || webhookSearchInput) && (
+                                            <div className='relative'>
+                                                <LuSearch className='absolute left-1.5 top-4 text-gray-400' />
+                                                <input
+                                                    type="text" placeholder="Search webhooks..."
+                                                    className='webhook__search_input'
+                                                    value={webhookSearchInput}
+                                                    onChange={(e) => {
+                                                        searchWebHook(e);
+                                                        setWebhookSearchInput(e.target.value);
+                                                    }}
+
+                                                />
+                                            </div>
+                                        )
+                                    }
                                 </div>
 
                                 {/* Webhook list */}

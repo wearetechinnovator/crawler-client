@@ -181,7 +181,7 @@ const DataSource = () => {
                                         <h1 className="text-xl font-bold text-on-surface tracking-tight font-sans">
                                             Data Source
                                         </h1>
-                                        <div className=' w-6.5 h-6.5 bg-blue-50 p-1 flex items-center justify-center rounded'>
+                                        <div className='w-6.5 h-6.5 bg-blue-50 p-1 flex items-center justify-center rounded'>
                                             <BsDatabaseUp className='text-blue-500' size={20} />
                                         </div>
                                     </div>
@@ -191,7 +191,7 @@ const DataSource = () => {
                                 </div>
                                 <button
                                     onClick={() => setKnowledgeDialog(true)}
-                                    className='bg-blue-600 hover:bg-blue-500 rounded text-white px-3 py-1.5 text-xs font-bold cursor-pointer flex items-center gap-1.5'>
+                                    className='bg-blue-600 hover:bg-blue-500 rounded text-white px-3 py-1.5 text-xs font-bold cursor-pointer flex items-center gap-1.5 w-37.5'>
                                     <IoMdAdd className='inline' size={20} />
                                     Add Knowledge
                                 </button>

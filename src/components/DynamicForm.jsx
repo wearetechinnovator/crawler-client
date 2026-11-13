@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
 import Select from "react-select";
-import Cookies from "js-cookie";
 
-const DynamicForm = ({ data, onSubmit }) => {
-    const token = Cookies.get("crawlid");
-
+const DynamicForm = ({ data, onSubmit, apiKey }) => {
     const [fields, setFields] = useState([]);
     const [formData, setFormData] = useState({});
     const [loading, setLoading] = useState(false);
@@ -461,8 +458,8 @@ const DynamicForm = ({ data, onSubmit }) => {
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                    token,
-                    hook: data,
+                    apiKey,
+                    hookId: data?._id,
                     result: payload,
                 }),
             });

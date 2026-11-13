@@ -100,7 +100,7 @@ const Embed = () => {
     const property = useSelector((state) => state.property.properties.find(
         (p) => p._id.toString() === propertyId.toString()
     ));
-    const jsSnippet = `<script src="http://localhost:5173/widget.js" data-key="${publicKey}"></script>`;
+    const jsSnippet = `<script src="${import.meta.env.VITE_WIDGET_DOMAIN}/widget.js" data-key="${publicKey}"></script>`;
     const [activeTab, setActiveTab] = useState('launcher');
 
 

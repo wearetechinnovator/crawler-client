@@ -996,6 +996,7 @@ const Chat = () => {
                                                 } else {
                                                     return <DynamicForm
                                                         data={c.chat || []}
+                                                        apiKey={property?.public_key}
                                                         onSubmit={(data) => {
                                                             const { msg, payload } = data;
                                                             typeMessage(msg);

@@ -338,7 +338,7 @@ const Dashboard = () => {
 								Icon={HiOutlineChatBubbleLeftRight}
 								score={report.conversation}
 								shade={"blue"}
-								title={"Total Conversation"}
+								title={"Total Conversations"}
 							// subtitle={"18% this week"}
 							/>
 							<DashboardReportCard
@@ -362,7 +362,7 @@ const Dashboard = () => {
 					<section className='w-full'>
 						<div className='w-[full] flex flex-col md:flex-row items-stretch gap-3'>
 							<div className="content__card flex-2 min-h-62.5">
-								<h1 className='font-semibold mb-5'>Conversation Trend</h1>
+								<h1 className='font-semibold mb-5'>Conversations by Property</h1>
 								{
 									conversationLineChart.length > 0 ? (
 										<LineChart
@@ -410,7 +410,7 @@ const Dashboard = () => {
 										<div className='h-full w-full flex flex-col items-center justify-center text-gray-500 gap-1 -mt-10'>
 											<PiChartLine size={30} />
 											<p className='text-xs'>
-												There isn’t enough conversation data to show trends yet.
+												There isn’t enough conversation data to compare properties yet.
 											</p>
 										</div>
 									)

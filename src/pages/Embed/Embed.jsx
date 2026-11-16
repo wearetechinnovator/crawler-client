@@ -78,11 +78,11 @@ const TABS = [
         name: "Setup Contact",
         icon: MdConnectWithoutContact
     },
-    {
-        key: "speak",
-        name: "Speak Setting",
-        icon: HiSpeakerWave
-    }
+    // {
+    //     key: "speak",
+    //     name: "Speak Setting",
+    //     icon: HiSpeakerWave
+    // }
 ]
 const bar = [10, 13, 6, 19, 10, 3, 25, 11, 27, 15, 10, 13, 6, 19, 10, 3, 25, 11, 27, 15,
     10, 13, 6, 19, 10, 3, 25, 11, 27, 15, 10, 13, 6, 19, 10, 3, 25, 11, 27, 15,
@@ -345,7 +345,6 @@ const Embed = () => {
                                 }
                             </div>
                         </section>
-
 
                         {/* Tab Wise Component Section */}
                         <section className=''>
@@ -1431,7 +1430,7 @@ const Embed = () => {
                                 )
                             }
 
-                            {
+                            {/* {
                                 activeTab === "speak" && (
                                     <div className='content__card flex flex-col md:flex-row md:items-start gap-4'>
                                         <div className='w-full flex flex-col gap-3'>
@@ -1541,7 +1540,7 @@ const Embed = () => {
                                         </div>
                                     </div>
                                 )
-                            }
+                            } */}
                         </section>
 
                         <div className='w-full bg-white p-3 rounded mt-4 right-2 text-end text-xs shadow border'>

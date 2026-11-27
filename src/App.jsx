@@ -1,5 +1,5 @@
 import { Routes, Route } from "react-router-dom";
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { Suspense } from 'react';
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicRoute from "./components/PublicRoute";
 const SignIn = React.lazy(() => import("./pages/Auth/SignIn"));
@@ -17,47 +17,49 @@ const AddWebhook = React.lazy(() => import("./pages/Webhooks/AddWebhook"));
 const Conversation = React.lazy(() => import("./pages/Conversation/Conversation"));
 const DataSource = React.lazy(() => import("./pages/DataSource/DataSource"));
 const NotFound = React.lazy(() => import("./pages/Notfound"));
+const Agent = React.lazy(() => import("./pages/Agents/Agent"));
 
 
 
 function App() {
-  return (
-    <Suspense fallback={<div className="grid place-items-center w-full min-h-screen">
-      <div className="flex flex-row gap-2">
-        <div className="w-4 h-4 rounded-full bg-blue-700 animate-bounce"></div>
-        <div className="w-4 h-4 rounded-full bg-blue-700 animate-bounce [animation-delay:-.3s]"></div>
-        <div className="w-4 h-4 rounded-full bg-blue-700 animate-bounce [animation-delay:-.5s]"></div>
-      </div>
-    </div>}>
-      <Routes>
-        <Route element={<PublicRoute />}>
-          <Route path="/" element={<SignIn />} />
-          <Route path="/signin" element={<SignIn />} />
-          <Route path="/signup" element={<SignUp />} />
-        </Route>
+	return (
+		<Suspense fallback={<div className="grid place-items-center w-full min-h-screen">
+			<div className="flex flex-row gap-2">
+				<div className="w-4 h-4 rounded-full bg-blue-700 animate-bounce"></div>
+				<div className="w-4 h-4 rounded-full bg-blue-700 animate-bounce [animation-delay:-.3s]"></div>
+				<div className="w-4 h-4 rounded-full bg-blue-700 animate-bounce [animation-delay:-.5s]"></div>
+			</div>
+		</div>}>
+			<Routes>
+				<Route element={<PublicRoute />}>
+					<Route path="/" element={<SignIn />} />
+					<Route path="/signin" element={<SignIn />} />
+					<Route path="/signup" element={<SignUp />} />
+				</Route>
 
-        <Route element={<ProtectedRoute />}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/profile" element={<Profile />} />
+				<Route element={<ProtectedRoute />}>
+					<Route path="/dashboard" element={<Dashboard />} />
+					<Route path="/profile" element={<Profile />} />
 
-          <Route path="/create-property" element={<CreateProperty />} />
-          <Route path="/properties" element={<PropertiesView />} />
-          <Route path="/property-setting/:id" element={<PropertySetting />} />
+					<Route path="/create-property" element={<CreateProperty />} />
+					<Route path="/properties" element={<PropertiesView />} />
+					<Route path="/property-setting/:id" element={<PropertySetting />} />
 
-          <Route path="/embed-bot" element={<Embed />} />
-          <Route path="/webhooks" element={<Webhook />} />
-          <Route path="/webhook-add" element={<AddWebhook />} />
-          <Route path="/webhook-edit/:id" element={<AddWebhook mode='edit' />} />
-          <Route path="/crawl" element={<ConsoleStreamView />} />
-          <Route path="/conversation" element={<Conversation />} />
-          <Route path="/data-source" element={<DataSource />} />
-          <Route path="/data-source/verification" element={<VerificationMethod />} />
-        </Route>
-        
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </Suspense>
-  )
+					<Route path="/embed-bot" element={<Embed />} />
+					<Route path="/webhooks" element={<Webhook />} />
+					<Route path="/webhook-add" element={<AddWebhook />} />
+					<Route path="/webhook-edit/:id" element={<AddWebhook mode='edit' />} />
+					<Route path="/crawl" element={<ConsoleStreamView />} />
+					<Route path="/conversation" element={<Conversation />} />
+					<Route path="/data-source" element={<DataSource />} />
+					<Route path="/data-source/verification" element={<VerificationMethod />} />
+					<Route path="/agent" element={<Agent />} />
+				</Route>
+
+				<Route path="*" element={<NotFound />} />
+			</Routes>
+		</Suspense>
+	)
 }
 
 export default App;

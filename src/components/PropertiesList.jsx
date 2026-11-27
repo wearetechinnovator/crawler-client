@@ -97,7 +97,6 @@ const PropertiesList = () => {
         setFilterProperties(searchResult);
     }
 
-
     const switchProperty = async (pData) => {
         const URL = `${import.meta.env.VITE_API_URL}/api/v1/users/switch-property`;
         const req = await fetch(URL, {

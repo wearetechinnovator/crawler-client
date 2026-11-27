@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import Chat from './Chat';
 import Cookies from 'js-cookie';
 import { ImEmbed } from "react-icons/im";
-import { MdSpaceDashboard } from "react-icons/md";
+import { MdOutlineSupportAgent, MdSpaceDashboard } from "react-icons/md";
 import { TbWorld } from "react-icons/tb";
 import { LuLink } from "react-icons/lu";
 import { HiOutlineChatBubbleLeftRight } from "react-icons/hi2";
@@ -27,6 +27,7 @@ const Sidebar = ({ activeTab }) => {
 		{ id: 'embed', label: 'Widgets', icon: ImEmbed, link: '/embed-bot' },
 		{ id: 'conversation', label: 'Conversation', icon: HiOutlineChatBubbleLeftRight, link: '/conversation' },
 		{ id: 'webhooks', label: 'Webhooks', icon: LuLink, link: '/webhooks' },
+		{ id: 'agent', label: 'Agent', icon: MdOutlineSupportAgent, link: '/agent' },
 	];
 
 

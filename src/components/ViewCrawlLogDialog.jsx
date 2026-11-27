@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { motion } from "motion/react";
 import { IoClose } from 'react-icons/io5';
 import moment from 'moment/moment';

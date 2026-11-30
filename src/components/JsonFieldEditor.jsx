@@ -230,7 +230,7 @@ function LeafRow({ path, value, depth, sets, presets, tag, onCommit }) {
 	const indent = 10 + depth * 16;
 
 	return (
-		<div className="border-t border-slate-800/60 hover:bg-white/[0.02]">
+		<div className="border-t border-slate-800/60 hover:bg-white/2">
 			<div className="flex items-center gap-2 px-2.5 py-1.5" style={{ paddingLeft: indent }}>
 				<span
 					className={
@@ -322,7 +322,7 @@ function RawEditRow({ path, value, depth, onApply, onCancel }) {
 				value={text}
 				onChange={(e) => setText(e.target.value)}
 				spellCheck={false}
-				className="w-full min-h-[90px] bg-slate-950 border border-slate-800 text-slate-100 text-xs font-mono rounded-md px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400/30 focus:border-amber-500/50"
+				className="w-full min-h-22.5 bg-slate-950 border border-slate-800 text-slate-100 text-xs font-mono rounded-md px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400/30 focus:border-amber-500/50"
 			/>
 			{err && <p className="text-red-400 text-xs mt-1">{err}</p>}
 			<div className="flex gap-2 mt-2">
@@ -596,7 +596,7 @@ export default function JsonFieldEditor({ userFields }) {
 					</div>
 				</div>
 				<div className="p-3.5">
-					<pre className="bg-slate-950 border border-slate-800 rounded-md p-3 text-xs leading-relaxed whitespace-pre-wrap break-words max-h-[640px] overflow-auto font-mono m-0">
+					<pre className="bg-slate-950 border border-slate-800 rounded-md p-3 text-xs leading-relaxed whitespace-pre-wrap wrap-break-word max-h-160 overflow-auto font-mono m-0">
 						{outputText !== null ? highlightJSON(outputText) : "// nothing loaded yet"}
 					</pre>
 				</div>

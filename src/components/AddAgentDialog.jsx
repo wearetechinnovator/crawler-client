@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from "motion/react";
 import { IoClose } from 'react-icons/io5';
 import useToast from '@/hooks/useToast';
@@ -12,9 +12,14 @@ const AddAgentDialog = ({ data, getData, open, setOpen, }) => {
     const [loading, setLoading] = useState(false);
     const { toast, showToast, hideToast } = useToast();
     const [formData, setFormDta] = useState({
-        name: '', email: '', phone: '', password: '', address: ''
+        name: '', email: '', phone: '', password: '', address: '', status: 'true'
     })
 
+
+    useEffect(() => {
+        if (!data) return;
+        setFormDta(data);
+    }, [data])
 
     const colseDialog = () => {
         setOpen(false);
@@ -67,21 +72,58 @@ const AddAgentDialog = ({ data, getData, open, setOpen, }) => {
                 });
             }
 
-            showToast({
-                message: res.msg,
-                type: 'success'
-            });
+            showToast({ message: res.msg, type: 'success' });
 
             getData(res.data);
             resetData();
-
         } catch (err) {
-            console.log(err)
-            showToast({
+            return showToast({
                 message: "Something went wrong, data not fetch",
                 type: 'error'
             });
-            return;
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const handleUpdate = async () => {
+        if (!formData.name) {
+            return showToast({ message: "Please enter agent name", type: 'error' });
+        }
+
+        if (!formData.email) {
+            return showToast({ message: "Please enter agent email", type: 'error' });
+        }
+
+        if (!formData.phone) {
+            return showToast({ message: "Please enter agent phone", type: 'error' });
+        }
+
+        try {
+            setLoading(true);
+            const url = `${import.meta.env.VITE_API_URL}/api/v1/agent`;
+            const req = await fetch(url, {
+                method: 'PATCH',
+                headers: {
+                    "Content-Type": 'application/json'
+                },
+                body: JSON.stringify({ ...formData, propertyId, token, id: data._id })
+            })
+            const res = await req.json()
+            if (req.status !== 200) {
+                return showToast({
+                    message: res.err,
+                    type: 'error'
+                });
+            }
+
+            showToast({ message: res.msg, type: 'success' });
+            getData(res.data, true);
+        } catch (err) {
+            return showToast({
+                message: "Something went wrong, data not fetch",
+                type: 'error'
+            });
         } finally {
             setLoading(false)
         }
@@ -89,7 +131,7 @@ const AddAgentDialog = ({ data, getData, open, setOpen, }) => {
 
     const resetData = () => {
         setFormDta({
-            name: '', email: '', phone: '', password: '', address: ''
+            name: '', email: '', phone: '', password: '', address: '', status: 'true'
         })
     }
 
@@ -142,14 +184,30 @@ const AddAgentDialog = ({ data, getData, open, setOpen, }) => {
                                 onChange={(e) => setFormDta({ ...formData, phone: e.target.value })}
                             />
                         </div>
-                        <div>
-                            <p className='text-xs font-semibold'>Password *</p>
-                            <input type="password"
-                                className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
-                                value={formData.password}
-                                onChange={(e) => setFormDta({ ...formData, password: e.target.value })}
-                            />
-                        </div>
+                        {
+                            !data ? (
+                                <div>
+                                    <p className='text-xs font-semibold'>Password *</p>
+                                    <input type="password"
+                                        className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
+                                        value={formData.password}
+                                        onChange={(e) => setFormDta({ ...formData, password: e.target.value })}
+                                    />
+                                </div>
+                            ):(
+                                <div>
+                                    <p className='text-xs font-semibold'>Status</p>
+                                    <select
+                                        className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
+                                        value={formData.status}
+                                        onChange={(e) => setFormDta({ ...formData, status: e.target.value })}
+                                    >
+                                        <option value="true">Active</option>
+                                        <option value="false">Inactive</option>
+                                    </select>
+                                </div>
+                            )
+                        }
                     </div>
                     <div className='mt-3'>
                         <p className='text-xs font-semibold'>Address</p>
@@ -167,7 +225,7 @@ const AddAgentDialog = ({ data, getData, open, setOpen, }) => {
                             Close
                         </button>
                         <button
-                            onClick={handleSubmit}
+                            onClick={data ? handleUpdate : handleSubmit}
                             className='px-2.5 py-1.5 text-white rounded bg-blue-600 cursor-pointer'>
                             Save
                         </button>

@@ -30,9 +30,9 @@ const MySwitch = ({ onChange, value, size = 'md' }) => {
 
     return (
         <div
-            className={`
-                w-${switchBodySize.w} h-${switchBodySize.h} rounded-xl  flex items-center cursor-pointer transition
+            className={`w-${switchBodySize.w} h-${switchBodySize.h} 
                 ${isTrue ? 'justify-end bg-blue-500' : 'justify-start bg-gray-300'}
+                rounded-xl  flex items-center cursor-pointer transition
                 group
             `}
             onClick={() => {
@@ -40,11 +40,11 @@ const MySwitch = ({ onChange, value, size = 'md' }) => {
                 setIsTrue(!isTrue)
             }}
         >
-            <div className={`
+            <div className={` 
                 w-${togglerSize.w} h-${togglerSize.h} border-2 rounded-full bg-white
                 ${isTrue ? 'border-blue-500' : 'border-gray-300'}
                 group-active:w-5
-            `}></div>
+            `} />
         </div>
     )
 }

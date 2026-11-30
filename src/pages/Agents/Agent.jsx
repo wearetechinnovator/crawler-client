@@ -13,7 +13,6 @@ import { HiOutlinePencilAlt } from "react-icons/hi";
 import ConfirmDialog from '@/components/ConfirmDialog';
 
 
-
 const Agent = () => {
     const token = Cookies.get('crawlid');
     const [addAgentDialog, setAgentDialog] = useState(false);
@@ -23,6 +22,7 @@ const Agent = () => {
     const [data, setData] = useState([]);
     const [confirmDialog, setConfirmDialog] = useState(false);
     const [selectedId, setSelectedId] = useState(null);
+    const [editedData, setEditedData] = useState(null);
 
 
     // Get agent list
@@ -48,7 +48,6 @@ const Agent = () => {
             }
         })()
     }, [])
-
 
     const handleDeleteAgent = async () => {
         try {
@@ -78,11 +77,16 @@ const Agent = () => {
         <div className="h-screen w-full bg-background text-on-background flex fixed">
             <AddAgentDialog
                 open={addAgentDialog}
+                data={editedData}
                 setOpen={() => {
                     setAgentDialog(false);
+                    setEditedData(null)
                 }}
-                getData={(d) => {
-                    setData([d, ...data])
+                getData={(d, isUpdate) => {
+                    if (!isUpdate) setData([d, ...data]);
+                    else {
+                        setData(pv => (pv.map(p => (p._id === d._id ? { ...d } : { ...p }))))
+                    }
                 }}
             />
 
@@ -160,13 +164,10 @@ const Agent = () => {
                                                     <td>{d.address || "--"}</td>
                                                     <td>
                                                         {
-                                                            d.type === "website" ? (
-                                                                <span className='capitalize badge badge-green'>
-                                                                    {d.is_verified === true ? "Verified" : "Failed"}
-                                                                </span>
-                                                            ) : ("--")
+                                                            <span className='capitalize badge badge-green'>
+                                                                {d.status === true ? "Active" : "Inactive"}
+                                                            </span>
                                                         }
-
                                                     </td>
                                                     <td align='right'>
                                                         <div className='w-full flex items-center justify-end gap-2'>
@@ -174,7 +175,7 @@ const Agent = () => {
                                                                 title='Edit'
                                                                 className='cursor-pointer w-6.25 h-6.25 rounded bg-blue-500 hover:bg-blue-400 text-white flex items-center justify-center'
                                                                 onClick={() => {
-                                                                    setSelectedId(d._id);
+                                                                    setEditedData(d)
                                                                     setAgentDialog(true);
                                                                 }}
                                                             >
@@ -199,7 +200,6 @@ const Agent = () => {
                                 </tbody>
                             </table>
                         </div>
-
                     </motion.section>
                 </main>
             </div>

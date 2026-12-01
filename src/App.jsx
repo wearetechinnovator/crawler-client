@@ -19,6 +19,10 @@ const DataSource = React.lazy(() => import("./pages/DataSource/DataSource"));
 const NotFound = React.lazy(() => import("./pages/Notfound"));
 const Agent = React.lazy(() => import("./pages/Agents/Agent"));
 
+// Agent Pages;
+const AgentDashboard = React.lazy(() => import("./pages/Agents/Dashboard/Dashboard"));
+const AgentLogin = React.lazy(() => import("./pages/Agents/Auth/Login"));
+const AgentProfile = React.lazy(()=>import("./pages/Agents/Auth/Profile"));
 
 
 function App() {
@@ -54,6 +58,12 @@ function App() {
 					<Route path="/data-source" element={<DataSource />} />
 					<Route path="/data-source/verification" element={<VerificationMethod />} />
 					<Route path="/agent" element={<Agent />} />
+				</Route>
+
+				<Route path="agent">
+					<Route index element={<AgentDashboard />} />
+					<Route path="login" element={<AgentLogin/>}/>
+					<Route path="profile" element={<AgentProfile />} />
 				</Route>
 
 				<Route path="*" element={<NotFound />} />

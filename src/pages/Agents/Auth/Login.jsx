@@ -6,6 +6,7 @@ import Loader from '@/components/Loading';
 import { BRAND_NAME } from '@/helper/constants';
 import { MdEmail, MdLock } from 'react-icons/md';
 import Cookies from 'js-cookie';
+import { io } from "socket.io-client";
 
 
 
@@ -42,10 +43,27 @@ const SignIn = () => {
 				showToast({ message: res.err, type: 'error' })
 				return
 			}
+			
+			Cookies.set("agent_token", res.data.token);
+			
+			console.log(res.agent);
+			const socket = io(import.meta.env.VITE_API_URL, {
+				// auth: {
+				// 	token: res.data.token
+				// }
+			});
 
-			Cookies.set("crawlid", res.data.token);
+			socket.on("connect", () => {
+				console.log("Agent connected:", socket.id);
+				socket.emit("agent_join", res.agent._id);
+			});
 
-			navigate("/agent/dashboard");
+			socket.on("connect_error", (err) => {
+				console.error("Socket connection error:", err.message);
+			});
+
+
+			navigate("/agent");
 
 		} catch (err) {
 			showToast({ message: "Something went wrong", type: 'error' })

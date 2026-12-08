@@ -27,7 +27,7 @@ const Sidebar = ({ activeTab }) => {
 		{ id: 'embed', label: 'Widgets', icon: ImEmbed, link: '/embed-bot' },
 		{ id: 'conversation', label: 'Conversation', icon: HiOutlineChatBubbleLeftRight, link: '/conversation' },
 		{ id: 'webhooks', label: 'Webhooks', icon: LuLink, link: '/webhooks' },
-		{ id: 'agent', label: 'Agent', icon: MdOutlineSupportAgent, link: '/agent' },
+		{ id: 'agent', label: 'Agent', icon: MdOutlineSupportAgent, link: '/agents' },
 	];
 
 

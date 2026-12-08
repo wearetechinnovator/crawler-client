@@ -45,12 +45,11 @@ const SignIn = () => {
 
 			Cookies.set("crawlid", res.data.token);
 
-			navigate("/agent/dashboard")
+			navigate("/agent/dashboard");
 
 		} catch (err) {
-			console.log(err)
 			showToast({ message: "Something went wrong", type: 'error' })
-			return
+			return;
 		} finally {
 			setLoading(false);
 		}

@@ -20,8 +20,8 @@ const Sidebar = ({ activeTab }) => {
 
     const navigate = useNavigate();
     const navItems = [
-        { id: 'dashboard', label: 'Dashboard', icon: MdSpaceDashboard, link: '/' },
-        { id: 'chat', label: 'Chat', icon: MdOutlineSupportAgent, link: '/chat' },
+        { id: 'dashboard', label: 'Dashboard', icon: MdSpaceDashboard, link: '/agent' },
+        { id: 'chat', label: 'Chat', icon: MdOutlineSupportAgent, link: '/agent/chat' },
     ];
 
 

@@ -46,15 +46,10 @@ const SignIn = () => {
 			
 			Cookies.set("agent_token", res.data.token);
 			
-			console.log(res.agent);
-			const socket = io(import.meta.env.VITE_API_URL, {
-				// auth: {
-				// 	token: res.data.token
-				// }
-			});
+			const socket = io(import.meta.env.VITE_API_URL);
 
 			socket.on("connect", () => {
-				console.log("Agent connected:", socket.id);
+				console.log("Agent join....")
 				socket.emit("agent_join", res.agent._id);
 			});
 

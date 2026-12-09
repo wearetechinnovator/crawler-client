@@ -1,13 +1,71 @@
 import Navbar from '@/components/agent/Navbar';
 import Sidebar from '@/components/agent/Sidebar';
-import React from 'react';
+import Toast from '@/components/Toast';
+import React, { useEffect, useState } from 'react';
 import { FaCheckCircle } from 'react-icons/fa';
 import { FiSend } from 'react-icons/fi';
 import { HiMiniChatBubbleLeftRight } from 'react-icons/hi2';
+import { io } from 'socket.io-client';
+import Cookies from 'js-cookie';
+import useToast from '@/hooks/useToast';
 
 
 
 const AgentChat = () => {
+    const token = Cookies.get('agent_token');
+    const { toast, showToast, hideToast } = useToast();
+    const [pendingCustomerQueue, setPendingCustomerQueue] = useState([]);
+
+
+    const timeLeft = (time) => {
+        const elapsed = Date.now() - time;
+
+        const minutes = Math.floor(elapsed / 60000);
+        const seconds = Math.floor((elapsed % 60000) / 1000);
+
+        return `${minutes > 0 ? `${minutes}m ` : ""} ${seconds}s`;
+    }
+
+    // Get Pending message;
+    useEffect(() => {
+        (async () => {
+            try {
+                const url = `${import.meta.env.VITE_API_URL}/api/v1/agent/queue-chat`;
+                const req = await fetch(url, {
+                    headers: { "x-crawler": token }
+                })
+                const res = await req.json();
+                if (req.status !== 200) {
+                    return showToast({ message: res.err, type: 'error' });
+                }
+
+                setPendingCustomerQueue(pv => [...pv, ...res.data]);
+
+                console.log(res.data)
+
+            } catch (err) {
+                console.log(err)
+                return showToast({
+                    message: "Something went wrong, Queue message not fetch!",
+                    type: 'error'
+                });
+            }
+        })()
+    }, [])
+
+    useEffect(() => {
+        const socket = io(import.meta.env.VITE_API_URL);
+
+        socket.on("new_customer_join", (data) => {
+            console.log("New customer", data);
+
+            setPendingCustomerQueue(pv => {
+                return [...pv, data]
+            });
+        })
+    }, [])
+
+
     return (
         <>
             <div className="h-screen w-full bg-background text-on-background flex fixed">
@@ -28,24 +86,22 @@ const AgentChat = () => {
                                         Chat Queue
                                     </h1>
 
-                                    <div className='w-5 h-5 rounded-full bg-blue-400 text-xs flex items-center justify-center text-white'>
-                                        3
+                                    <div className='px-1 py-0.5 rounded-full bg-blue-400 text-xs flex items-center justify-center text-white'>
+                                        {pendingCustomerQueue.length}
                                     </div>
                                 </div>
 
                                 <ul className='overflow-y-auto max-h-[78vh]'>
                                     {
-                                        Array.from({ length: 16 }).map((q, i) => {
+                                        pendingCustomerQueue.map((q, i) => {
                                             return (
-                                                <li key={i} className='p-3 border-b border-b-gray-100 text-sm hover:bg-gray-50 w-full'>
+                                                <li key={q._id} className='p-3 border-b border-b-gray-100 text-sm hover:bg-gray-50 w-full'>
                                                     <div className='w-full flex items-center justify-between'>
-                                                        <p className='text-xs font-semibold!'>#CHAT {i}</p>
-                                                        <p className='text-xs text-teal-800'>2m wait</p>
+                                                        <p className='text-xs font-semibold!'>{q.chat_id}</p>
+                                                        <p className='text-xs text-teal-800'>{timeLeft(Number(q.join_date))} wait</p>
                                                     </div>
                                                     <div className='w-full flex items-center justify-between'>
-                                                        <p className='text-xs truncate w-[70%]'>
-                                                            last chat show here fad adfa fadfa fadf adfadfadfadfa dfa
-                                                        </p>
+                                                        <p className='text-xs truncate w-[70%]'>{q.last_msg}</p>
                                                         <button className='bg-teal-700 text-white rounded-md px-2 py-1 text-xs mt-2 cursor-pointer active:bg-teal-600'>
                                                             Join
                                                         </button>
@@ -54,7 +110,7 @@ const AgentChat = () => {
                                             )
                                         })
                                     }
-                                </ul>/
+                                </ul>
                             </div>
 
                             {/* ========================[CHAT]====================== */}
@@ -126,13 +182,13 @@ const AgentChat = () => {
                                         </div>
                                         <p className='text-[10px] mt-1'>
                                             <span className='bg-gray-200 px-1 border border-gray-300 rounded mr-1'>USER</span>
-                                             12:53 PM
+                                            12:53 PM
                                         </p>
                                     </div>
 
                                     <div className='max-w-120 float-end'>
                                         <div className='bg-gray-200 rounded-md p-2'>Lorem ipsum dolor sit amet consectetur adipisicing elit. Minima quas explicabo quo a unde et perspiciatis tempore autem magni,</div>
-                                        <p className='text-[10px] mt-1 text-right'> 
+                                        <p className='text-[10px] mt-1 text-right'>
                                             <span className='bg-gray-200 px-1 border border-gray-300 rounded mr-1'>BOT</span>
                                             12:53 PM
                                         </p>
@@ -143,6 +199,12 @@ const AgentChat = () => {
                     </main>
                 </div>
             </div>
+            <Toast
+                message={toast.message}
+                type={toast.type}
+                isVisible={toast.isVisible}
+                onClose={hideToast}
+            />
         </>
     )
 }

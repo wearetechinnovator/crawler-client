@@ -26,30 +26,29 @@ const Navbar = () => {
 
 
     // Get Profile data;
-    useEffect(() => {
-        (async () => {
-            try {
-                const URL = `${import.meta.env.VITE_API_URL}/api/v1/users/get-user`;
-                const req = await fetch(URL, { headers: { "x-crawler": token } })
-                const res = await req.json();
-                if (req.status !== 200) {
-                    return showToast({ message: res.err, type: 'error' });
-                }
+    // useEffect(() => {
+    //     (async () => {
+    //         try {
+    //             const URL = `${import.meta.env.VITE_API_URL}/api/v1/users/get-user`;
+    //             const req = await fetch(URL, { headers: { "x-crawler": token } })
+    //             const res = await req.json();
+    //             if (req.status !== 200) {
+    //                 return showToast({ message: res.err, type: 'error' });
+    //             }
 
-                const data = res.data;
-                dispatch(add(data));
+    //             const data = res.data;
+    //             dispatch(add(data));
 
-            } catch (err) {
-                return showToast({ message: 'Something went wrong', type: 'error' });
-            }
-        })()
-    }, [])
+    //         } catch (err) {
+    //             return showToast({ message: 'Something went wrong', type: 'error' });
+    //         }
+    //     })()
+    // }, [])
 
 
     const logout = () => {
-        Cookies.remove("crawlid");
+        Cookies.remove("agent_token");
 
-        window.localStorage.removeItem('current-prop'); // Clear current property id;
         window.sessionStorage.clear(); // Clear current chats;
 
         return navigate("/agent/login");

@@ -2,10 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { BsChatLeft } from "react-icons/bs";
 import { BsRobot } from "react-icons/bs";
 import { FaCircle, FaWhatsapp } from "react-icons/fa6";
-import { MdCall, MdClose, MdOutlineCallEnd, MdOutlineKeyboardArrowRight } from "react-icons/md";
-import { SiGooglegemini } from "react-icons/si";
-import { IoChatbubbleEllipses, IoSendSharp } from "react-icons/io5";
-import { FaUser } from "react-icons/fa6";
+import { MdCall, MdClose } from "react-icons/md";
+import { IoSendSharp } from "react-icons/io5";
 import useToast from '../hooks/useToast';
 import Toast from './Toast';
 import Cookies from 'js-cookie';
@@ -22,10 +20,7 @@ import { BRAND_NAME } from '@/helper/constants';
 import { IoIosMail } from 'react-icons/io';
 import { LuMaximize2 } from "react-icons/lu";
 import { MdOutlineCloseFullscreen } from "react-icons/md";
-import micSvg from '../assets/img/mic.svg';
-import { AiSpeakWave, VoiceWave } from './VoiceWave';
-
-
+import { io } from 'socket.io-client';
 
 
 
@@ -33,11 +28,21 @@ import { AiSpeakWave, VoiceWave } from './VoiceWave';
 const Chat = () => {
     const token = Cookies.get('crawlid');
     const propertyId = window.localStorage.getItem('current-prop');
+    const [chatId] = useState(() => {
+        let id = sessionStorage.getItem("current_chat_id");
+
+        if (!id) {
+            id = `chat_${Date.now()}`;
+            sessionStorage.setItem("current_chat_id", id);
+        }
+
+        return id;
+    });
     const { toast, showToast, hideToast } = useToast();
     const [chatOpen, setChatOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const [chats, setChats] = useState(() => {
-        const savedChats = sessionStorage.getItem(`chat_${propertyId}`);
+        const savedChats = sessionStorage.getItem(chatId);
         if (savedChats) {
             return JSON.parse(savedChats);
         }
@@ -56,17 +61,13 @@ const Chat = () => {
     const [suggestQ, setSuggestQ] = useState([]);
     const [inputBg, setInputBg] = useState('transparent');
     const [animateData, setAnimateData] = useState({});
-    const [position, setPosition] = useState({
-        x: 0,
-        y: 0
-    });
-    const [dragging, setDragging] = useState(false);
     const [fullScreen, setFullScreen] = useState(false);
     const [chatType, setChatType] = useState(null) // `chat ` | `voice`;
     const [isListen, setIsListen] = useState(false);
     const [listenContinuous, setListenContinuous] = useState(false);
     const recognitionRef = useRef(null);
     const stopTypingRef = useRef(null);
+    const chatWith = useRef('bot'); // `bot` | `agent`
 
 
 
@@ -93,6 +94,7 @@ const Chat = () => {
         boxShadow: '5px 8px 15px rgb(53, 52, 52)',
     })
 
+
     const [chatMainCls, setChatMainCls] = useState({
         width: "380px",
         height: "450px",
@@ -115,6 +117,7 @@ const Chat = () => {
         fontSize: '20px',
     })
 
+
     const [chatHeaderCls, setChatHeaderCls] = useState({
         width: "100%",
         padding: "15px",
@@ -128,6 +131,7 @@ const Chat = () => {
         color: 'white'
     })
 
+
     const [chatBody, setChatBody] = useState({
         padding: "15px",
         display: "flex",
@@ -138,6 +142,7 @@ const Chat = () => {
         overflowY: "auto",
         backgroundColor: "rgba(255, 255, 255, 0.281)",
     })
+
 
     const [systemChatContent, setSystemChatContent] = useState({
         maxWidth: "90%",
@@ -189,36 +194,6 @@ const Chat = () => {
         window.speechSynthesis.speak(utterance);
     }
 
-    const speak2 = (textBase64) => {
-        const binary = atob(textBase64);
-
-        const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
-
-        const blob = new Blob([bytes], {
-            type: "audio/wav"
-        });
-
-        const audioUrl = URL.createObjectURL(blob);
-
-        const audio = new Audio(audioUrl);
-
-        audio.onplay = () => {
-            setIsListen(false);
-            console.log("Audio started");
-        };
-
-        audio.onended = () => {
-            URL.revokeObjectURL(audioUrl);
-
-            setIsListen(true);
-        };
-
-        audio.onerror = (error) => {
-            console.log("Audio error", error);
-        };
-
-        audio.play();
-    }
 
     const listen = () => {
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -276,17 +251,12 @@ const Chat = () => {
         recognitionRef.current = recognition;
     };
 
+
     const startListning = () => {
         listen();
         recognitionRef.current.start();
     }
 
-    const stopListening = () => {
-        if (recognitionRef.current) {
-            recognitionRef.current.abort();
-            recognitionRef.current = null;
-        }
-    };
 
     // SetFull Screen;
     useEffect(() => {
@@ -338,7 +308,7 @@ const Chat = () => {
     // Save to Session storage
     useEffect(() => {
         const allChats = JSON.stringify(chats);
-        window.sessionStorage.setItem(`chat_${propertyId}`, allChats);
+        window.sessionStorage.setItem(chatId, allChats);
     }, [chats])
 
 
@@ -706,8 +676,6 @@ const Chat = () => {
                     break;
             }
         }
-
-
     }, [settings])
 
 
@@ -724,7 +692,7 @@ const Chat = () => {
     }, [chatType]);
 
 
-    const typeMessage = async (message, voice) => {
+    const typeMessage = async (message) => {
         let current = "";
 
         stopTypingRef.current = false;
@@ -733,10 +701,6 @@ const Chat = () => {
             ...pv,
             { type: "system", chat: "" }
         ]);
-
-        if (chatType === "voice") {
-            speak(voice || message);
-        }
 
         for (let i = 0; i < message.length; i++) {
             current += message[i];
@@ -751,12 +715,26 @@ const Chat = () => {
 
             await new Promise(resolve => setTimeout(resolve, 20));
         }
-
-        if (!recognitionRef.current && chatType === 'voice') {
-            startListning();
-        }
     };
 
+    // Setup socket io
+    useEffect(() => {
+        if (chatWith.current === "bot" || !chatWith.current) {
+            console.log("this is bot")
+            return
+        };
+
+        const socket = io(import.meta.env.VITE_API_URL);
+
+        socket.on("connect", () => {
+            socket.emit("customer_join", { agentId: chatWith.current, chatId });
+            socket.emit("join_conversation", chatId);
+        });
+
+        return () => {
+            socket.close();
+        };
+    }, [chatWith.current])
 
     const sendQuery = async (q) => {
         const finalQuery = q || query;
@@ -772,17 +750,13 @@ const Chat = () => {
         setQuery("");
 
         try {
-            if (chatType === "voice") stopListening();
             setLoading(true);
 
-            const chatHistory = sessionStorage.getItem(`chat_${propertyId}`);
-            const chatId = `chat_${propertyId}`;
+            const chatHistory = sessionStorage.getItem(chatId);
             const URL = `${import.meta.env.VITE_API_URL}/api/v1/web/query`;
             const req = await fetch(URL, {
                 method: "POST",
-                headers: {
-                    "Content-Type": 'application/json'
-                },
+                headers: { "Content-Type": 'application/json' },
                 body: JSON.stringify({
                     token,
                     query: finalQuery,
@@ -797,12 +771,14 @@ const Chat = () => {
                 showToast({ message: res.err, type: 'error' });
             }
 
+            chatWith.current = res.chat_with;
+
             if (res.type === "msg") {
-                await typeMessage(res.data, res.speach);
+                await typeMessage(res.data);
                 return;
             }
 
-            await typeMessage(res.data, res.speach);
+            await typeMessage(res.data);
 
             setChats((pv) => [
                 ...pv,
@@ -815,7 +791,6 @@ const Chat = () => {
             showToast({ message: "Something went wrong!" + error.message, type: 'error' });
         } finally {
             setLoading(false);
-            if (chatType === "voice") startListning();
         }
     }
 
@@ -823,7 +798,6 @@ const Chat = () => {
     const chatClose = () => {
         setChatOpen(false);
         setQuery('');
-        recognitionRef.current?.stop();
         setChatType(null);
     }
 
@@ -937,37 +911,6 @@ const Chat = () => {
                             </div>
                         </div>
 
-                        {/* Chat Type */}
-                        {/* {
-                            chatType === null && (
-                                <div className='w-full h-full flex items-center justify-center flex-col gap-3 px-6 -mt-11'>
-                                    <div className='chat__type__card' onClick={() => {
-                                        setChatType('voice');
-                                        setListenContinuous(true);
-                                    }}>
-                                        <div className='w-full flex items-center gap-4'>
-                                            <img src={micSvg} className='h-15' />
-                                            <div>
-                                                <p className='text-sm font-bold'>Voice</p>
-                                                <p className='text-xs text-gray-500'>Natural Talk with AI</p>
-                                            </div>
-                                        </div>
-                                        <MdOutlineKeyboardArrowRight size={25} className='text-gray-500' />
-                                    </div>
-                                    <div className='chat__type__card' onClick={() => setChatType('chat')}>
-                                        <div className='w-full flex items-center gap-4'>
-                                            <IoChatbubbleEllipses size={50} className='text-blue-400' />
-                                            <div>
-                                                <p className='text-sm font-bold'>Text</p>
-                                                <p className='text-xs text-gray-500'>Type your message</p>
-                                            </div>
-                                        </div>
-                                        <MdOutlineKeyboardArrowRight size={25} className='text-gray-500' />
-                                    </div>
-                                </div>
-                            )
-                        } */}
-
                         {/* Chat Body */}
                         <div style={chatBody} ref={chatBodyRef}>
                             {
@@ -1023,94 +966,54 @@ const Chat = () => {
 
                         {/* ================ [Chat Footer Based on Chat Type] ============= */}
                         {/* =============================================================== */}
-                        {
-                            true && (
-                                <>
-                                    {/* Suggest Buttons */}
-                                    <div className='w-full flex items-center justify-end gap-1 flex-wrap absolute bottom-19 right-2 text-[12px]'>
-                                        {
-                                            suggestQ.map((sq, index) => {
-                                                if (sq === "" || !sq) return;
+                        <div className='w-full flex items-center justify-end gap-1 flex-wrap absolute bottom-19 right-2 text-[12px]'>
+                            {
+                                suggestQ.map((sq, index) => {
+                                    if (sq === "" || !sq) return;
 
-                                                return (
-                                                    <button key={index}
-                                                        onClick={() => {
-                                                            sendQuery(sq);
-                                                        }}
-                                                        className='cursor-pointer rounded border border-blue-400 text-blue-500 hover:bg-blue-400 hover:text-white px-0.75'>
-                                                        {sq}
-                                                    </button>
-                                                )
-                                            })
-                                        }
-                                    </div>
-
-                                    <div className="chat__footer">
-                                        <div
-                                            style={{ backgroundColor: inputBg }}
-                                            className='w-full flex items-center justify-between border rounded-xl p-2 border-gray-200 focus-within:border-blue-500'>
-                                            <input type="text"
-                                                placeholder={settings?.place_holder_text ? settings?.place_holder_text : 'Ask a question...'}
-                                                className='border-none outline-none text-sm w-[90%]'
-                                                value={query}
-                                                onChange={(e) => {
-                                                    setQuery(e.target.value);
-                                                }}
-                                                onKeyDown={(e) => {
-                                                    if (e.key === "Enter") {
-                                                        sendQuery();
-                                                    }
-                                                }}
-                                            />
-                                            <button
-                                                onClick={() => sendQuery()}
-                                                className='cursor-pointer text-blue-800'>
-                                                {ButtonIcon ? <ButtonIcon /> : <IoSendSharp size={15} />}
-                                            </button>
-                                        </div>
-
-                                        <a href="https://www.wearetechinnovator.com/" target='_blank'>
-                                            <p className='chat__poweredby'>
-                                                Powered by TECHINNOVATOR
-                                            </p>
-                                        </a>
-                                    </div>
-                                </>
-                            )
-                        }
-                        {/* {
-                            chatType === "voice" && (
-                                <div>
-                                    <div className="chat__footer">
-
-                                        {isListen ? <VoiceWave /> : <AiSpeakWave />}
-
-                                        <div
+                                    return (
+                                        <button key={index}
                                             onClick={() => {
-                                                setChatType(null);
-
-                                                setListenContinuous(false);
-                                                stopListening();
-                                                setIsListen(true);
-
-                                                window.speechSynthesis.cancel();
-                                                stopTypingRef.current = true;
+                                                sendQuery(sq);
                                             }}
-                                            className='w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center mx-auto hover:scale-110 transition-all cursor-pointer'>
-                                            <MdOutlineCallEnd
-                                                size={20}
-                                            />
-                                        </div>
+                                            className='cursor-pointer rounded border border-blue-400 text-blue-500 hover:bg-blue-400 hover:text-white px-0.75'>
+                                            {sq}
+                                        </button>
+                                    )
+                                })
+                            }
+                        </div>
 
-                                        <a href="https://www.wearetechinnovator.com/" target='_blank'>
-                                            <p className='chat__poweredby'>
-                                                Powered by TECHINNOVATOR
-                                            </p>
-                                        </a>
-                                    </div>
-                                </div>
-                            )
-                        } */}
+                        <div className="chat__footer">
+                            <div
+                                style={{ backgroundColor: inputBg }}
+                                className='w-full flex items-center justify-between border rounded-xl p-2 border-gray-200 focus-within:border-blue-500'>
+                                <input type="text"
+                                    placeholder={settings?.place_holder_text ? settings?.place_holder_text : 'Ask a question...'}
+                                    className='border-none outline-none text-sm w-[90%]'
+                                    value={query}
+                                    onChange={(e) => {
+                                        setQuery(e.target.value);
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter") {
+                                            sendQuery();
+                                        }
+                                    }}
+                                />
+                                <button
+                                    onClick={() => sendQuery()}
+                                    className='cursor-pointer text-blue-800'>
+                                    {ButtonIcon ? <ButtonIcon /> : <IoSendSharp size={15} />}
+                                </button>
+                            </div>
+
+                            <a href="https://www.wearetechinnovator.com/" target='_blank'>
+                                <p className='chat__poweredby'>
+                                    Powered by TECHINNOVATOR
+                                </p>
+                            </a>
+                        </div>
                     </motion.div>
                 )
             }

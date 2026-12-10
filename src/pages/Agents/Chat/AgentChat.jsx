@@ -15,6 +15,7 @@ const AgentChat = () => {
     const token = Cookies.get('agent_token');
     const { toast, showToast, hideToast } = useToast();
     const [pendingCustomerQueue, setPendingCustomerQueue] = useState([]);
+    const [currentHandleChat, setCurrentHandleChat] = useState({});
 
 
     const timeLeft = (time) => {
@@ -30,8 +31,8 @@ const AgentChat = () => {
     useEffect(() => {
         (async () => {
             try {
-                const url = `${import.meta.env.VITE_API_URL}/api/v1/agent/queue-chat`;
-                const req = await fetch(url, {
+                const URL = `${import.meta.env.VITE_API_URL}/api/v1/agent/queue-chat`;
+                const req = await fetch(URL, {
                     headers: { "x-crawler": token }
                 })
                 const res = await req.json();
@@ -40,11 +41,7 @@ const AgentChat = () => {
                 }
 
                 setPendingCustomerQueue(pv => [...pv, ...res.data]);
-
-                console.log(res.data)
-
             } catch (err) {
-                console.log(err)
                 return showToast({
                     message: "Something went wrong, Queue message not fetch!",
                     type: 'error'
@@ -65,6 +62,62 @@ const AgentChat = () => {
         })
     }, [])
 
+    // Get current handle chat
+    useEffect(() => {
+        (async () => {
+            try {
+                const URL = `${import.meta.env.VITE_API_URL}/api/v1/agent/get-handle-chat`;
+                const req = await fetch(URL, {
+                    headers: { "x-crawler": token }
+                })
+                const res = await req.json();
+                if (req.status !== 200 && req.status !== 400) {
+                    return showToast({ message: res.err, type: 'error' });
+                }
+                if(req.status === 400){
+                    currentHandleChat(null);
+                }
+
+                console.log(res)
+
+                
+            } catch (err) {
+                return showToast({
+                    message: "Something went wrong, Queue message not fetch!",
+                    type: 'error'
+                });
+            }
+        })()
+    }, [])
+
+    const joinCustomerChat = async (qChat) => {
+        // Get Chat details;
+        try {
+            const URL = `${import.meta.env.VITE_API_URL}/api/v1/agent/join-chat`;
+            const req = await fetch(URL, {
+                method: 'POST',
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    chat_queue_id: qChat._id,
+                    token
+                })
+            })
+            const res = await req.json();
+
+            if (req.status !== 200) {
+                return showToast({ message: res.err, type: 'error' });
+            }
+
+            setCurrentHandleChat({
+                prev_chat: res.prev_chat, ...res
+            })
+
+        } catch (err) {
+            return showToast({ message: "Something went wrong", type: 'error' });
+        }
+    }
 
     return (
         <>
@@ -102,7 +155,9 @@ const AgentChat = () => {
                                                     </div>
                                                     <div className='w-full flex items-center justify-between'>
                                                         <p className='text-xs truncate w-[70%]'>{q.last_msg}</p>
-                                                        <button className='bg-teal-700 text-white rounded-md px-2 py-1 text-xs mt-2 cursor-pointer active:bg-teal-600'>
+                                                        <button
+                                                            onClick={() => joinCustomerChat(q)}
+                                                            className='bg-teal-700 text-white rounded-md px-2 py-1 text-xs mt-2 cursor-pointer active:bg-teal-600'>
                                                             Join
                                                         </button>
                                                     </div>
@@ -117,13 +172,13 @@ const AgentChat = () => {
                             {/* ===================================================== */}
                             <div className='w-[50%] relative bg-white shadow rounded-md h-[87vh] max-h-[87vh] overflow-y-auto'>
                                 {/* Chat header */}
-                                <div className='p-2.5 shadow w-full flex items-center justify-between'>
+                                <div className='p-2.5 shadow w-full flex items-center justify-between flex-col md:flex-row'>
                                     <h1 className='text-black'>
                                         <HiMiniChatBubbleLeftRight
                                             className='inline -mt-0.5 mr-1 text-gray-600'
                                             size={20}
                                         />
-                                        <span className='text-sm'>#CHAT 2S5D4FA58D76A4D6</span>
+                                        <span className='text-sm'>#{currentHandleChat?.chat_id}</span>
                                     </h1>
 
                                     <button className='bg-teal-700 text-white rounded-md px-2 py-1.5 text-xs cursor-pointer active:bg-teal-600'>
@@ -172,27 +227,25 @@ const AgentChat = () => {
                                             className='inline -mt-0.5 mr-1'
                                             size={20}
                                         />
-                                        Previous Summary
+                                        <span>Previous Summary</span>
                                     </h1>
                                 </div>
                                 <div className='text-xs p-2 space-y-3 h-[90%] overflow-y-auto'>
-                                    <div className='max-w-120'>
-                                        <div className='bg-gray-100 rounded-md p-2'>
-                                            Lorem ipsum dolor sit amet consectetur adipisicing elit. Minima quas explicabo quo a unde et perspiciatis tempore autem magni,
-                                        </div>
-                                        <p className='text-[10px] mt-1'>
-                                            <span className='bg-gray-200 px-1 border border-gray-300 rounded mr-1'>USER</span>
-                                            12:53 PM
-                                        </p>
-                                    </div>
-
-                                    <div className='max-w-120 float-end'>
-                                        <div className='bg-gray-200 rounded-md p-2'>Lorem ipsum dolor sit amet consectetur adipisicing elit. Minima quas explicabo quo a unde et perspiciatis tempore autem magni,</div>
-                                        <p className='text-[10px] mt-1 text-right'>
-                                            <span className='bg-gray-200 px-1 border border-gray-300 rounded mr-1'>BOT</span>
-                                            12:53 PM
-                                        </p>
-                                    </div>
+                                    {
+                                        currentHandleChat?.prev_chat?.map((m, _) => {
+                                            return (
+                                                <div className='max-w-120' key={m._id}>
+                                                    <div className='bg-gray-100 rounded-md p-2'>
+                                                        {m.content}
+                                                    </div>
+                                                    <p className={`text-[10px] mt-1 ${m.role !== "user" && 'text-right'}`}>
+                                                        <span className='bg-blue-200 px-1 border border-blue-300 rounded mr-1'>{m.role}</span>
+                                                        {/* 12:53 PM */}
+                                                    </p>
+                                                </div>
+                                            )
+                                        })
+                                    }
                                 </div>
                             </div>
                         </section>

@@ -78,9 +78,11 @@ const AgentChat = () => {
                     currentHandleChat(null);
                 }
 
-                console.log(res)
+                setCurrentHandleChat({
+                    prev_chat: res.prev_chat,
+                    chat_id: res.chat_id
+                })
 
-                
             } catch (err) {
                 return showToast({
                     message: "Something went wrong, Queue message not fetch!",

@@ -6,11 +6,12 @@ import Loader from '@/components/Loading';
 import { BRAND_NAME } from '@/helper/constants';
 import { MdEmail, MdLock } from 'react-icons/md';
 import Cookies from 'js-cookie';
-import { io } from "socket.io-client";
+import useSocket from '@/socket/agentSocket';
 
 
 
 const SignIn = () => {
+	const { on, emit, connect, socket } = useSocket();
 	const navigate = useNavigate();
 	const [data, setData] = useState({
 		email: '',
@@ -43,20 +44,19 @@ const SignIn = () => {
 				showToast({ message: res.err, type: 'error' })
 				return
 			}
-			
+
 			Cookies.set("agent_token", res.data.token);
-			
-			const socket = io(import.meta.env.VITE_API_URL);
 
-			socket.on("connect", () => {
-				console.log("Agent join....")
-				socket.emit("agent_join", res.agent._id);
+			const unsubscribe = on("connect", () => {
+				console.log("Agent connected:", socket.id);
+				emit("agent_join",  res.agent._id);
 			});
 
-			socket.on("connect_error", (err) => {
-				console.error("Socket connection error:", err.message);
+			on("connect_error", (err) => {
+				console.error("Socket error:", err.message);
 			});
 
+			connect();
 
 			navigate("/agent");
 

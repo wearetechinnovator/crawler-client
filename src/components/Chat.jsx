@@ -67,7 +67,7 @@ const Chat = () => {
     const [listenContinuous, setListenContinuous] = useState(false);
     const recognitionRef = useRef(null);
     const stopTypingRef = useRef(null);
-    const chatWith = useRef('bot'); // `bot` | `agent`
+    const chatWith = useRef('bot'); // `bot` | `agentId`
 
 
 
@@ -720,7 +720,6 @@ const Chat = () => {
     // Setup socket io
     useEffect(() => {
         if (chatWith.current === "bot" || !chatWith.current) {
-            console.log("this is bot")
             return
         };
 
@@ -731,29 +730,29 @@ const Chat = () => {
             socket.emit("join_conversation", chatId);
         });
 
+        socket.on("customer:new_message", (data) => {
+            console.log("Received:", data);
+        });
+
+        socket.on("agent:new_message", (data)=>{
+            typeMessage(data.content)
+        })
+
+        socket.on("disconnect", (reason) => {
+            console.log("Customer Disconnected:", socket.id, reason);
+        });
+
         return () => {
             socket.close();
         };
     }, [chatWith.current])
 
-    const sendQuery = async (q) => {
-        const finalQuery = q || query;
 
-        if (!finalQuery) {
-            return showToast({ message: "Please ask anything..", type: 'error' });
-        }
-
-        setChats((pv) => {
-            return [...pv, { type: 'user', chat: finalQuery }]
-        })
-
-        setQuery("");
-
+    const chatWithAgent = async (finalQuery, chatHistory) => {
         try {
             setLoading(true);
 
-            const chatHistory = sessionStorage.getItem(chatId);
-            const URL = `${import.meta.env.VITE_API_URL}/api/v1/web/query`;
+            const URL = `${import.meta.env.VITE_API_URL}/api/v1/agent/chat`;
             const req = await fetch(URL, {
                 method: "POST",
                 headers: { "Content-Type": 'application/json' },
@@ -763,7 +762,38 @@ const Chat = () => {
                     history: chatHistory,
                     propertyId: propertyId,
                     chatId,
-                    speak: chatType === "voice"
+                    agentId: chatWith.current
+                })
+            })
+            const res = await req.json();
+            if (req.status !== 200) {
+                showToast({ message: res.err, type: 'error' });
+            }
+
+            console.log(res);
+        } catch (error) {
+            showToast({ message: "Something went wrong!" + error.message, type: 'error' });
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    const chatWithBot = async (finalQuery, chatHistory) => {
+        try {
+            setLoading(true);
+
+            const URL = `${import.meta.env.VITE_API_URL}/api/v1/web/query`;
+
+            const req = await fetch(URL, {
+                method: "POST",
+                headers: { "Content-Type": 'application/json' },
+                body: JSON.stringify({
+                    token,
+                    query: finalQuery,
+                    history: chatHistory,
+                    propertyId: propertyId,
+                    chatId,
+                    agentId: chatWith.current
                 })
             })
             const res = await req.json();
@@ -791,6 +821,34 @@ const Chat = () => {
             showToast({ message: "Something went wrong!" + error.message, type: 'error' });
         } finally {
             setLoading(false);
+        }
+    }
+
+    const sendQuery = async (q) => {
+        const finalQuery = q || query;
+        if (!finalQuery) {
+            return showToast({ message: "Please ask anything..", type: 'error' });
+        }
+
+        setChats((pv) => {
+            return [...pv, { type: 'user', chat: finalQuery }]
+        })
+
+        setQuery("");
+        const chatHistory = sessionStorage.getItem(chatId);
+
+        // -----------[Chat with Agent]---------
+        // -------------------------------------
+        if (chatWith.current !== "bot") {
+            chatWithAgent(finalQuery, chatHistory);
+            return;
+        }
+
+        // -------------[Chat with bot]----------
+        // --------------------------------------
+        if (chatWith.current === "bot") {
+            chatWithBot(finalQuery, chatHistory);
+            return;
         }
     }
 

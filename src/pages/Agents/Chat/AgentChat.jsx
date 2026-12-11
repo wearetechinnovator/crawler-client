@@ -5,17 +5,20 @@ import React, { useEffect, useState } from 'react';
 import { FaCheckCircle } from 'react-icons/fa';
 import { FiSend } from 'react-icons/fi';
 import { HiMiniChatBubbleLeftRight } from 'react-icons/hi2';
-import { io } from 'socket.io-client';
 import Cookies from 'js-cookie';
 import useToast from '@/hooks/useToast';
+import useSocket from '@/socket/agentSocket';
 
 
 
 const AgentChat = () => {
+    const { on, emit } = useSocket()
     const token = Cookies.get('agent_token');
     const { toast, showToast, hideToast } = useToast();
     const [pendingCustomerQueue, setPendingCustomerQueue] = useState([]);
     const [currentHandleChat, setCurrentHandleChat] = useState({});
+    const [conversation, setConversation] = useState([]);
+    const [message, setMessage] = useState("");
 
 
     const timeLeft = (time) => {
@@ -50,17 +53,52 @@ const AgentChat = () => {
         })()
     }, [])
 
+    // Get Conversation;
     useEffect(() => {
-        const socket = io(import.meta.env.VITE_API_URL);
+        if (Object.keys(currentHandleChat).length === 0 || !currentHandleChat.chat_id) return;
+        (async () => {
+            try {
+                const URL = `${import.meta.env.VITE_API_URL}/api/v1/agent/get-conversation`;
+                const req = await fetch(URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        chatId: currentHandleChat.chat_id,
+                        token
+                    })
+                })
+                const res = await req.json();
+                if (req.status !== 200) {
+                    return showToast({ message: res.err, type: 'error' });
+                }
 
-        socket.on("new_customer_join", (data) => {
-            console.log("New customer", data);
+                setConversation(res.data.messages);
+            } catch (err) {
+                return showToast({
+                    message: "Something went wrong, Conversation not fetch!",
+                    type: 'error'
+                });
+            }
+        })()
+    }, [currentHandleChat])
 
-            setPendingCustomerQueue(pv => {
+    // Socket handle
+    useEffect(() => {
+        const unsubscribeCustomer = on("new_customer_join", (data) => {
+            setPendingCustomerQueue(pv => [...pv, data]);
+        });
+
+        const unsubscribeMessage = on("customer:new_message", (data) => {
+            setConversation(pv => {
                 return [...pv, data]
-            });
-        })
-    }, [])
+            })
+        });
+
+        return () => {
+            unsubscribeCustomer();
+            unsubscribeMessage();
+        };
+    }, [on]);
 
     // Get current handle chat
     useEffect(() => {
@@ -74,8 +112,8 @@ const AgentChat = () => {
                 if (req.status !== 200 && req.status !== 400) {
                     return showToast({ message: res.err, type: 'error' });
                 }
-                if(req.status === 400){
-                    currentHandleChat(null);
+                if (req.status === 400) {
+                    setCurrentHandleChat(null);
                 }
 
                 setCurrentHandleChat({
@@ -84,6 +122,7 @@ const AgentChat = () => {
                 })
 
             } catch (err) {
+                console.log(err)
                 return showToast({
                     message: "Something went wrong, Queue message not fetch!",
                     type: 'error'
@@ -93,7 +132,6 @@ const AgentChat = () => {
     }, [])
 
     const joinCustomerChat = async (qChat) => {
-        // Get Chat details;
         try {
             const URL = `${import.meta.env.VITE_API_URL}/api/v1/agent/join-chat`;
             const req = await fetch(URL, {
@@ -116,6 +154,67 @@ const AgentChat = () => {
                 prev_chat: res.prev_chat, ...res
             })
 
+            // Remove from chat queue;
+            setPendingCustomerQueue(prev =>
+                prev.filter(item => String(item._id) !== String(qChat._id))
+            );
+
+        } catch (err) {
+            return showToast({ message: "Something went wrong", type: 'error' });
+        }
+    }
+
+    const resolveChat = async (chatId) => {
+        try {
+            const URL = `${import.meta.env.VITE_API_URL}/api/v1/agent/resolve-chat`;
+            const req = await fetch(URL, {
+                method: 'POST',
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    chat_id: chatId,
+                    token
+                })
+            })
+            const res = await req.json();
+
+            if (req.status !== 200) {
+                return showToast({ message: res.err, type: 'error' });
+            }
+
+            setCurrentHandleChat({});
+
+        } catch (err) {
+            return showToast({ message: "Something went wrong", type: 'error' });
+        }
+    }
+
+    const sendMessage = async () => {
+        try {
+            const URL = `${import.meta.env.VITE_API_URL}/api/v1/agent/chat-to-customer`;
+            const req = await fetch(URL, {
+                method: 'POST',
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    chatId: currentHandleChat.chat_id,
+                    query: message,
+                    token
+                })
+            })
+            const res = await req.json();
+
+            if (req.status !== 200) {
+                return showToast({ message: res.err, type: 'error' });
+            }
+
+            setConversation(pv => {
+                return [...pv, res.data]
+            })
+
+            setMessage("");
         } catch (err) {
             return showToast({ message: "Something went wrong", type: 'error' });
         }
@@ -180,10 +279,14 @@ const AgentChat = () => {
                                             className='inline -mt-0.5 mr-1 text-gray-600'
                                             size={20}
                                         />
-                                        <span className='text-sm'>#{currentHandleChat?.chat_id}</span>
+                                        {currentHandleChat?.chat_id && <span className='text-sm'>
+                                            {`#${currentHandleChat?.chat_id}`}
+                                        </span>}
                                     </h1>
 
-                                    <button className='bg-teal-700 text-white rounded-md px-2 py-1.5 text-xs cursor-pointer active:bg-teal-600'>
+                                    <button
+                                        onClick={() => resolveChat(currentHandleChat?.chat_id)}
+                                        className='bg-teal-700 text-white rounded-md px-2 py-1.5 text-xs cursor-pointer active:bg-teal-600'>
                                         <FaCheckCircle className='inline mr-1 -mt-0.5' />
                                         Resolve chat
                                     </button>
@@ -191,19 +294,19 @@ const AgentChat = () => {
 
                                 {/* Chat body */}
                                 <div className='text-xs p-2 space-y-4 h-[80%] overflow-y-auto'>
-                                    <div className='max-w-120'>
-                                        <div className='bg-gray-100 rounded-md p-2'>
-                                            Lorem ipsum dolor sit amet consectetur adipisicing elit. Minima quas explicabo quo a unde et perspiciatis tempore autem magni,
-                                        </div>
-                                        <p className='text-[10px] mt-1'>12:53 PM</p>
-                                    </div>
-
-                                    <div className='max-w-120 float-end'>
-                                        <div className='bg-gray-200 rounded-md p-2'>Lorem ipsum dolor sit amet consectetur adipisicing elit. Minima quas explicabo quo a unde et perspiciatis tempore autem magni,</div>
-                                        <p className='text-[10px] mt-1 text-right'>12:53 PM</p>
-                                    </div>
+                                    {
+                                        conversation?.map((cv, k) => {
+                                            return (
+                                                <div className='max-w-120' key={cv._id}>
+                                                    <div className={` ${cv.role === "user" ? 'bg-gray-100' : 'bg-gray-200'} rounded-md p-2`}>
+                                                        {cv.content}
+                                                    </div>
+                                                    <p className='text-[10px] mt-1'>12:53 PM</p>
+                                                </div>
+                                            )
+                                        })
+                                    }
                                 </div>
-
 
                                 {/* Chat footer */}
                                 <div className='absolute w-full bottom-0 p-2 flex items-center gap-1 bg-white'>
@@ -211,9 +314,15 @@ const AgentChat = () => {
                                         className='w-full outline-none border text-xs p-2 rounded-md'
                                         rows={1}
                                         placeholder='Write a reply...'
+                                        value={message}
+                                        onChange={(e) => {
+                                            setMessage(e.target.value);
+                                        }}
                                     ></textarea>
 
-                                    <button className='bg-blue-700 text-white rounded-md px-2 py-1.75 text-xs cursor-pointer active:bg-blue-600 w-30'>
+                                    <button
+                                        onClick={sendMessage}
+                                        className='bg-blue-700 text-white rounded-md px-2 py-1.75 text-xs cursor-pointer active:bg-blue-600 w-30'>
                                         Send reply
                                         <FiSend className='inline ml-1' size={17} />
                                     </button>

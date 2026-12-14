@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useEffectEvent, useRef } from 'react';
 import Sidebar from '../../components/Sidebar';
 import Navbar from '../../components/Navbar';
 import Cookies from 'js-cookie';
@@ -21,9 +21,9 @@ const ConsoleStreamView = () => {
 	const { toast, showToast, hideToast } = useToast();
 	const [logs, setLogs] = useState([]);
 	const [crawlStatus, setCrawlStatus] = useState('Crawling...');
-	const [currentPropertyId, setCurrentPropertyId] = useState('');
+	const currentPropertyId = state?.propertyId || localStorage.getItem("current-prop");
 	const property = useSelector((state) => state.property.properties.find(
-		(p) => p._id.toString() === currentPropertyId.toString()
+		(p) => p._id.toString() === String(currentPropertyId)
 	));
 	const dialogRef = useRef(null)
 	const [siteInfo, setSiteInfo] = useState(null); //Data from Socket;
@@ -31,19 +31,10 @@ const ConsoleStreamView = () => {
 
 
 
-	// Set propertyid. first check state if not found then get from localhost;
-	useEffect(() => {
-		const propertyId = state?.propertyId;
-		const currentPropertyId = localStorage.getItem("current-prop");
-		setCurrentPropertyId(propertyId || currentPropertyId);
-	}, [])
-
-
 	const crawl = async () => {
 		try {
 			setLoading(true);
 			setLogs([]);
-			const currentPropertyId = localStorage.getItem("current-prop");
 			const URL = `${import.meta.env.VITE_API_URL}/api/v1/web/crawl`;
 			const req = await fetch(URL, {
 				method: "POST",
@@ -79,67 +70,43 @@ const ConsoleStreamView = () => {
 			setLoading(false);
 		}
 	}
+	const sourceId = state?.sourceId;
+	const startCrawl = useEffectEvent(crawl);
+	const started = useRef(null);
 	useEffect(() => {
-		crawl();
-	}, [])
-
-	// Chek Crawl Status;
-	useEffect(() => {
-		try {
-			const currentPropertyId = localStorage.getItem("current-prop");
-			const socket = io(import.meta.env.VITE_CRAWL_SOCKET_API_URL, {
-				autoConnect: false,
-				transports: ["websocket"]
-			});
-
-			socket.connect();
-
-			socket.emit('check_crawl', { propertyId: currentPropertyId });
-
-			socket.on("crawl_complete", (data) => {
-
-				if (data.status && data.id === state?.sourceId) {
-					setCrawlStatus("Crawled");
-					dialogRef.current.showModal()
-				} else {
-					setCrawlStatus("Failed");
-				}
-			});
-
-			return () => {
-				socket.disconnect();
-			};
-		} catch (err) {
-			return showToast({ message: `Something went wrong`, type: 'error' });
+		if (!sourceId || !currentPropertyId || !token) {
+			navigate("/data-source", { replace: true });
+			return;
 		}
-	}, [])
-
-
-	useEffect(() => {
-		const currentPropertyId = localStorage.getItem("current-prop");
-		const socket = io(import.meta.env.VITE_CRAWL_SOCKET_API_URL, {
-			autoConnect: false,
-			transports: ["websocket"]
-		});
-
-		socket.connect();
-
-		socket.emit('join_crawl', { propertyId: currentPropertyId });
-
-		socket.on("page_crawling", (data) => {
-			setLogs((pv) => {
-				return [...pv, data.url];
-			})
-		});
-
-		socket.on("siteInfo", (data) => {
-			setSiteInfo(data);
-		})
-
-		return () => {
-			socket.disconnect();
+		const socket = io(import.meta.env.VITE_CRAWL_SOCKET_API_URL, { transports: ["websocket"] });
+		const startOnce = () => {
+			if (started.current !== sourceId) {
+				started.current = sourceId;
+				startCrawl();
+			}
 		};
-	}, [])
+		const fallback = setTimeout(startOnce, 1500);
+		socket.on("connect", () => {
+			const credentials = { propertyId: currentPropertyId, token };
+			socket.emit("join_crawl", credentials);
+			socket.emit("check_crawl", credentials, result => {
+				if (result?.ok) startOnce();
+			});
+		});
+		socket.on("crawl_complete", data => {
+			if (data.id !== sourceId) return;
+			setCrawlStatus(data.status ? "Crawled" : "Failed");
+			if (data.status && !dialogRef.current?.open) dialogRef.current?.showModal();
+		});
+		socket.on("page_crawling", data => {
+			if (data.sourceId === sourceId) setLogs(rows => [...rows, data.url]);
+		});
+		socket.on("siteInfo", data => {
+			if (data.sourceId === sourceId) setSiteInfo(data);
+		});
+		return () => { clearTimeout(fallback); socket.disconnect(); };
+	}, [currentPropertyId, sourceId, token, navigate]);
+
 
 
 

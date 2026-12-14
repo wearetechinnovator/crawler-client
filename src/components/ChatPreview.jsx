@@ -34,8 +34,8 @@ const ChatPreview = ({ settings }) => {
     const [initMessage, setInitMessage] = useState('')
     const [suggestQ, setSuggestQ] = useState([]);
     const [inputBg, setInputBg] = useState('transparent');
-    const [ButtonIcon, setButtonIcon] = useState(null);
-    const [LauncherIcon, setLauncherIcon] = useState(null);
+    const ButtonIcon = sendIcons.find(i => i.value === settings?.send_button_icon)?.icon;
+    const LauncherIcon = chatIcons.find(i => i.value === settings?.launcher_button_icon)?.icon;
     const [animateData, setAnimateData] = useState({})
 
 
@@ -377,15 +377,7 @@ const ChatPreview = ({ settings }) => {
             setInputBg(settings.input_area_bg)
         }
 
-        if (settings?.send_button_icon) {
-            const icon = sendIcons.find(i => i.value === settings.send_button_icon)
-            setButtonIcon(() => icon.icon)
-        }
 
-        if (settings?.launcher_button_icon) {
-            const icon = chatIcons.find(i => i.value === settings.launcher_button_icon);
-            setLauncherIcon(() => icon.icon)
-        }
 
         if (settings?.header_bg) {
             setChatHeaderCls({

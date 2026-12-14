@@ -1,74 +1,16 @@
-import React, { useState } from 'react';
 import Toast from '@/components/Toast';
-import useToast from '@/hooks/useToast';
-import { useNavigate } from 'react-router-dom';
+import useSignIn from '@/hooks/useSignIn';
+import { Navigate, useNavigate } from 'react-router-dom';
 import Loader from '@/components/Loading';
 import { BRAND_NAME } from '@/helper/constants';
 import { MdEmail, MdLock } from 'react-icons/md';
-import Cookies from 'js-cookie';
-import useSocket from '@/socket/agentSocket';
-
-
 
 const SignIn = () => {
-	const { on, emit, connect, socket } = useSocket();
 	const navigate = useNavigate();
-	const [data, setData] = useState({
-		email: '',
-		password: '',
-	});
-	const { toast, showToast, hideToast } = useToast();
-	const [loading, setLoading] = useState(false);
+	const { signedIn, data, setData, loading, handleSubmit, toast, hideToast } = useSignIn('agent');
 
-
-
-	const handleSubmit = async (e) => {
-		e.preventDefault();
-		if (data.email === '' || data.password === '') {
-			showToast({ message: 'Please fill all the fields', type: 'error' })
-			return
-		}
-
-		try {
-			setLoading(true);
-			const URL = `${import.meta.env.VITE_API_URL}/api/v1/agent/login`;
-			const req = await fetch(URL, {
-				method: 'POST',
-				headers: {
-					"Content-Type": 'application/json'
-				},
-				body: JSON.stringify(data)
-			})
-			const res = await req.json();
-			if (req.status !== 200) {
-				showToast({ message: res.err, type: 'error' })
-				return
-			}
-
-			Cookies.set("agent_token", res.data.token);
-
-			const unsubscribe = on("connect", () => {
-				console.log("Agent connected:", socket.id);
-				emit("agent_join",  res.agent._id);
-			});
-
-			on("connect_error", (err) => {
-				console.error("Socket error:", err.message);
-			});
-
-			connect();
-
-			navigate("/agent");
-
-		} catch (err) {
-			showToast({ message: "Something went wrong", type: 'error' })
-			return;
-		} finally {
-			setLoading(false);
-		}
-	};
-
-
+	// Workspace verifies the token on the server and clears rejected sessions.
+	if (signedIn) return <Navigate to="/agent" replace />;
 
 	return (
 		<div className="min-h-screen bg-background text-on-background flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden cyber-grid">

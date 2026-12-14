@@ -20,7 +20,7 @@ import { BRAND_NAME } from '@/helper/constants';
 import { IoIosMail } from 'react-icons/io';
 import { LuMaximize2 } from "react-icons/lu";
 import { MdOutlineCloseFullscreen } from "react-icons/md";
-import { io } from 'socket.io-client';
+import useLiveChat from '@/hooks/useLiveChat';
 
 
 
@@ -29,11 +29,12 @@ const Chat = () => {
     const token = Cookies.get('crawlid');
     const propertyId = window.localStorage.getItem('current-prop');
     const [chatId] = useState(() => {
-        let id = sessionStorage.getItem("current_chat_id");
+        const key = "current_chat_id:" + propertyId;
+        let id = sessionStorage.getItem(key);
 
         if (!id) {
-            id = `chat_${Date.now()}`;
-            sessionStorage.setItem("current_chat_id", id);
+            id = "chat_" + Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("");
+            sessionStorage.setItem(key, id);
         }
 
         return id;
@@ -49,15 +50,14 @@ const Chat = () => {
 
         return [{ type: "system", chat: "" }];
     });
-    let [query, setQuery] = useState('');
+    const [query, setQuery] = useState('');
     const chatBodyRef = useRef(null);
     const property = useSelector((state) => state.property.properties.find(
         (p) => p._id.toString() === propertyId?.toString()
     ));
-    const [dynamicFormFields, setDynamicFormFields] = useState({});
-    const [LauncherIcon, setLauncherIcon] = useState(null);
-    const [ButtonIcon, setButtonIcon] = useState(null);
     const [settings, setSettings] = useState({});
+    const LauncherIcon = chatIcons.find(i => i.value === settings?.launcher_button_icon)?.icon;
+    const ButtonIcon = sendIcons.find(i => i.value === settings?.send_button_icon)?.icon;
     const [suggestQ, setSuggestQ] = useState([]);
     const [inputBg, setInputBg] = useState('transparent');
     const [animateData, setAnimateData] = useState({});
@@ -67,7 +67,7 @@ const Chat = () => {
     const [listenContinuous, setListenContinuous] = useState(false);
     const recognitionRef = useRef(null);
     const stopTypingRef = useRef(null);
-    const chatWith = useRef('bot'); // `bot` | `agentId`
+    const live = useLiveChat(chatId, setChats);
 
 
 
@@ -91,20 +91,20 @@ const Chat = () => {
         fontWeight: 'bold',
         cursor: 'pointer',
         overflow: 'hidden',
-        boxShadow: '5px 8px 15px rgb(53, 52, 52)',
+        boxShadow: '0 5px 18px #12254936',
     })
 
 
     const [chatMainCls, setChatMainCls] = useState({
         width: "380px",
         height: "450px",
-        borderRadius: "10px",
-        border: "1px solid lightgray",
+        borderRadius: "16px",
+        border: "1px solid #dce4ef",
         backgroundColor: "#FAFBFF",
         position: "fixed",
         right: "35px",
         bottom: "80px",
-        boxShadow: "3px 3px 3px lightgrey",
+        boxShadow: "0 14px 48px #12254924",
         overflow: "hidden",
         backgroundImage: ' url("/chat_bg.jpeg")',
         backgroundSize: 'cover',
@@ -137,8 +137,7 @@ const Chat = () => {
         display: "flex",
         flexDirection: "column",
         gap: "15px",
-        minHeight: "320px",
-        maxHeight: "320px",
+        minHeight: 0,
         overflowY: "auto",
         backgroundColor: "rgba(255, 255, 255, 0.281)",
     })
@@ -147,10 +146,10 @@ const Chat = () => {
     const [systemChatContent, setSystemChatContent] = useState({
         maxWidth: "90%",
         padding: "10px",
-        borderRadius: '25px',
+        borderRadius: '15px',
         borderTopLeftRadius: '0px',
         border: "1px solid rgba(211, 211, 211, 0.5)",
-        fontSize: "12px",
+        fontSize: "14px",
         textWrap: 'wrap',
         backgroundColor: 'white',
         color: 'black'
@@ -159,13 +158,13 @@ const Chat = () => {
     const [userChatContent, setUserChatContent] = useState({
         maxWidth: "90%",
         padding: "10px",
-        borderRadius: '25px',
+        borderRadius: '15px',
         borderTopRightRadius: '0px',
         border: "1px solid rgba(211, 211, 211, 0.5)",
-        fontSize: "12px",
+        fontSize: "14px",
         textWrap: 'wrap',
-        backgroundColor: 'white',
-        color: 'black'
+        backgroundColor: '#295ae8',
+        color: 'white'
     })
 
 
@@ -218,12 +217,10 @@ const Chat = () => {
         };
 
         recognition.onresult = async (event) => {
-            let text = event.results[event.resultIndex][0].transcript;
+            const text = event.results[event.resultIndex][0].transcript;
             if (text === "") listen();
 
             await sendQuery(text);
-
-            text = null;
         };
 
         recognition.onend = async () => {
@@ -284,7 +281,7 @@ const Chat = () => {
             try {
                 setLoading(true);
                 const { res, status } = await getSetting(propertyId);
-                if (status === 200 || !res.err) {
+                if (status === 200 && res.data) {
                     setSettings({
                         ...res.data
                     })
@@ -295,21 +292,21 @@ const Chat = () => {
                 setLoading(false)
             }
         })()
-    }, [propertyId])
+    }, [propertyId, showToast])
 
 
     useEffect(() => {
         if (chatBodyRef.current) {
             chatBodyRef.current.scrollTop = chatBodyRef.current.scrollHeight;
         }
-    }, [chats, loading]);
+    }, [chats, loading, chatOpen]);
 
 
     // Save to Session storage
     useEffect(() => {
         const allChats = JSON.stringify(chats);
         window.sessionStorage.setItem(chatId, allChats);
-    }, [chats])
+    }, [chats, chatId])
 
 
     // Update Settings and Set initial Message also.
@@ -390,7 +387,7 @@ const Chat = () => {
             }
 
             if (settings?.launcher_button_shadow) {
-                iconStyle.boxShadow = '5px 8px 15px rgb(53, 52, 52)';
+                iconStyle.boxShadow = '0 5px 18px #12254936';
             }
             if (!settings?.launcher_button_shadow) {
                 iconStyle.boxShadow = 'none';
@@ -450,7 +447,7 @@ const Chat = () => {
             }
 
             if (settings?.show_window_shadow) {
-                mainStyle.boxShadow = `3px 3px 3px lightgrey`
+                mainStyle.boxShadow = `0 14px 48px #12254924`
             }
             if (!settings?.show_window_shadow) {
                 mainStyle.boxShadow = `none`
@@ -551,15 +548,7 @@ const Chat = () => {
             setInputBg(settings.input_area_bg)
         }
 
-        if (settings?.send_button_icon) {
-            const icon = sendIcons.find(i => i.value === settings.send_button_icon)
-            setButtonIcon(() => icon.icon)
-        }
 
-        if (settings?.launcher_button_icon) {
-            const icon = chatIcons.find(i => i.value === settings.launcher_button_icon);
-            setLauncherIcon(() => icon.icon)
-        }
 
         if (settings?.header_bg) {
             setChatHeaderCls({
@@ -693,164 +682,67 @@ const Chat = () => {
 
 
     const typeMessage = async (message) => {
-        let current = "";
+        const typingId = Symbol();
 
         stopTypingRef.current = false;
 
         setChats((pv) => [
             ...pv,
-            { type: "system", chat: "" }
+            { type: "system", chat: "", typingId }
         ]);
 
         for (let i = 0; i < message.length; i++) {
-            current += message[i];
+            const current = message.slice(0, i + 1);
 
             if (stopTypingRef.current) break;
 
-            setChats((pv) => {
-                const updated = [...pv];
-                updated[updated.length - 1].chat = current;
-                return [...updated];
-            });
+            setChats(rows => rows.map(row => row.typingId === typingId
+                ? { ...row, chat: current } : row));
 
             await new Promise(resolve => setTimeout(resolve, 20));
         }
     };
 
-    // Setup socket io
-    useEffect(() => {
-        if (chatWith.current === "bot" || !chatWith.current) {
-            return
-        };
-
-        const socket = io(import.meta.env.VITE_API_URL);
-
-        socket.on("connect", () => {
-            socket.emit("customer_join", { agentId: chatWith.current, chatId });
-            socket.emit("join_conversation", chatId);
-        });
-
-        socket.on("customer:new_message", (data) => {
-            console.log("Received:", data);
-        });
-
-        socket.on("agent:new_message", (data)=>{
-            typeMessage(data.content)
-        })
-
-        socket.on("disconnect", (reason) => {
-            console.log("Customer Disconnected:", socket.id, reason);
-        });
-
-        return () => {
-            socket.close();
-        };
-    }, [chatWith.current])
-
-
-    const chatWithAgent = async (finalQuery, chatHistory) => {
+    const sendQuery = async (q) => {
+        const text = (q || query).trim();
+        if (!text || loading || live.waiting) return;
+        setLoading(true);
+        live.setError("");
+        setQuery("");
         try {
-            setLoading(true);
-
-            const URL = `${import.meta.env.VITE_API_URL}/api/v1/agent/chat`;
-            const req = await fetch(URL, {
-                method: "POST",
-                headers: { "Content-Type": 'application/json' },
-                body: JSON.stringify({
-                    token,
-                    query: finalQuery,
-                    history: chatHistory,
-                    propertyId: propertyId,
-                    chatId,
-                    agentId: chatWith.current
-                })
-            })
-            const res = await req.json();
-            if (req.status !== 200) {
-                showToast({ message: res.err, type: 'error' });
-            }
-
-            console.log(res);
-        } catch (error) {
-            showToast({ message: "Something went wrong!" + error.message, type: 'error' });
-        } finally {
-            setLoading(false);
-        }
-    }
-
-    const chatWithBot = async (finalQuery, chatHistory) => {
-        try {
-            setLoading(true);
-
-            const URL = `${import.meta.env.VITE_API_URL}/api/v1/web/query`;
-
-            const req = await fetch(URL, {
-                method: "POST",
-                headers: { "Content-Type": 'application/json' },
-                body: JSON.stringify({
-                    token,
-                    query: finalQuery,
-                    history: chatHistory,
-                    propertyId: propertyId,
-                    chatId,
-                    agentId: chatWith.current
-                })
-            })
-            const res = await req.json();
-            if (req.status !== 200) {
-                showToast({ message: res.err, type: 'error' });
-            }
-
-            chatWith.current = res.chat_with;
-
-            if (res.type === "msg") {
-                await typeMessage(res.data);
+            if (live.active) {
+                await live.send(text);
                 return;
             }
+            setChats(prev => [...prev, { type: "user", chat: text }]);
 
-            await typeMessage(res.data);
-
-            setChats((pv) => [
-                ...pv,
-                { type: "form", chat: res.hook, payload: null } // if form submit then `payload` have data
-            ]);
-
-            setDynamicFormFields(res.hook);
-
-        } catch (error) {
-            showToast({ message: "Something went wrong!" + error.message, type: 'error' });
+            const response = await fetch(import.meta.env.VITE_API_URL + "/api/v1/web/query", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    token, propertyId, chatId, query: text,
+                    history: JSON.stringify(chats)
+                })
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.err || "Could not send your message.");
+            if (result.handoff) {
+                setChats(prev => [...prev, { type: "system", chat: result.data }]);
+                live.start(result.handoff);
+                return;
+            }
+            await typeMessage(result.data);
+            if (result.type === "form") {
+                setChats(prev => [...prev, { type: "form", chat: result.hook, payload: null }]);
+            }
+        } catch (err) {
+            live.setError(err.message);
+            setQuery(current => current || text);
+            if (!live.active) setChats(prev => prev.at(-1)?.type === "user" && prev.at(-1).chat === text ? prev.slice(0, -1) : prev);
         } finally {
             setLoading(false);
         }
-    }
-
-    const sendQuery = async (q) => {
-        const finalQuery = q || query;
-        if (!finalQuery) {
-            return showToast({ message: "Please ask anything..", type: 'error' });
-        }
-
-        setChats((pv) => {
-            return [...pv, { type: 'user', chat: finalQuery }]
-        })
-
-        setQuery("");
-        const chatHistory = sessionStorage.getItem(chatId);
-
-        // -----------[Chat with Agent]---------
-        // -------------------------------------
-        if (chatWith.current !== "bot") {
-            chatWithAgent(finalQuery, chatHistory);
-            return;
-        }
-
-        // -------------[Chat with bot]----------
-        // --------------------------------------
-        if (chatWith.current === "bot") {
-            chatWithBot(finalQuery, chatHistory);
-            return;
-        }
-    }
+    };
 
     // Chat Window Close & Reset All;
     const chatClose = () => {
@@ -864,7 +756,7 @@ const Chat = () => {
         <>
             {
                 chatOpen && (
-                    <motion.div
+                    <motion.div className="support-chat"
                         initial={animateData.initial}
                         animate={animateData.animate}
                         transition={animateData.transition}
@@ -896,7 +788,7 @@ const Chat = () => {
                                                 <FaCircle size={7} className='text-green-600 inline mr-1 active__icon' />
                                             )
                                         }
-                                        {settings?.subtitle ? settings?.subtitle : 'Active'}
+                                        {live.active ? live.label : settings?.subtitle || 'Active'}
                                     </p>
                                 </div>
                             </div>
@@ -970,10 +862,10 @@ const Chat = () => {
                         </div>
 
                         {/* Chat Body */}
-                        <div style={chatBody} ref={chatBodyRef}>
+                        <div className="support-log" style={chatBody} ref={chatBodyRef} role="log">
                             {
                                 chats?.map((c, index) => {
-                                    return (
+                                    return (<React.Fragment key={c.id || index}>{
                                         c.type === "system" ? (
                                             <div className='system__chat'>
                                                 {
@@ -990,6 +882,13 @@ const Chat = () => {
                                                     </ReactMarkdown>
                                                 </div>
                                             </div>
+                                        ) : c.type === "notice" ? (
+                                            <div className="support-notice" role="status">{c.chat}</div>
+                                        ) : c.type === "agent" ? (
+                                            <div className="support-reply">
+                                                <small>Support agent &middot; {new Date(c.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</small>
+                                                <div style={systemChatContent}>{c.chat}</div>
+                                            </div>
                                         ) : c.type === "form" ? (
                                             (() => {
                                                 if (c.payload) {
@@ -1001,11 +900,7 @@ const Chat = () => {
                                                         onSubmit={(data) => {
                                                             const { msg, payload } = data;
                                                             typeMessage(msg);
-                                                            setChats(pv => {
-                                                                const chats = [...pv];
-                                                                chats[index].payload = payload;
-                                                                return chats;
-                                                            })
+                                                            setChats(rows => rows.map(row => row === c ? { ...row, payload } : row));
                                                         }}
                                                     />
                                                 }
@@ -1015,7 +910,7 @@ const Chat = () => {
                                                 <div style={userChatContent}>{c.chat}</div>
                                                 {/* <FaUser className='user__icon' size={18} /> */}
                                             </div>
-                                        )
+                                        )}</React.Fragment>
 
                                     )
                                 })
@@ -1024,9 +919,9 @@ const Chat = () => {
 
                         {/* ================ [Chat Footer Based on Chat Type] ============= */}
                         {/* =============================================================== */}
-                        <div className='w-full flex items-center justify-end gap-1 flex-wrap absolute bottom-19 right-2 text-[12px]'>
+                        <div className='w-full flex items-center justify-end gap-1 flex-wrap px-3 mb-1 text-[12px]'>
                             {
-                                suggestQ.map((sq, index) => {
+                                !live.active && chats.length <= 1 && suggestQ.map((sq, index) => {
                                     if (sq === "" || !sq) return;
 
                                     return (
@@ -1043,24 +938,27 @@ const Chat = () => {
                         </div>
 
                         <div className="chat__footer">
+                            {live.pending && <button className="support-leave" disabled={live.leaving} onClick={live.leave}>Leave queue and return to bot</button>}
+                            {live.error && <div role="alert" className="support-error">{live.error}</div>}
                             <div
                                 style={{ backgroundColor: inputBg }}
                                 className='w-full flex items-center justify-between border rounded-xl p-2 border-gray-200 focus-within:border-blue-500'>
                                 <input type="text"
-                                    placeholder={settings?.place_holder_text ? settings?.place_holder_text : 'Ask a question...'}
+                                    disabled={live.waiting} maxLength={5000} aria-label="Message"
+                                    placeholder={live.waiting ? live.label : live.active ? 'Message the agent...' : settings?.place_holder_text || 'Ask a question...'}
                                     className='border-none outline-none text-sm w-[90%]'
                                     value={query}
                                     onChange={(e) => {
                                         setQuery(e.target.value);
                                     }}
                                     onKeyDown={(e) => {
-                                        if (e.key === "Enter") {
+                                        if (e.key === "Enter" && !e.nativeEvent.isComposing) {
                                             sendQuery();
                                         }
                                     }}
                                 />
                                 <button
-                                    onClick={() => sendQuery()}
+                                    aria-label="Send message" disabled={loading || live.waiting || !query.trim()} onClick={() => sendQuery()}
                                     className='cursor-pointer text-blue-800'>
                                     {ButtonIcon ? <ButtonIcon /> : <IoSendSharp size={15} />}
                                 </button>

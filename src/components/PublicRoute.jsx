@@ -11,28 +11,11 @@ const PublicRoute = () => {
         const checkAuth = async () => {
             try {
                 const token = Cookies.get("crawlid");
-                if (!token) {
-                    setIsPublic(true);
-                }
-
-                // const {res, status} = await checkToken();
-                const URL = `${import.meta.env.VITE_API_URL}/api/v1/users/check-token`;
-                const req = await fetch(URL, {
-                    method: 'POST',
-                    headers: {
-                        "Content-Type": 'application/json'
-                    },
-                    body: JSON.stringify({ token })
-                })
-                const res = await req.json();
-
-                if (res.valid) {
-                    setIsPublic(false);
-                } else {
-                    setIsPublic(true);
-                }
-            } catch (error) {
-                setIsPublic(false);
+                if (!token) return setIsPublic(true);
+                const { res } = await checkToken();
+                setIsPublic(!res.valid);
+            } catch {
+                setIsPublic(true);
             } finally {
                 setLoading(false);
             }

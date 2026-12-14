@@ -1,3 +1,4 @@
+import { useSelector } from 'react-redux';
 import React, { use, useState } from 'react'
 import { motion } from "motion/react";
 
@@ -31,7 +32,7 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
     const { toast, showToast, hideToast } = useToast();
     // null=`Show options` | Other wise option wise upload options
     const [uploadKnowledge, setUploadKnowledge] = useState(null)
-    const propertyId = localStorage.getItem('current-prop');
+    const propertyId = useSelector(state => state.property.currentPropertyId);
     const [fileData, setFileData] = useState({ data: '', filename: '' })
     const [loading, setLoading] = useState(false);
     const [manualContent, setManualContent] = useState('');

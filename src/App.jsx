@@ -22,7 +22,8 @@ const Agent = React.lazy(() => import("./pages/Agents/Agent"));
 // Agent Pages;
 const AgentDashboard = React.lazy(() => import("./pages/Agents/Dashboard/Dashboard"));
 const AgentLogin = React.lazy(() => import("./pages/Agents/Auth/Login"));
-const AgentProfile = React.lazy(()=>import("./pages/Agents/Auth/Profile"));
+const AgentProfile = React.lazy(() => import("./pages/Agents/Auth/Profile"));
+const Workspace = React.lazy(() => import("./components/agent/Workspace"));
 const AgentChat = React.lazy(()=>import("./pages/Agents/Chat/AgentChat"));
 
 
@@ -61,12 +62,12 @@ function App() {
 					<Route path="/agents" element={<Agent />} />
 				</Route>
 
-				<Route path="agent">
-					<Route index element={<AgentDashboard />} />
-					<Route path="login" element={<AgentLogin/>}/>
-					<Route path="profile" element={<AgentProfile />} />
-					<Route path="chat" element={<AgentChat />} />
-				</Route>
+                <Route path="/agent/login" element={<AgentLogin />} />
+                <Route path="/agent" element={<Workspace />}>
+                    <Route index element={<AgentDashboard />} />
+                    <Route path="profile" element={<AgentProfile />} />
+                    <Route path="chat" element={<AgentChat />} />
+                </Route>
 
 				<Route path="*" element={<NotFound />} />
 			</Routes>

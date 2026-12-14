@@ -1,3 +1,4 @@
+import { useSelector } from 'react-redux';
 import React, { useEffect, useState } from 'react'
 import Sidebar from '../../components/Sidebar'
 import Navbar from '../../components/Navbar';
@@ -36,8 +37,7 @@ const Webhook = () => {
     const [loading, setLoading] = useState(false);
     const [date, setDate] = useState(new Date())
     const [webhooks, setWebhooks] = useState([]); //All Webhook set here
-    const [filterWebHook, setFilterWebHook] = useState([]); // after filter data store
-    const propertyId = localStorage.getItem('current-prop');
+    const propertyId = useSelector(state => state.property.currentPropertyId);
     const [confirmDialog, setConfirmDialog] = useState(false);
     const [hookId, setHookId] = useState(null) // Store Webhook id;
     const [logs, setLogs] = useState([]);
@@ -50,11 +50,15 @@ const Webhook = () => {
         failPercentage: 0
     });
     const [webhookSearchInput, setWebhookSearchInput] = useState('');
+    const filterWebHook = webhooks.filter(hook =>
+        hook.webhook_name.toLowerCase().includes(webhookSearchInput.trim().toLowerCase())
+    );
 
 
 
     // Get Data;
     useEffect(() => {
+        if (!propertyId) return;
         (async () => {
             try {
                 const { res, status } = await getAllHook(propertyId);
@@ -64,15 +68,16 @@ const Webhook = () => {
                 }
 
                 setWebhooks(res.data)
-                setFilterWebHook(res.data);
+
             } catch (err) {
-                return toast({ message: "Something went wrong, webhooks not fetch", status: 'error' })
+                return showToast({ message: "Could not update webhooks.", type: 'error' })
             }
         })()
-    }, [])
+    }, [propertyId, showToast])
 
     // Get Logs
     useEffect(() => {
+        if (!propertyId) return;
         (async () => {
             try {
                 const { res, status } = await getLogs(propertyId);
@@ -83,31 +88,16 @@ const Webhook = () => {
 
                 setLogs(res.data);
 
-                const { success, fail } = res.data.reduce((acc, i) => {
-                    if (i.status === true) {
-                        acc['success'] = acc['success'] + 1;
-                    } else {
-                        acc['fail'] = acc['fail'] + 1;
-                    }
-
-                    return acc;
-                }, { success: 0, fail: 0 });
-
-                setInfoCard({
-                    totalDelivery: res.data.length,
-                    successDelivery: success,
-                    failDelivery: fail
-                })
-
             } catch (err) {
-                return toast({ message: "Something went wrong, Logs not fetch", status: 'error' })
+                return showToast({ message: "Could not fetch webhook activity.", type: 'error' })
             }
         })()
-    }, [])
+    }, [propertyId, showToast])
 
 
     // Get Reports
     useEffect(() => {
+        if (!propertyId) return;
         (async () => {
             try {
                 const { res, status } = await getReport(propertyId);
@@ -118,10 +108,10 @@ const Webhook = () => {
 
                 setInfoCard(res)
             } catch (err) {
-                return toast({ message: "Something went wrong, Logs not fetch", status: 'error' })
+                return showToast({ message: "Could not fetch webhook activity.", type: 'error' })
             }
         })()
-    }, [])
+    }, [propertyId, showToast])
 
 
     // Delete Hook
@@ -139,33 +129,16 @@ const Webhook = () => {
                 return pv.filter(w => w._id !== hookId)
             })
             
-            setFilterWebHook(pv => {
-                return pv.filter(w => w._id !== hookId)
-            })
+            if (webhooks.some(hook => hook._id === hookId && hook.status === "true")) {
+                setInfoCard(prev => ({ ...prev, activeHooks: Math.max(0, prev.activeHooks - 1) }));
+            }
 
         } catch (err) {
-            return toast({ message: "Something went wrong, webhooks not fetch", status: 'error' })
+            return showToast({ message: "Could not update webhooks.", type: 'error' })
         } finally {
             setHookId(null);
         }
     }
-
-
-    const searchWebHook = (e) => {
-        const text = e.target.value;
-        if (text === "") {
-            setFilterWebHook([...webhooks]);
-            return;
-        }
-
-        setFilterWebHook(pv => {
-            return pv.filter(w => w.webhook_name.toLowerCase().search(text) >= 0)
-        })
-    }
-
-
-
-
 
 
     return (
@@ -321,7 +294,6 @@ const Webhook = () => {
                                                     className='webhook__search_input'
                                                     value={webhookSearchInput}
                                                     onChange={(e) => {
-                                                        searchWebHook(e);
                                                         setWebhookSearchInput(e.target.value);
                                                     }}
 
@@ -471,7 +443,7 @@ const Webhook = () => {
                                                 logs.map((l, index) => {
                                                     return (
                                                         <tr key={l._id} className='border-b border-gray-100'>
-                                                            <td className='px-3 py-2'>{l.webhook_id.webhook_name}</td>
+                                                            <td className='px-3 py-2'>{l.webhook_id?.webhook_name || "Deleted webhook"}</td>
                                                             <td className='px-3 py-2'>
                                                                 <span className={`badge ${l.status === true ? 'badge-green' : 'badge-red'}`}>
                                                                     {l.status === true ? 'Success' : 'Failed'}

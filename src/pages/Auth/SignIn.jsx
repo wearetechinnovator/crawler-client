@@ -1,163 +1,142 @@
-import React, { useState } from 'react';
-import Toast from '../../components/Toast';
-import useToast from '../../hooks/useToast';
-import { isNumber } from '../../helper/validators';
-import { useNavigate } from 'react-router-dom';
-import Loader from '../../components/Loading';
-import Cookies from 'js-cookie';
-import { signIn } from '@/api/auth';
+import { useState } from 'react';
+import { Link, Navigate } from 'react-router-dom';
+import {
+	ArrowRight, Eye, EyeOff, Headset, LockKeyhole,
+	Mail, Phone, ShieldCheck,
+} from 'lucide-react';
+import Loader from '@/components/Loading';
+import Toast from '@/components/Toast';
 import { BRAND_NAME } from '@/helper/constants';
+import { isNumber } from '@/helper/validators';
+import useSignIn from '@/hooks/useSignIn';
+import SignInBot from './SignInBot';
+import './signin.css';
 
+const roles = [
+	{ value: 'admin', label: 'Admin', icon: ShieldCheck },
+	{ value: 'agent', label: 'Agent', icon: Headset },
+];
 
+export default function SignIn() {
+	const { role, changeRole, data, setData,
+		loading, handleSubmit, toast, hideToast, signedIn
+	} = useSignIn('admin');
+	const [showPassword, setShowPassword] = useState(false);
+	const isAgent = role === 'agent';
+	const IdentifierIcon = isAgent ? Mail : Phone;
 
-const SignIn = () => {
-	const token = Cookies.get("crawlid");
-	const navigate = useNavigate();
-	const [data, setData] = useState({
-		phone: '',
-		password: '',
-	});
-	const { toast, showToast, hideToast } = useToast();
-	const [loading, setLoading] = useState(false);
+	if (signedIn) return <Navigate to="/agent" replace />;
 
-
-
-	const handleSubmit = async (e) => {
-		e.preventDefault();
-		if (data.phone === '' || data.password === '') {
-			showToast({ message: 'Please fill all the fields', type: 'error' })
-			return
-		}
-		if (data.phone.length > 10) {
-			showToast({ message: 'Invalid phone number.', type: 'error' })
-			return
-		}
-
-		try {
-			setLoading(true);
-
-			const { status, res } = await signIn(data);
-			if (status !== 200) {
-				showToast({ message: res.err, type: 'error' })
-				return
-			}
-
-			Cookies.set("crawlid", res.data.token);
-
-			if (res.data.properties_count > 0) {
-				navigate("/dashboard")
-			} else {
-				navigate("/create-property")
-			}
-
-		} catch (err) {
-			showToast({ message: "Something went wrong", type: 'error' })
-			return
-		} finally {
-			setLoading(false);
-		}
-	};
-
-
+	function updateIdentifier(event) {
+		const value = event.target.value;
+		if (!isAgent && value && (value.length > 10 || !isNumber(value))) return;
+		setData({ ...data, [isAgent ? 'email' : 'phone']: value });
+	}
 
 	return (
-		<div className="min-h-screen bg-background text-on-background flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden cyber-grid">
-			{/* Abstract glow */}
-			<div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-150 h-150 bg-secondary-container/5 rounded-full blur-[100px] pointer-events-none"></div>
-
-			{/* Auth Container */}
-			<div className="w-full max-w-105 relative z-10 flex flex-col items-center">
-
-				{/* Header Block */}
-				<div
-					onClick={() => navigate('/')}
-					className="flex flex-col items-center mb-8 cursor-pointer group"
-				>
-					<h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">{BRAND_NAME}</h2>
-					<p className="text-body-sm text-on-surface-variant text-sm mt-1">
-						AI Chatbots Powered by Your Content
-					</p>
-				</div>
-
-				{/* Card Block */}
-				<div className="w-full bg-surface-container border border-outline-variant rounded-xl shadow-2xl relative overflow-hidden">
-					{/* Top border glowing gradient band */}
-
-					<form onSubmit={handleSubmit} className="p-8 flex flex-col gap-5">
-						{/* Email Field */}
-						<div className="flex flex-col gap-1.5">
-							<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider font-mono">Phone Number</label>
-							<div className="relative">
-								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]  ">phone</span>
-								<input
-									type="text"
-									placeholder="Number"
-									value={data.phone}
-									onChange={(e) => {
-										const number = e.target.value;
-										if (number === '') {
-											setData({ ...data, phone: '' });
-											return;
-										}
-										if (number.length > 10 || !isNumber(number)) return;
-										setData({ ...data, phone: number });
-									}}
-									className="w-full pl-10 pr-4 py-2.5 bg-surface border border-outline-variant rounded focus:outline-none focus:border-secondary text-sm font-mono text-on-surface transition-colors"
-								/>
-							</div>
-						</div>
-
-						{/* Password Field */}
-						<div className="flex flex-col gap-1.5">
-							<div className="flex justify-between items-center">
-								<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider font-mono">Password</label>
-								<button type="button" className="text-[11px] text-blue-500 hover:underline cursor-pointer">Forgot?</button>
-							</div>
-							<div className="relative">
-								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]  ">key</span>
-								<input
-									type="password"
-									placeholder="••••••••"
-									value={data.password}
-									onChange={(e) => setData({ ...data, password: e.target.value })}
-									className="w-full pl-10 pr-4 py-2.5 bg-surface border border-outline-variant rounded focus:outline-none focus:border-secondary text-sm font-mono text-on-surface transition-colors"
-								/>
-							</div>
-						</div>
-
-						{/* Submit Button */}
-						<button
-							type="submit"
-							className="w-full mt-2 bg-secondary-container text-on-secondary-container transition-all py-2.5 rounded font-label-md text-label-md cursor-pointer glow-accent font-semibold flex items-center justify-center gap-3"
-						>
-							{loading && <Loader />} Sign In
-						</button>
-
-
-					</form>
-				</div>
-
-				{/* Footer Link */}
-				<p className="mt-6 text-xs text-on-surface-variant">
-					Don't have an account?{' '}
-					<button
-						onClick={() => navigate('/signup')}
-						className="text-blue-500 hover:underline font-semibold cursor-pointer"
-					>
-						Sign Up
-					</button>
-				</p>
-
+		<main className="signin-page">
+			<div className='w-full flex items-center justify-center'>
+				<Link to="/" className="text-3xl">
+					<img src='/brand_full_logo.png'
+						alt={BRAND_NAME}
+						className='h-15 inline'
+					/>
+				</Link>
 			</div>
 
-			<Toast
-				message={toast.message}
-				type={toast.type}
-				isVisible={toast.isVisible}
-				onClose={hideToast}
-			/>
-		</div>
-	);
-};
+			<div className="signin">
+				<section className="signin-panel w-full">
+					<div className="w-full max-w-105 border border-gray-300 bg-white p-8 rounded-2xl">
+						<h1 className="signin-title">Welcome <span>back</span></h1>
+						<p className="mt-2 text-[15px] text-slate-500">Sign in to your workspace.</p>
 
-export default SignIn;
+						<form onSubmit={handleSubmit} className="signin-form">
+							<fieldset disabled={loading}>
+								<legend>Sign in as</legend>
+								<div className="grid grid-cols-2 gap-3">
+									{roles.map(({ value, label, icon: Icon }) => (
+										<label className="signin-role" key={value}>
+											<Icon size={21} aria-hidden="true" />
+											{label}
+											<input
+												type="radio"
+												name="role"
+												value={value}
+												checked={role === value}
+												onChange={() => {
+													changeRole(value);
+													setShowPassword(false);
+												}}
+											/>
+										</label>
+									))}
+								</div>
+							</fieldset>
+
+							<div>
+								<label htmlFor="signin-identifier">{isAgent ? 'Email address' : 'Phone number'}</label>
+								<div className="signin-field">
+									<IdentifierIcon size={18} aria-hidden="true" />
+									<input
+										key={role}
+										id="signin-identifier"
+										name={isAgent ? 'email' : 'phone'}
+										type={isAgent ? 'email' : 'tel'}
+										inputMode={isAgent ? 'email' : 'numeric'}
+										autoComplete="username"
+										placeholder={isAgent ? 'Enter your email address' : 'Enter your phone number'}
+										value={isAgent ? data.email : data.phone}
+										onChange={updateIdentifier}
+									/>
+								</div>
+							</div>
+
+							<div>
+								<label htmlFor="signin-password">Password</label>
+								<div className="signin-field">
+									<LockKeyhole size={18} aria-hidden="true" />
+									<input
+										id="signin-password"
+										name="password"
+										type={showPassword ? 'text' : 'password'}
+										autoComplete="current-password"
+										placeholder="Enter your password"
+										value={data.password}
+										onChange={e => setData({ ...data, password: e.target.value })}
+									/>
+									<button
+										type="button"
+										className="grid h-full w-12 cursor-pointer place-items-center hover:text-blue-600"
+										aria-label={showPassword ? 'Hide password' : 'Show password'}
+										onClick={() => setShowPassword(!showPassword)}
+									>
+										{showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+									</button>
+								</div>
+							</div>
+
+							<button type="submit" className="signin-submit" disabled={loading}>
+								Sign in {loading ? <Loader /> : <ArrowRight size={19} aria-hidden="true" />}
+							</button>
+						</form>
+
+						<div className="mt-6 min-h-5 text-center text-sm text-slate-500">
+							{!isAgent && (
+								<p>Don't have an account?{' '}
+									<Link to="/signup" className="font-semibold text-blue-700 hover:underline">Sign up</Link>
+								</p>
+							)}
+						</div>
+					</div>
+				</section>
+
+				<aside className="signin-art w-full">
+					<SignInBot />
+					<p>AI chatbots powered by<br />your content.</p>
+				</aside>
+			</div>
+
+			<Toast {...toast} onClose={hideToast} />
+		</main>
+	);
+}

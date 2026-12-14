@@ -1,8 +1,7 @@
 import Cookies from 'js-cookie';
 
-const token = Cookies.get("crawlid");
-
 export const updateUser = async (generalData, base64Data) => {
+    const token = Cookies.get("crawlid");
     const URL = `${import.meta.env.VITE_API_URL}/api/v1/users/update`;
     const req = await fetch(URL, {
         method: 'PATCH',

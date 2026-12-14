@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Cookies from 'js-cookie';
 import PropertiesList from './PropertiesList';
@@ -15,15 +15,8 @@ const Navbar = () => {
     const dispatch = useDispatch();
     const token = Cookies.get("crawlid");
     const navigate = useNavigate();
-    const profileData = useSelector(state => state.profile);
-    const [userData, setUserData] = useState({});
+    const userData = useSelector(state => state.profile);
     const { toast, showToast, hideToast } = useToast();
-
-
-    // Get Profile data;
-    useEffect(() => {
-        setUserData(profileData)
-    }, [profileData]);
 
 
     // Get Profile data;
@@ -44,7 +37,7 @@ const Navbar = () => {
                 return showToast({ message: 'Something went wrong', type: 'error' });
             }
         })()
-    }, [])
+    }, [dispatch, showToast, token])
 
 
     const logout = () => {

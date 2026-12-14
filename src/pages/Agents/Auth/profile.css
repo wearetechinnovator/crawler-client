@@ -1,0 +1,74 @@
+.desk .account-page { width: min(850px, 92%); grid-template-columns: minmax(0, 1fr); }
+.account-card { --space: 30px; }
+.account-tabs, .account-tabs button, .account-photo, .account-photo-actions, .account-actions, .account-feedback, .account-instructions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.account-tabs { border-bottom: 1px solid var(--line); padding: 0 var(--space); gap: 22px; }
+.account-tabs button {
+    height: 58px;
+    gap: 8px;
+    color: var(--muted);
+    padding: 2px 7px 0;
+    font-weight: 560;
+    border-bottom: 3px solid transparent;
+}
+.account-tabs button[data-state="active"] { color: var(--blue); border-color: var(--blue); }
+.account-card [role="tabpanel"][data-state="inactive"] { display: none; }
+.account-card fieldset { min-width: 0; }
+.account-photo { margin: 0 var(--space); padding: 26px 0; gap: 18px; border-bottom: 1px solid var(--line); }
+.account-photo .desk-avatar { width: 80px; height: 80px; font-size: 26px; color: #2957cb; background: #e6eeff; }
+.account-photo-actions { margin-left: auto; }
+.account-remove { color: #bd3535; font-size: 13px; font-weight: 530; padding: 8px; }
+.account-remove:hover { text-decoration: underline; }
+.account-photo p, .account-instructions p { color: var(--muted); font-size: 13px; margin-top: 3px; }
+.account-fields, .account-password {
+    display: grid;
+    gap: 20px 22px;
+    padding: 26px var(--space) 30px;
+}
+.account-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.account-card label { display: block; font-size: 13px; font-weight: 550; }
+.account-card :is(input:not([hidden]), textarea) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin-top: 7px;
+    padding: 11px 13px;
+    background: white;
+    border: 1px solid #d4deec;
+    border-radius: 9px;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 420;
+}
+.account-card :is(input, textarea)::placeholder { color: #8390a6; }
+.desk .account-card :is(input, textarea):focus-visible { outline: 0; border-color: #789aff; box-shadow: 0 0 0 3px #295ae812; }
+.account-card textarea { resize: vertical; min-height: 45px; }
+.account-card label small { display: block; font-weight: 420; margin-top: 6px; }
+.account-actions { justify-content: flex-end; padding: 19px var(--space); border-top: 1px solid var(--line); flex-wrap: wrap; }
+.account-feedback { gap: 7px; margin-right: auto; font-size: 13px; color: #087a56; }
+.account-feedback.invalid { color: #ad2424; }
+.account-password { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.account-instructions { grid-column: 1 / -1; margin-bottom: 5px; }
+.account-instructions span { display: grid; place-items: center; width: 44px; height: 44px; flex: none; background: #edf2ff; color: var(--blue); border-radius: 12px; }
+.account-secret:nth-child(2) { grid-column: 1 / -1; }
+.account-secret > div { position: relative; }
+.account-card .account-secret input { padding-right: 50px; }
+.account-secret button { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); }
+@media (max-width: 740px) {
+    .account-card { --space: 18px; }
+    .account-tabs { gap: 14px; }
+    .account-tabs button { height: 52px; }
+    .account-fields, .account-password { grid-template-columns: minmax(0,1fr); gap: 16px; padding-block: 20px; }
+    .account-card :is(input:not([hidden]), textarea) { font-size: 16px; padding-block: 9px; }
+    .account-photo { flex-wrap: wrap; padding: 19px 0; gap: 14px; }
+    .account-photo .desk-avatar { width: 62px; height: 62px; font-size: 20px; }
+    .account-photo-actions { margin: 0; width: 100%; }
+    .account-photo p { font-size: 12px; }
+    .account-actions { gap: 8px; padding-block: 15px; }
+    .account-feedback { width: 100%; margin-bottom: 5px; }
+    .account-instructions { align-items: flex-start; }
+}

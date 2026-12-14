@@ -113,8 +113,10 @@ const Profile = () => {
                 return showToast({ message: res.err, type: 'error' });
             }
 
-            // Change in store;
+            setBase64Data("");
+            setGenarelData(prev => ({ ...prev, profile: res.data.profile_img, removeImg: false }));
             dispatch(add({
+                ...profileData,
                 name: res.data.name,
                 profile_img: res.data.profile_img
             }));

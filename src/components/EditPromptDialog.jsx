@@ -6,20 +6,18 @@ import { getConstantPrompt, polishUserPrompt } from '@/api/property';
 
 
 
-const EditPromptDialog = ({ value, open, setOpen, getData, propertyId }) => {
+const EditPromptDialog = ({ value, open, setOpen, getData, propertyId, showToast }) => {
     const [data, setData] = useState('');
     const [loading, setLoading] = useState('');
 
 
     useEffect(() => {
-        if (value) {
-            setData(value.toString().trim())
-        }
-    }, [value])
+        if (open) setData(value?.trim() || "");
+    }, [open, value])
 
-    const saveData = () => {
-        if (!data) return alert("Please write your prmopt!");
-        getData(data);
+    const saveData = async () => {
+        if (!data.trim()) return showToast({ message: "Please enter a prompt.", type: "error" });
+        if (await getData(data)) setOpen(false);
     }
 
     const resetData = async () => {

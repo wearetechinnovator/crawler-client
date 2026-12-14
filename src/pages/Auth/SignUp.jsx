@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import Toast from '../../components/Toast';
 import useToast from '../../hooks/useToast';
 import { isNumber } from '../../helper/validators';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Loader from '../../components/Loading';
 import { signUp } from '@/api/auth';
+import { BRAND_NAME } from '@/helper/constants';
 
 
 
@@ -53,7 +54,7 @@ const SignUp = () => {
 
 		try {
 			setLoading(true);
-			
+
 			const { status, res } = await signUp(data);
 			if (status !== 201) {
 				showToast({ message: res.err, type: 'error' })
@@ -94,7 +95,14 @@ const SignUp = () => {
 					onClick={() => navigate('/')}
 					className="flex flex-col items-center mb-8 cursor-pointer group"
 				>
-					<h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">CrawlBot AI</h2>
+					<h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
+						<Link to="/" className="text-3xl">
+							<img src='/brand_full_logo.png'
+								alt={BRAND_NAME}
+								className='h-15 inline'
+							/>
+						</Link>
+					</h2>
 					<p className="text-body-sm text-on-surface-variant text-sm mt-1">
 						AI Chatbots Powered by Your Content
 					</p>
@@ -107,7 +115,7 @@ const SignUp = () => {
 						<div className="flex flex-col gap-1">
 							<label className="text-[11px] font-semibold text-on-surface uppercase tracking-wider font-mono">Full Name</label>
 							<div className="relative">
-								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]  ">person</span>
+								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]">person</span>
 								<input
 									type="text"
 									placeholder="Ada Lovelace"

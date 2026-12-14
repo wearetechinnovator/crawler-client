@@ -1,6 +1,7 @@
+import { useSelector } from 'react-redux';
 import Navbar from '@/components/Navbar'
 import Sidebar from '@/components/Sidebar'
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useEffectEvent, useState } from 'react';
 import { motion } from "motion/react";
 import Cookies from 'js-cookie';
 import moment from 'moment/moment';
@@ -30,7 +31,7 @@ import ViewCrawlLogDialog from '@/components/ViewCrawlLogDialog';
 const DataSource = () => {
     const token = Cookies.get('crawlid');
     const navigate = useNavigate()
-    const propertyId = window.localStorage.getItem('current-prop');
+    const propertyId = useSelector(state => state.property.currentPropertyId);
     const { toast, showToast, hideToast } = useToast();
     const [loading, setLoading] = useState(false);
     const [dataSource, setDataSource] = useState([]);
@@ -40,7 +41,7 @@ const DataSource = () => {
     const [knowledgeDialog, setKnowledgeDialog] = useState(false);
     const [confirmDialog, setConfirmDialog] = useState(false);
     const [selectedSource, setSelectedSource] = useState(null);
-    const dataSourceTableRef = useRef(null);
+    const [table, setTable] = useState(null);
     const [crawlLogDialog, setCrawlLogDialog] = useState(false);
     const [logUrl, setLogUrl] = useState(null); // Store all log URL when user click on view log button;
 
@@ -48,54 +49,36 @@ const DataSource = () => {
 
 
 
+    const [revision, setRevision] = useState(0);
+    const handleCompletion = useEffectEvent(({ id, status }) => {
+        const source = dataSource.find(item => item._id === id);
+        setRevision(value => value + 1);
+        if (!source) return;
+        setDataSource(rows => rows.map(row => row._id === id
+            ? { ...row, is_crawled: status ? "crawled" : "failed" }
+            : row));
+        showToast({
+            message: status ? source.name + " crawl completed successfully." : "Failed to crawl " + source.name + ". Please try again.",
+            type: status ? "success" : "error"
+        });
+    });
+
     useEffect(() => {
-        if (!dataSource) return;
-        try {
-            const currentPropertyId = localStorage.getItem("current-prop");
-            const socket = io(import.meta.env.VITE_CRAWL_SOCKET_API_URL, {
-                autoConnect: false,
-                transports: ["websocket"]
+        if (!propertyId || !token) return;
+        const socket = io(import.meta.env.VITE_CRAWL_SOCKET_API_URL, { transports: ["websocket"] });
+        socket.on("connect", () => {
+            socket.emit("check_crawl", { propertyId, token }, result => {
+                if (result?.ok) setRevision(value => value + 1);
             });
-
-            socket.connect();
-
-            socket.emit('check_crawl', { propertyId: currentPropertyId });
-
-            socket.on("crawl_complete", (data) => {
-                setDataSource(pv => {
-                    return pv.map(d => {
-                        if (d._id === data.id) {
-                            return {
-                                ...d,
-                                is_crawled: "crawled"
-                            };
-                        }
-
-                        return d;
-                    });
-                });
-
-                const source = dataSource.find(d => d._id.toString() === data.id.toString());
-
-                if (data.status) {
-                    showToast({ message: `${source.name} crawl completed successfully.`, type: 'success' });
-                } else {
-                    showToast({ message: `Failed to crawl ${source.name}. Please try again.`, type: 'error' });
-                }
-            });
-
-
-            return () => {
-                socket.disconnect();
-            };
-        } catch (err) {
-            return showToast({ message: `Something went wrong`, type: 'error' });
-        }
-    }, [dataSource])
-
+        });
+        socket.on("crawl_complete", event => handleCompletion(event));
+        return () => { socket.disconnect(); };
+    }, [propertyId, token]);
 
     // Get Knowledge Source;
     useEffect(() => {
+        if (!propertyId) return;
+        let active = true;
         (async () => {
             try {
                 setLoading(true);
@@ -107,17 +90,21 @@ const DataSource = () => {
                     }
                 })
                 const res = await req.json();
+                if (!active) return;
                 if (req.status !== 200 || res.err) {
                     return showToast({ message: res.err, type: 'error' });
                 }
                 setDataSource(res.data);
-            } catch (err) {
+                setPaginateInfo(prev => ({ ...prev, total: res.total, page: Math.min(prev.page, Math.max(1, Math.ceil(res.total / prev.limit))) }));
+            } catch {
+                if (!active) return;
                 return showToast({ message: "Something went wrong", type: 'error' });
             } finally {
-                setLoading(false)
+                if (active) setLoading(false)
             }
-        })()
-    }, [paginateInfo.page, paginateInfo.limit])
+        })();
+        return () => { active = false; };
+    }, [paginateInfo.page, paginateInfo.limit, propertyId, token, revision, showToast])
 
 
     const deleteSource = async () => {
@@ -141,9 +128,7 @@ const DataSource = () => {
                 return showToast({ message: res.err, type: 'error' });
             }
 
-            setDataSource(pv => {
-                return pv.filter(pvSource => pvSource._id !== selectedSource._id)
-            })
+            setRevision(value => value + 1);
 
             return showToast({ message: res.msg, type: 'success' });
 
@@ -213,7 +198,7 @@ const DataSource = () => {
                                             <DownloadTableExcel
                                                 filename="data-source"
                                                 sheet="Sheet1"
-                                                currentTableRef={dataSourceTableRef.current}
+                                                currentTableRef={table}
                                             >
                                                 <button className='export'>
                                                     <PiMicrosoftExcelLogo size={18} className='inline mr-1' />
@@ -221,7 +206,7 @@ const DataSource = () => {
                                                 </button>
                                             </DownloadTableExcel>
                                         </div>
-                                        <table className='w-full' ref={dataSourceTableRef}>
+                                        <table className='w-full' ref={setTable}>
                                             <thead>
                                                 <tr>
                                                     <td>Name</td>
@@ -235,7 +220,7 @@ const DataSource = () => {
                                             </thead>
                                             <tbody>
                                                 {
-                                                    dataSource.map((d, _) => {
+                                                    dataSource.map((d) => {
                                                         return (
                                                             <tr key={d._id}>
                                                                 <td>{d.name || "-"}</td>
@@ -243,7 +228,7 @@ const DataSource = () => {
                                                                     <span className='badge badge-blue'>{d.type}</span>
                                                                 </td>
                                                                 <td>
-                                                                    <span className='capitalize badge badge-green'>{d.is_crawled}</span>
+                                                                    <span className={d.is_crawled === "failed" ? "capitalize badge text-red-700" : "capitalize badge badge-green"}>{d.is_crawled}</span>
                                                                 </td>
                                                                 <td>
                                                                     {
@@ -331,16 +316,16 @@ const DataSource = () => {
                                         </table>
 
                                         <div className='mt-3 flex items-center justify-between'>
-                                            <select className='page__limit'
+                                            <select className='page__limit' value={paginateInfo.limit}
                                                 onChange={(e) => {
                                                     setPaginateInfo({
                                                         ...paginateInfo,
-                                                        limit: Number(e.target.value)
+                                                        page: 1, limit: Number(e.target.value)
                                                     })
                                                 }}
                                             >
                                                 {pageLimit.map(p => {
-                                                    return <option value={p}>{p}</option>
+                                                    return <option key={p} value={p}>{p}</option>
                                                 })}
                                             </select>
 
@@ -375,8 +360,9 @@ const DataSource = () => {
             <KnowledgeDialog
                 open={knowledgeDialog}
                 setOpen={(v) => setKnowledgeDialog(v)}
-                getData={(data) => {
-                    setDataSource([...dataSource, data])
+                getData={() => {
+                    setPaginateInfo(prev => ({ ...prev, page: 1 }));
+                    setRevision(value => value + 1);
                 }}
             />
             <ViewCrawlLogDialog

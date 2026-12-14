@@ -14,25 +14,17 @@ const ProtectedRoute = () => {
         const checkAuth = async () => {
             try {
 
-                // const {res, status} = await checkToken();
-                const URL = `${import.meta.env.VITE_API_URL}/api/v1/users/check-token`;
-                const req = await fetch(URL, {
-                    method: 'POST',
-                    headers: {
-                        "Content-Type": 'application/json'
-                    },
-                    body: JSON.stringify({ token })
-                })
-                const res = await req.json();
+                if (!token) return;
+                const { res } = await checkToken();
 
                 if (res.valid) {
                     if (location.pathname !== "/create-property" && res.property_count === 0) {
-                        navigate("/create-property");
+                        navigate("/create-property", { replace: true });
                     }
                 }
 
                 setIsAuthenticated(res.valid);
-            } catch (error) {
+            } catch {
                 setIsAuthenticated(false);
             } finally {
                 setLoading(false);
@@ -40,7 +32,7 @@ const ProtectedRoute = () => {
         };
 
         checkAuth();
-    }, []);
+    }, [token, location.pathname, navigate]);
 
     if (loading) {
         return <div className="grid place-items-center w-full min-h-screen">

@@ -1,8 +1,7 @@
 import Cookies from 'js-cookie';
 
-const token = Cookies.get("crawlid");
-
 export const addProperty = async (data) => {
+    const token = Cookies.get("crawlid");
     const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/add-properties`;
     const req = await fetch(URL, {
         method: 'POST',
@@ -20,6 +19,7 @@ export const addProperty = async (data) => {
 }
 
 export const updateProperty = async (settingData, id) => {
+    const token = Cookies.get("crawlid");
     const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/update-property`;
     const req = await fetch(URL, {
         method: 'PATCH',
@@ -37,6 +37,7 @@ export const updateProperty = async (settingData, id) => {
 }
 
 export const delProperty = async (id) => {
+    const token = Cookies.get("crawlid");
     const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/delete-property/${id}`;
     const req = await fetch(URL, {
         method: 'DELETE',
@@ -54,6 +55,7 @@ export const delProperty = async (id) => {
 }
 
 export const checkVerification = async (sourceId) => {
+    const token = Cookies.get("crawlid");
     const URL = `${import.meta.env.VITE_API_URL}/api/v1/knowledge-source/check-website-verification`;
     const req = await fetch(URL, {
         method: 'POST',
@@ -71,6 +73,7 @@ export const checkVerification = async (sourceId) => {
 }
 
 export const rotateKey = async (propertyId) => {
+    const token = Cookies.get("crawlid");
     const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/rotate-key`;
     const req = await fetch(URL, {
         method: 'PATCH',
@@ -88,6 +91,7 @@ export const rotateKey = async (propertyId) => {
 }
 
 export const updatePropertySetting = async (propertyId, data) => {
+    const token = Cookies.get("crawlid");
     const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/setting/update`;
     const req = await fetch(URL, {
         method: 'PATCH',
@@ -105,6 +109,7 @@ export const updatePropertySetting = async (propertyId, data) => {
 }
 
 export const getPropertySetting = async (propertyId) => {
+    const token = Cookies.get("crawlid");
     const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/setting/get/${propertyId}`;
     const req = await fetch(URL, {
         headers: {
@@ -120,6 +125,7 @@ export const getPropertySetting = async (propertyId) => {
 }
 
 export const polishUserPrompt = async (propertyId, userPrompt) => {
+    const token = Cookies.get("crawlid");
     const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/polish-prompt`;
     const req = await fetch(URL, {
         method: 'POST',
@@ -137,6 +143,7 @@ export const polishUserPrompt = async (propertyId, userPrompt) => {
 }
 
 export const getConstantPrompt = async () => {
+    const token = Cookies.get("crawlid");
     const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/get-constant-prompt`;
     const req = await fetch(URL, {
         headers: {

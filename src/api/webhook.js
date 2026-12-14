@@ -1,8 +1,7 @@
 import Cookies from 'js-cookie';
 
-const token = Cookies.get("crawlid");
-
 export const saveHook = async (propertyId, data) => {
+    const token = Cookies.get("crawlid");
     const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/add-hook`;
     const req = await fetch(URL, {
         method: 'POST',
@@ -24,6 +23,7 @@ export const saveHook = async (propertyId, data) => {
 }
 
 export const updateHook = async (propertyId, data, id) => {
+    const token = Cookies.get("crawlid");
     const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/update-hook`;
     const req = await fetch(URL, {
         method: 'PATCH',
@@ -46,6 +46,7 @@ export const updateHook = async (propertyId, data, id) => {
 }
 
 export const getHook = async (id) => {
+    const token = Cookies.get("crawlid");
     const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/get-hook/${id}`;
     const req = await fetch(URL, {
         headers: {
@@ -61,6 +62,7 @@ export const getHook = async (id) => {
 }
 
 export const getAllHook = async (propertyId) => {
+    const token = Cookies.get("crawlid");
     const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/get-all-hook`;
     const req = await fetch(URL, {
         method: 'POST',
@@ -81,6 +83,7 @@ export const getAllHook = async (propertyId) => {
 }
 
 export const getLogs = async (propertyId) => {
+    const token = Cookies.get("crawlid");
     const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/get-logs?propertyId=${propertyId}`;
     const req = await fetch(URL, {
         headers: {
@@ -97,6 +100,7 @@ export const getLogs = async (propertyId) => {
 }
 
 export const getReport = async (propertyId) => {
+    const token = Cookies.get("crawlid");
     const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/get-report?propertyId=${propertyId}`;
     const req = await fetch(URL, {
         headers: {
@@ -113,6 +117,7 @@ export const getReport = async (propertyId) => {
 }
 
 export const delHook = async (hookId) => {
+    const token = Cookies.get("crawlid");
     const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/delete-hook/${hookId}`;
     const req = await fetch(URL, {
         method: 'DELETE',
@@ -130,6 +135,7 @@ export const delHook = async (hookId) => {
 }
 
 export const generateDes = async (userDes) => {
+    const token = Cookies.get("crawlid");
     const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/generate-description`;
     const req = await fetch(URL, {
         method: 'POST',
@@ -150,6 +156,7 @@ export const generateDes = async (userDes) => {
 }
 
 export const exportCode = async (payload, lang) => {
+    const token = Cookies.get("crawlid");
     const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/export-webhook-payload`;
     const req = await fetch(URL, {
         method: 'POST',

@@ -120,7 +120,7 @@ const Dashboard = () => {
 				setPropertiesLastCrawlLog(res.data)
 
 			} catch (err) {
-				return toast({ message: "Something went wrong, Last crawl log not fetch", status: 'error' })
+				return showToast({ message: "Something went wrong, Last crawl log not fetch", type: 'error' })
 			}
 		})()
 	}, [properties])
@@ -144,7 +144,7 @@ const Dashboard = () => {
 				}
 				setWebhooks(res.data)
 			} catch (err) {
-				return toast({ message: "Something went wrong, webhooks not fetch", status: 'error' })
+				return showToast({ message: "Something went wrong, webhooks not fetch", type: 'error' })
 			}
 		})()
 	}, [])
@@ -202,7 +202,7 @@ const Dashboard = () => {
 
 			} catch (err) {
 				console.log(err)
-				return showToast({ message: "Something went wrong, Logs not fetch", status: 'error' })
+				return showToast({ message: "Something went wrong, Logs not fetch", type: 'error' })
 			}
 		})()
 	}, [properties])
@@ -222,7 +222,7 @@ const Dashboard = () => {
 				setPopularQuires(res.data)
 
 			} catch (err) {
-				return toast({ message: "Something went wrong, Logs not fetch", status: 'error' })
+				return showToast({ message: "Something went wrong, Logs not fetch", type: 'error' })
 			}
 		})()
 	}, [])
@@ -247,7 +247,7 @@ const Dashboard = () => {
 				setWebhookLog(res.data);
 
 			} catch (err) {
-				return toast({ message: "Something went wrong, Logs not fetch", status: 'error' })
+				return showToast({ message: "Something went wrong, Logs not fetch", type: 'error' })
 			}
 		})()
 	}, [])
@@ -644,7 +644,7 @@ const Dashboard = () => {
 			{/* ================== */}
 			{/* ChaBox */}
 			{/* =================== */}
-			<Chat />
+			<Chat key={propertyId} />
 		</div>
 	);
 };

@@ -1,3 +1,4 @@
+import Loader from '@/components/Loading';
 import React, { useEffect, useRef, useState } from 'react';
 import Sidebar from '../../components/Sidebar';
 import Navbar from '../../components/Navbar';
@@ -7,7 +8,7 @@ import useToast from '../../hooks/useToast';
 import Toast from '../../components/Toast';
 import Cookies from 'js-cookie';
 import { useDispatch } from 'react-redux';
-import { clearAll, add } from '../../store/propertySlice';
+import { clearAll, add, addCurrentPropertyId } from '../../store/propertySlice';
 import { delProperty, getPropertySetting, updateProperty, updatePropertySetting } from '@/api/property';
 import { motion } from "motion/react"
 import { businessTypes } from '@/helper/constants';
@@ -45,7 +46,7 @@ const PropertySetting = () => {
     const [confirmationText, setConfirmationText] = useState('');
     const [isDelete, setIsDelete] = useState(false);
     const [editPromptDialog, setEditPromptDialog] = useState(false);
-    const [isChanged, setIsChanged] = useState(false);
+    const saves = useRef(Promise.resolve());
 
 
 
@@ -53,7 +54,7 @@ const PropertySetting = () => {
     useEffect(() => {
         if (property) {
             setPropertyData({
-                ...propertyData, name: property.name,
+                name: property.name,
                 business_type: property.business_type,
                 custom_type: property.custom_type,
             })
@@ -61,38 +62,30 @@ const PropertySetting = () => {
 
     }, [property])
 
-    // Update property setting;
-    useEffect(() => {
-        if (!property || !isChanged) return;
-        // const settingValue = Object.values(propertySetting);
-        // if (settingValue.some(f => !f || f === "")) {
-        //     return;
-        // }
-
-        (async () => {
-            try {
-                const { res, status } = await updatePropertySetting(property._id, propertySetting);
-                if (status !== 200) {
-                    return showToast({ message: res.err, type: 'error' });
-                }
-
-                return showToast({ message: 'Setting update successfully', type: 'success' })
-
-            } catch (err) {
-                console.log(err)
-                return showToast({ message: 'Something went wrong', type: 'error' })
-            } finally {
-                setIsChanged(true);
-            }
-        })()
-    }, [propertySetting, property])
+    // Serialize edits so slower requests cannot overwrite more recent settings.
+    const savePropertySetting = next => {
+        if (!property) return;
+        setPropertySetting(next);
+        saves.current = saves.current.then(async () => {
+            const { res, status } = await updatePropertySetting(property._id, next);
+            if (status !== 200) throw new Error(res.err || "Settings could not be saved.");
+            showToast({ message: "Settings saved.", type: "success" });
+            return true;
+        }).catch(error => {
+            showToast({ message: error.message, type: "error" });
+            return false;
+        });
+        return saves.current;
+    };
 
     // Get Property Setting.
     useEffect(() => {
         if (!property) return;
+        let active = true;
         (async () => {
             try {
                 const { res, status } = await getPropertySetting(property._id);
+                if (!active) return;
                 if (status !== 200) {
                     return showToast({ message: res.err, type: 'error' });
                 }
@@ -101,8 +94,9 @@ const PropertySetting = () => {
             } catch (err) {
                 return showToast({ message: 'Something went wrong', type: 'error' })
             }
-        })()
-    }, [property])
+        })();
+        return () => { active = false; };
+    }, [property, showToast])
 
     const updateSetting = async () => {
         try {
@@ -130,15 +124,17 @@ const PropertySetting = () => {
             }
 
             // If property length 1 mean current is deleted;
-            if (allProperty.length === 1) {
+            if (allProperty.length <= 1) {
                 dispatch(clearAll());
                 window.localStorage.removeItem('current-prop');
                 navigate("/create-property");
             } else {
-                const fileterProperty = allProperty.filter((p) => p._id !== id);
-                dispatch(add(fileterProperty));
-
-                window.localStorage.setItem('current-prop', fileterProperty[0]._id);
+                const remaining = allProperty.filter(p => p._id !== id);
+                const previous = localStorage.getItem("current-prop");
+                const selected = remaining.find(p => p._id === previous) || remaining[0];
+                dispatch(add(remaining));
+                dispatch(addCurrentPropertyId(selected._id));
+                localStorage.setItem("current-prop", selected._id);
                 navigate(-1);
             }
 
@@ -154,7 +150,7 @@ const PropertySetting = () => {
 
         switch (value) {
             case "balance_assistant":
-                setPropertySetting({
+                savePropertySetting({
                     ...propertySetting,
                     behaves_with_human: "helpful_assistant",
                     response_creativity: "balanced",
@@ -164,7 +160,7 @@ const PropertySetting = () => {
                 });
                 break;
             case "friendly_guide":
-                setPropertySetting({
+                savePropertySetting({
                     ...propertySetting,
                     behaves_with_human: "friendly_advisor",
                     response_creativity: "balanced",
@@ -174,7 +170,7 @@ const PropertySetting = () => {
                 });
                 break;
             case "professional_expart":
-                setPropertySetting({
+                savePropertySetting({
                     ...propertySetting,
                     behaves_with_human: "professional_consultant",
                     response_creativity: "precise",
@@ -184,7 +180,7 @@ const PropertySetting = () => {
                 });
                 break;
             case "customer_support":
-                setPropertySetting({
+                savePropertySetting({
                     ...propertySetting,
                     behaves_with_human: "customer_support_agent",
                     response_creativity: "precise",
@@ -194,7 +190,7 @@ const PropertySetting = () => {
                 });
                 break;
             case "deep_expert":
-                setPropertySetting({
+                savePropertySetting({
                     ...propertySetting,
                     behaves_with_human: "expert_specialist",
                     response_creativity: "balanced",
@@ -204,7 +200,7 @@ const PropertySetting = () => {
                 });
                 break;
             case "sales_assitant":
-                setPropertySetting({
+                savePropertySetting({
                     ...propertySetting,
                     behaves_with_human: "sales_assistant",
                     response_creativity: "creative",
@@ -214,7 +210,7 @@ const PropertySetting = () => {
                 });
                 break;
             case "knowledge_base_assistant":
-                setPropertySetting({
+                savePropertySetting({
                     ...propertySetting,
                     behaves_with_human: "strict_knowledge_assistant",
                     response_creativity: "precise",
@@ -224,13 +220,13 @@ const PropertySetting = () => {
                 });
                 break;
             case "custom":
-                setPropertySetting({
+                savePropertySetting({
                     ...propertySetting,
                     behavior_equalizer: value
                 });
                 break;
             default:
-                setPropertySetting({
+                savePropertySetting({
                     ...propertySetting,
                     behaves_with_human: "professional_consultant",
                     response_creativity: "precise",
@@ -240,7 +236,6 @@ const PropertySetting = () => {
                 });
         }
 
-        setIsChanged(true);
     }
 
     
@@ -367,11 +362,10 @@ const PropertySetting = () => {
                                         <select
                                             value={propertySetting.behaves_with_human}
                                             onChange={(e) => {
-                                                setPropertySetting({
+                                                savePropertySetting({
                                                     ...propertySetting, behaves_with_human: e.target.value
                                                 })
 
-                                                setIsChanged(true)
                                             }}
                                             disabled={propertySetting.behavior_equalizer !== "custom"}
                                             className={`
@@ -404,10 +398,9 @@ const PropertySetting = () => {
                                         <select
                                             value={propertySetting.response_creativity}
                                             onChange={(e) => {
-                                                setPropertySetting({
+                                                savePropertySetting({
                                                     ...propertySetting, response_creativity: e.target.value
                                                 })
-                                                setIsChanged(true)
                                             }}
                                             disabled={propertySetting.behavior_equalizer !== "custom"}
                                             className={`
@@ -436,10 +429,9 @@ const PropertySetting = () => {
                                         <select
                                             value={propertySetting.response_length}
                                             onChange={(e) => {
-                                                setPropertySetting({
+                                                savePropertySetting({
                                                     ...propertySetting, response_length: e.target.value
                                                 })
-                                                setIsChanged(true)
                                             }}
                                             disabled={propertySetting.behavior_equalizer !== "custom"}
                                             className={`
@@ -470,10 +462,9 @@ const PropertySetting = () => {
                                         <select
                                             value={propertySetting.language}
                                             onChange={(e) => {
-                                                setPropertySetting({
+                                                savePropertySetting({
                                                     ...propertySetting, language: e.target.value
                                                 })
-                                                setIsChanged(true)
 
                                             }}
                                         >
@@ -499,11 +490,10 @@ const PropertySetting = () => {
                                         <MySwitch
                                             value={propertySetting.knowledge_strictness}
                                             onChange={(v) => {
-                                                setPropertySetting({
+                                                savePropertySetting({
                                                     ...propertySetting,
                                                     knowledge_strictness: v
                                                 })
-                                                setIsChanged(true)
                                             }}
                                         />
                                     </div>
@@ -551,10 +541,9 @@ const PropertySetting = () => {
                                             <select
                                                 value={propertySetting.tone_of_voice}
                                                 onChange={(e) => {
-                                                    setPropertySetting({
+                                                    savePropertySetting({
                                                         ...propertySetting, tone_of_voice: e.target.value
                                                     })
-                                                    setIsChanged(true)
                                                 }}
                                             >
                                                 <option value="professional">Professional</option>
@@ -644,17 +633,17 @@ const PropertySetting = () => {
             </dialog>
 
             <EditPromptDialog
+                showToast={showToast}
                 open={editPromptDialog}
                 setOpen={(v) => {
                     setEditPromptDialog(v);
                 }}
                 value={propertySetting.custom_system_prompt}
                 getData={(data) => {
-                    setPropertySetting({
+                    return savePropertySetting({
                         ...propertySetting,
                         custom_system_prompt: data
                     })
-                    setIsChanged(true)
                 }}
                 propertyId={property?._id}
             />

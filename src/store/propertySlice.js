@@ -19,6 +19,7 @@ const propertySlice = createSlice({
 
         clearAll: (state) => {
             state.properties = [];
+            state.currentPropertyId = "";
         },
 
         addCurrentPropertyId: (state, action) => {

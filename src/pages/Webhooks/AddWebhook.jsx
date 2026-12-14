@@ -274,6 +274,7 @@ const AddWebhook = ({ mode }) => {
         ];
 
         for (const f of validation) {
+            if (f.field === 'signature_header_name' && data.authentication_type !== 'signature') continue;
             if (!data[f.field]?.trim()) {
                 showToast({ message: f.msg, type: 'error' });
                 return false;

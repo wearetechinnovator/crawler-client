@@ -1,376 +1,118 @@
-import Navbar from '@/components/agent/Navbar';
-import Sidebar from '@/components/agent/Sidebar';
-import Toast from '@/components/Toast';
-import React, { useEffect, useState } from 'react';
-import { FaCheckCircle } from 'react-icons/fa';
-import { FiSend } from 'react-icons/fi';
-import { HiMiniChatBubbleLeftRight } from 'react-icons/hi2';
-import Cookies from 'js-cookie';
-import useToast from '@/hooks/useToast';
-import useSocket from '@/socket/agentSocket';
+import { useEffect, useRef, useState } from "react";
+import { useOutletContext } from "react-router-dom";
+import { ArrowLeft, Bot, Check, CircleCheck, Inbox, MessagesSquare, Send, UserRound } from "lucide-react";
+import WaitingQueue from "@/components/agent/WaitingQueue";
+import { elapsed, time, visitor } from "@/components/agent/format";
 
-
-
-const AgentChat = () => {
-    const { on, emit } = useSocket()
-    const token = Cookies.get('agent_token');
-    const { toast, showToast, hideToast } = useToast();
-    const [pendingCustomerQueue, setPendingCustomerQueue] = useState([]);
-    const [currentHandleChat, setCurrentHandleChat] = useState({});
-    const [conversation, setConversation] = useState([]);
-    const [message, setMessage] = useState("");
-
-
-    const timeLeft = (time) => {
-        const elapsed = Date.now() - time;
-
-        const minutes = Math.floor(elapsed / 60000);
-        const seconds = Math.floor((elapsed % 60000) / 1000);
-
-        return `${minutes > 0 ? `${minutes}m ` : ""} ${seconds}s`;
-    }
-
-    // Get Pending message;
+function Thread({ active, now, busy, perform, showQueue, connected }) {
+    const [draft, setDraft] = useState("");
+    const [confirm, setConfirm] = useState(false);
+    const body = useRef(null);
+    const input = useRef(null);
+    const nearBottom = useRef(true);
+    const [unseen, setUnseen] = useState(false);
+    const last = active.messages.at(-1);
     useEffect(() => {
-        (async () => {
-            try {
-                const URL = `${import.meta.env.VITE_API_URL}/api/v1/agent/queue-chat`;
-                const req = await fetch(URL, {
-                    headers: { "x-crawler": token }
-                })
-                const res = await req.json();
-                if (req.status !== 200) {
-                    return showToast({ message: res.err, type: 'error' });
-                }
-
-                setPendingCustomerQueue(pv => [...pv, ...res.data]);
-            } catch (err) {
-                return showToast({
-                    message: "Something went wrong, Queue message not fetch!",
-                    type: 'error'
-                });
-            }
-        })()
-    }, [])
-
-    // Get Conversation;
-    useEffect(() => {
-        if (Object.keys(currentHandleChat).length === 0 || !currentHandleChat.chat_id) return;
-        (async () => {
-            try {
-                const URL = `${import.meta.env.VITE_API_URL}/api/v1/agent/get-conversation`;
-                const req = await fetch(URL, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        chatId: currentHandleChat.chat_id,
-                        token
-                    })
-                })
-                const res = await req.json();
-                if (req.status !== 200) {
-                    return showToast({ message: res.err, type: 'error' });
-                }
-
-                setConversation(res.data.messages);
-            } catch (err) {
-                return showToast({
-                    message: "Something went wrong, Conversation not fetch!",
-                    type: 'error'
-                });
-            }
-        })()
-    }, [currentHandleChat])
-
-    // Socket handle
-    useEffect(() => {
-        const unsubscribeCustomer = on("new_customer_join", (data) => {
-            setPendingCustomerQueue(pv => [...pv, data]);
-        });
-
-        const unsubscribeMessage = on("customer:new_message", (data) => {
-            setConversation(pv => {
-                return [...pv, data]
-            })
-        });
-
-        return () => {
-            unsubscribeCustomer();
-            unsubscribeMessage();
-        };
-    }, [on]);
-
-    // Get current handle chat
-    useEffect(() => {
-        (async () => {
-            try {
-                const URL = `${import.meta.env.VITE_API_URL}/api/v1/agent/get-handle-chat`;
-                const req = await fetch(URL, {
-                    headers: { "x-crawler": token }
-                })
-                const res = await req.json();
-                if (req.status !== 200 && req.status !== 400) {
-                    return showToast({ message: res.err, type: 'error' });
-                }
-                if (req.status === 400) {
-                    setCurrentHandleChat(null);
-                }
-
-                setCurrentHandleChat({
-                    prev_chat: res.prev_chat,
-                    chat_id: res.chat_id
-                })
-
-            } catch (err) {
-                console.log(err)
-                return showToast({
-                    message: "Something went wrong, Queue message not fetch!",
-                    type: 'error'
-                });
-            }
-        })()
-    }, [])
-
-    const joinCustomerChat = async (qChat) => {
-        try {
-            const URL = `${import.meta.env.VITE_API_URL}/api/v1/agent/join-chat`;
-            const req = await fetch(URL, {
-                method: 'POST',
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    chat_queue_id: qChat._id,
-                    token
-                })
-            })
-            const res = await req.json();
-
-            if (req.status !== 200) {
-                return showToast({ message: res.err, type: 'error' });
-            }
-
-            setCurrentHandleChat({
-                prev_chat: res.prev_chat, ...res
-            })
-
-            // Remove from chat queue;
-            setPendingCustomerQueue(prev =>
-                prev.filter(item => String(item._id) !== String(qChat._id))
-            );
-
-        } catch (err) {
-            return showToast({ message: "Something went wrong", type: 'error' });
+        if (nearBottom.current || last?.role === "agent") {
+            body.current.scrollTop = body.current.scrollHeight;
+        } else {
+            setUnseen(true);
         }
-    }
+    }, [last?._id, last?.role]);
 
-    const resolveChat = async (chatId) => {
-        try {
-            const URL = `${import.meta.env.VITE_API_URL}/api/v1/agent/resolve-chat`;
-            const req = await fetch(URL, {
-                method: 'POST',
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    chat_id: chatId,
-                    token
-                })
-            })
-            const res = await req.json();
-
-            if (req.status !== 200) {
-                return showToast({ message: res.err, type: 'error' });
-            }
-
-            setCurrentHandleChat({});
-
-        } catch (err) {
-            return showToast({ message: "Something went wrong", type: 'error' });
+    async function send(e) {
+        e.preventDefault();
+        if (!draft.trim() || busy || confirm || !connected) return;
+        const sent = draft;
+        if (await perform("chat-to-customer", { query: sent.trim(), chatId: active.chat_id, queueId: active._id })) {
+            setDraft(text => text === sent ? "" : text);
         }
+        input.current?.focus();
     }
 
-    const sendMessage = async () => {
-        try {
-            const URL = `${import.meta.env.VITE_API_URL}/api/v1/agent/chat-to-customer`;
-            const req = await fetch(URL, {
-                method: 'POST',
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    chatId: currentHandleChat.chat_id,
-                    query: message,
-                    token
-                })
-            })
-            const res = await req.json();
-
-            if (req.status !== 200) {
-                return showToast({ message: res.err, type: 'error' });
-            }
-
-            setConversation(pv => {
-                return [...pv, res.data]
-            })
-
-            setMessage("");
-        } catch (err) {
-            return showToast({ message: "Something went wrong", type: 'error' });
-        }
-    }
-
-    return (
-        <>
-            <div className="h-screen w-full bg-background text-on-background flex fixed">
-                <Sidebar activeTab={'chat'} />
-                <div className="content__body">
-                    <Navbar />
-                    <main>
-                        <section className='w-full flex items-start gap-3'>
-                            {/* =====================[CHAT QUEUE]=================== */}
-                            {/* ==================================================== */}
-                            <div className='w-[25%] bg-white shadow rounded-md h-[87vh] max-h-[87vh] overflow-hidden'>
-                                <div className='p-3 shadow w-full flex items-center justify-between'>
-                                    <h1 className='text-gray-600'>
-                                        <HiMiniChatBubbleLeftRight
-                                            className='inline -mt-0.5 mr-1'
-                                            size={20}
-                                        />
-                                        Chat Queue
-                                    </h1>
-
-                                    <div className='px-1 py-0.5 rounded-full bg-blue-400 text-xs flex items-center justify-center text-white'>
-                                        {pendingCustomerQueue.length}
-                                    </div>
-                                </div>
-
-                                <ul className='overflow-y-auto max-h-[78vh]'>
-                                    {
-                                        pendingCustomerQueue.map((q, i) => {
-                                            return (
-                                                <li key={q._id} className='p-3 border-b border-b-gray-100 text-sm hover:bg-gray-50 w-full'>
-                                                    <div className='w-full flex items-center justify-between'>
-                                                        <p className='text-xs font-semibold!'>{q.chat_id}</p>
-                                                        <p className='text-xs text-teal-800'>{timeLeft(Number(q.join_date))} wait</p>
-                                                    </div>
-                                                    <div className='w-full flex items-center justify-between'>
-                                                        <p className='text-xs truncate w-[70%]'>{q.last_msg}</p>
-                                                        <button
-                                                            onClick={() => joinCustomerChat(q)}
-                                                            className='bg-teal-700 text-white rounded-md px-2 py-1 text-xs mt-2 cursor-pointer active:bg-teal-600'>
-                                                            Join
-                                                        </button>
-                                                    </div>
-                                                </li>
-                                            )
-                                        })
-                                    }
-                                </ul>
-                            </div>
-
-                            {/* ========================[CHAT]====================== */}
-                            {/* ===================================================== */}
-                            <div className='w-[50%] relative bg-white shadow rounded-md h-[87vh] max-h-[87vh] overflow-y-auto'>
-                                {/* Chat header */}
-                                <div className='p-2.5 shadow w-full flex items-center justify-between flex-col md:flex-row'>
-                                    <h1 className='text-black'>
-                                        <HiMiniChatBubbleLeftRight
-                                            className='inline -mt-0.5 mr-1 text-gray-600'
-                                            size={20}
-                                        />
-                                        {currentHandleChat?.chat_id && <span className='text-sm'>
-                                            {`#${currentHandleChat?.chat_id}`}
-                                        </span>}
-                                    </h1>
-
-                                    <button
-                                        onClick={() => resolveChat(currentHandleChat?.chat_id)}
-                                        className='bg-teal-700 text-white rounded-md px-2 py-1.5 text-xs cursor-pointer active:bg-teal-600'>
-                                        <FaCheckCircle className='inline mr-1 -mt-0.5' />
-                                        Resolve chat
-                                    </button>
-                                </div>
-
-                                {/* Chat body */}
-                                <div className='text-xs p-2 space-y-4 h-[80%] overflow-y-auto'>
-                                    {
-                                        conversation?.map((cv, k) => {
-                                            return (
-                                                <div className='max-w-120' key={cv._id}>
-                                                    <div className={` ${cv.role === "user" ? 'bg-gray-100' : 'bg-gray-200'} rounded-md p-2`}>
-                                                        {cv.content}
-                                                    </div>
-                                                    <p className='text-[10px] mt-1'>12:53 PM</p>
-                                                </div>
-                                            )
-                                        })
-                                    }
-                                </div>
-
-                                {/* Chat footer */}
-                                <div className='absolute w-full bottom-0 p-2 flex items-center gap-1 bg-white'>
-                                    <textarea
-                                        className='w-full outline-none border text-xs p-2 rounded-md'
-                                        rows={1}
-                                        placeholder='Write a reply...'
-                                        value={message}
-                                        onChange={(e) => {
-                                            setMessage(e.target.value);
-                                        }}
-                                    ></textarea>
-
-                                    <button
-                                        onClick={sendMessage}
-                                        className='bg-blue-700 text-white rounded-md px-2 py-1.75 text-xs cursor-pointer active:bg-blue-600 w-30'>
-                                        Send reply
-                                        <FiSend className='inline ml-1' size={17} />
-                                    </button>
-                                </div>
-                            </div>
-
-                            {/* =====================[CHAT SUMMERY]=================== */}
-                            {/* ====================================================== */}
-                            <div className='w-[25%] bg-white shadow rounded-md h-[87vh] max-h-[87vh] overflow-hidden'>
-                                <div className='p-3 shadow w-full flex items-center justify-between'>
-                                    <h1 className='text-gray-600'>
-                                        <HiMiniChatBubbleLeftRight
-                                            className='inline -mt-0.5 mr-1'
-                                            size={20}
-                                        />
-                                        <span>Previous Summary</span>
-                                    </h1>
-                                </div>
-                                <div className='text-xs p-2 space-y-3 h-[90%] overflow-y-auto'>
-                                    {
-                                        currentHandleChat?.prev_chat?.map((m, _) => {
-                                            return (
-                                                <div className='max-w-120' key={m._id}>
-                                                    <div className='bg-gray-100 rounded-md p-2'>
-                                                        {m.content}
-                                                    </div>
-                                                    <p className={`text-[10px] mt-1 ${m.role !== "user" && 'text-right'}`}>
-                                                        <span className='bg-blue-200 px-1 border border-blue-300 rounded mr-1'>{m.role}</span>
-                                                        {/* 12:53 PM */}
-                                                    </p>
-                                                </div>
-                                            )
-                                        })
-                                    }
-                                </div>
-                            </div>
-                        </section>
-                    </main>
-                </div>
+    return <>
+        <div className="desk-thread-head">
+            <button className="desk-icon desk-mobile" onClick={showQueue} aria-label="Show queue"><ArrowLeft size={20} /></button>
+            <span className="desk-avatar"><UserRound size={20} /></span>
+            <div className="desk-preview">
+                <h2 title={active.chat_id}>{visitor(active.chat_id)}</h2>
+                <small className="desk-status">Active · {elapsed(active.acceptedAt || active.updatedAt, now)}</small>
             </div>
-            <Toast
-                message={toast.message}
-                type={toast.type}
-                isVisible={toast.isVisible}
-                onClose={hideToast}
-            />
-        </>
-    )
+            <button className="desk-button secondary" onClick={() => setConfirm(true)} disabled={busy || confirm}>
+                <CircleCheck size={17} /> Resolve
+            </button>
+        </div>
+        <div className="desk-messages" role="log" aria-label="Conversation" ref={body} onScroll={e => {
+            const el = e.currentTarget;
+            nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 64;
+            if (nearBottom.current) setUnseen(false);
+        }}>
+            {active.messages.map((m, index) => {
+                const mine = m.role === "agent";
+                const bot = m.role === "bot";
+                const previous = active.messages[index - 1];
+                const divider = m.queueId === active._id && previous?.queueId !== active._id;
+                return <div key={m._id}>
+                    {divider && <div className="desk-divider">Live chat started</div>}
+                    <div className={"desk-message " + m.role}>
+                        {!mine && <span className="desk-avatar">{bot ? <Bot size={17} /> : <UserRound size={16} />}</span>}
+                        <div>
+                            <small>{mine ? "You" : bot ? "AI assistant" : "Visitor"} <time>{time(m.createdAt, new Date(m.createdAt).toDateString() !== new Date(now).toDateString())}</time></small>
+                            <p>{m.content}</p>
+                        </div>
+                    </div>
+                </div>;
+            })}
+            {last?.queueId !== active._id && <div className="desk-divider">You joined the chat</div>}
+        </div>
+        {unseen && <button className="desk-new" onClick={() => { body.current.scrollTop = body.current.scrollHeight; }}>New messages ↓</button>}
+        {confirm ? <div className="desk-confirm">
+            <div><strong>Resolve this conversation?</strong><p>The visitor will return to the AI assistant.</p></div>
+            <button className="desk-button secondary" disabled={busy} onClick={() => setConfirm(false)}>Cancel</button>
+            <button className="desk-button" disabled={busy} onClick={() => perform("resolve-chat", { chat_id: active.chat_id, queueId: active._id })}><Check size={16} /> Resolve chat</button>
+        </div> : <form className="desk-compose" onSubmit={send}>
+            <div>
+                <textarea ref={input} maxLength={5000} rows={2} value={draft} onChange={e => setDraft(e.target.value)}
+                    placeholder={connected ? "Write a reply…" : "Reconnecting…"} aria-label="Reply"
+                    onKeyDown={e => {
+                        if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) send(e);
+                    }} />
+                <button className="desk-button" disabled={!draft.trim() || busy || !connected} aria-label="Send reply"><Send size={17} /> Send</button>
+            </div>
+            <small>Enter to send · Shift + Enter for a new line</small>
+        </form>}
+    </>;
 }
 
-export default AgentChat;
+export default function AgentChat() {
+    const { data, busy, perform, connected } = useOutletContext();
+    const { active, pending } = data;
+    const [now, setNow] = useState(Date.now);
+    const [queueOpen, setQueueOpen] = useState(false);
+    useEffect(() => {
+        const timer = setInterval(() => setNow(Date.now()), 1000);
+        return () => clearInterval(timer);
+    }, []);
+    async function join(q) {
+        if (await perform("join-chat", { chat_queue_id: q._id })) setQueueOpen(false);
+    }
+    return (
+        <div className={"desk-inbox " + (active && !queueOpen ? "show-thread" : "show-queue")}>
+            <div className="desk-inbox-side">
+                {active && <button className="desk-return" onClick={() => setQueueOpen(false)}>
+                    <MessagesSquare size={18} /> Back to {visitor(active.chat_id)}
+                </button>}
+                <WaitingQueue {...{ pending, active, now, join, busy }} />
+            </div>
+            <section className="desk-card desk-thread">
+                {active ? <Thread key={active._id} {...{ active, now, busy, perform, connected }} showQueue={() => setQueueOpen(true)} /> :
+                    <div className="desk-center">
+                        <span className="desk-illustration"><MessagesSquare size={36} /></span>
+                        <h2>{pending.length ? "Ready for your next chat?" : "No active conversation"}</h2>
+                        <p>{pending.length ? "Join a visitor from the waiting queue to start replying." : "When a visitor requests support, you’ll see them in the queue."}</p>
+                        {!!pending.length && <button className="desk-button" disabled={busy} onClick={() => join(pending[0])}><Inbox size={17} /> Join next chat</button>}
+                    </div>}
+            </section>
+        </div>
+    );
+}

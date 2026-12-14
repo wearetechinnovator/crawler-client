@@ -7,7 +7,7 @@ import useToast from '../hooks/useToast';
 import Toast from './Toast';
 import Cookies from 'js-cookie';
 import { add, addCurrentPropertyId } from '../store/propertySlice';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { motion } from 'motion/react';
 
 
@@ -59,23 +59,12 @@ const PropertiesList = () => {
                 setFilterProperties(res.data);
                 dispatch(add(res.data));
 
-                let getCurrentPropertyId = await getSelectedProperty() ||  localStorage.getItem("current-prop");
-
-                // If No Property set, then set first one as a current;
-                if (!getCurrentPropertyId) {
-                    setCurrentProperties(res.data[0]);
-
-                    dispatch(addCurrentPropertyId(res.data[0]._id));
-                    localStorage.setItem("current-prop", res.data[0]._id);
-                    return;
-                }
-
-                // If already set then set this as a current property;
-                const currentPropertyData = res.data.find((p) => p._id === getCurrentPropertyId);
-                setCurrentProperties(currentPropertyData);
-
-                dispatch(addCurrentPropertyId(currentPropertyData._id));
-                localStorage.setItem("current-prop", currentPropertyData._id);
+                const selectedId = await getSelectedProperty() || localStorage.getItem("current-prop");
+                const selected = res.data.find(p => p._id === selectedId) || res.data[0];
+                setCurrentProperties(selected || null);
+                dispatch(addCurrentPropertyId(selected?._id || ""));
+                if (selected) localStorage.setItem("current-prop", selected._id);
+                else localStorage.removeItem("current-prop");
 
             } catch (err) {
                 showToast({ message: "Something went wrong!", type: 'error' });
@@ -93,7 +82,7 @@ const PropertiesList = () => {
             return;
         }
 
-        const searchResult = filterProperties.filter(p => p.name.toLowerCase().includes(text.toLowerCase()));
+        const searchResult = allProperties.filter(p => p.name.toLowerCase().includes(text.toLowerCase()));
         setFilterProperties(searchResult);
     }
 
@@ -154,7 +143,7 @@ const PropertiesList = () => {
 
                         <ul className='text-xs max-h-30 overflow-auto' ref={ulRef}>
                             {
-                                filterProperties?.map((p, _) => {
+                                filterProperties?.map((p) => {
                                     return (
                                         <li key={p._id}
                                             onClick={async () => await switchProperty(p)}

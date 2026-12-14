@@ -1,8 +1,7 @@
 import Cookies from 'js-cookie';
 
-const token = Cookies.get("crawlid");
-
 export const updateSetting = async (propertyId, widgetSettings) => {
+    const token = Cookies.get("crawlid");
     const URL = `${import.meta.env.VITE_API_URL}/api/v1/widget/update-settings`;
     const req = await fetch(URL, {
         method: 'PATCH',
@@ -24,6 +23,7 @@ export const updateSetting = async (propertyId, widgetSettings) => {
 }
 
 export const getSetting = async (propertyId) => {
+    const token = Cookies.get("crawlid");
     const URL = `${import.meta.env.VITE_API_URL}/api/v1/widget/get-settings/${propertyId}`;
     const req = await fetch(URL, {
         headers: {

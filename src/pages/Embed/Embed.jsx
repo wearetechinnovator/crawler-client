@@ -95,10 +95,10 @@ const Embed = () => {
     const [loading, setLoading] = useState(false);
     const [keyCopy, setKeyCopy] = useState(false);
     const [copied3, setCopied3] = useState(false);
-    const propertyId = localStorage.getItem('current-prop');
+    const propertyId = useSelector(state => state.property.currentPropertyId);
     const [publicKey, setPublicKey] = useState(null);
     const property = useSelector((state) => state.property.properties.find(
-        (p) => p._id.toString() === propertyId.toString()
+        (p) => p._id.toString() === String(propertyId)
     ));
     const jsSnippet = `<script src="${import.meta.env.VITE_WIDGET_DOMAIN}/widget.js" data-key="${publicKey}"></script>`;
     const [activeTab, setActiveTab] = useState('launcher');
@@ -132,6 +132,7 @@ const Embed = () => {
 
     // Get Settings;
     useEffect(() => {
+        if (!propertyId) return;
         (async () => {
             try {
                 setLoading(true);
@@ -143,10 +144,8 @@ const Embed = () => {
                     }
                 })
                 const res = await req.json();
-                if (req.status === 200 || !res.err) {
-                    setWidgetSettings({
-                        ...res.data
-                    })
+                if (req.ok && res.data) {
+                    setWidgetSettings(previous => ({ ...previous, ...res.data, remove_logo: false }))
                 }
 
             } catch (err) {
@@ -155,7 +154,7 @@ const Embed = () => {
                 setLoading(false)
             }
         })()
-    }, [])
+    }, [propertyId, token, showToast])
 
 
     useEffect(() => {
@@ -210,7 +209,7 @@ const Embed = () => {
     const pickImage = () => {
         const fileElement = document.createElement("input")
         fileElement.type = "file"
-        fileElement.accept = "image/*"
+        fileElement.accept = "image/png,image/jpeg,image/webp"
 
         fileElement.addEventListener('change', (e) => {
             const file = e.target.files[0]
@@ -220,7 +219,7 @@ const Embed = () => {
             reader.onload = () => {
                 setWidgetSettings({
                     ...widgetSettings,
-                    header_logo: reader.result
+                    remove_logo: false, header_logo: reader.result
                 })
             }
             reader.readAsDataURL(file)
@@ -238,6 +237,7 @@ const Embed = () => {
                 return;
             }
 
+            setWidgetSettings(prev => ({ ...prev, header_logo: res.header_logo, remove_logo: false }));
             return showToast({ message: res.msg, type: 'success' });
         } catch (err) {
             return showToast({ message: "Something went wrong", type: 'error' });
@@ -289,7 +289,7 @@ const Embed = () => {
         utterance.volume = widgetSettings.speak_volume;
 
         utterance.onstart = () => {
-            setIsListen(false);
+            setIsPlay(true);
         };
 
         utterance.onend = () => {
@@ -297,6 +297,7 @@ const Embed = () => {
         };
 
         utterance.onerror = (event) => {
+            setIsPlay(false);
             console.log("error:", event.error);
         };
 

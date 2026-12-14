@@ -1,4 +1,4 @@
-import React, { useState, useRef, useReducer, useEffect } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Copy, Download, Braces } from "lucide-react";
 
 // ---------------------------------------------------------------------------
@@ -141,7 +141,7 @@ function pathLabel(path) {
 
 function highlightJSON(jsonStr) {
 	const regex =
-		/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false)\b|\bnull\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g;
+		/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false)\b|\bnull\b|-?\d+(?:\.\d*)?(?:[eE][+-]?\d+)?)/g;
 	const nodes = [];
 	let lastIndex = 0;
 	let m;
@@ -163,7 +163,7 @@ function highlightJSON(jsonStr) {
 		lastIndex = regex.lastIndex;
 	}
 	if (lastIndex < jsonStr.length) {
-		nodes.push(<React.Fragment key={key++}>{jsonStr.slice(lastIndex)}</React.Fragment>);
+		nodes.push(<React.Fragment key={key}>{jsonStr.slice(lastIndex)}</React.Fragment>);
 	}
 	return nodes;
 }
@@ -349,23 +349,16 @@ function RawEditRow({ path, value, depth, onApply, onCancel }) {
 
 export default function JsonFieldEditor({ userFields }) {
 	const [rawInput, setRawInput] = useState("");
-	const [presetsInput, setPresetsInput] = useState("");
+	const presetsInput = Array.isArray(userFields) ? userFields.join(",") : userFields || "";
 	const [error, setError] = useState("");
 	const [openRaw, setOpenRaw] = useState(null);
 	const [toastMsg, setToastMsg] = useState("");
 	const toastTimer = useRef(null);
 
-	const dataRef = useRef(null);
-	const metaRef = useRef(new Map());
-	const [, bump] = useReducer((x) => x + 1, 0);
+	const [data, setData] = useState(null);
+	const [meta, setMeta] = useState(() => new Map());
 
 	useEffect(() => () => clearTimeout(toastTimer.current), []);
-
-	useEffect(() => {
-		if (userFields) {
-			setPresetsInput(userFields)
-		}
-	}, [userFields])
 
 	function showToast(msg) {
 		setToastMsg(msg);
@@ -374,21 +367,22 @@ export default function JsonFieldEditor({ userFields }) {
 	}
 
 	function applyEdit(path, newValue, kind) {
-		if (path.length === 0) dataRef.current = newValue;
-		else setAtPath(dataRef.current, path, newValue);
-		if (kind) metaRef.current.set(pathKey(path), kind);
-		bump();
+		const updated = structuredClone(data);
+		if (path.length) setAtPath(updated, path, newValue);
+		setData(path.length ? updated : newValue);
+		if (kind) setMeta(new Map(meta).set(pathKey(path), kind));
 	}
 
 	function handleRawApply(path, parsedValue) {
-		if (path.length === 0) dataRef.current = parsedValue;
-		else setAtPath(dataRef.current, path, parsedValue);
+		applyEdit(path, parsedValue);
+		const next = new Map(meta);
 		const prefix = pathKey(path).slice(0, -1);
-		for (const k of Array.from(metaRef.current.keys())) {
-			if (k.startsWith(prefix)) metaRef.current.delete(k);
+		for (const key of next.keys()) {
+			if (key === pathKey(path) || key.startsWith(prefix + ",")) next.delete(key);
 		}
+		markOtherForValues(parsedValue, path, next);
+		setMeta(next);
 		setOpenRaw(null);
-		bump();
 		showToast("Updated");
 	}
 
@@ -400,11 +394,12 @@ export default function JsonFieldEditor({ userFields }) {
 			return;
 		}
 		try {
-			dataRef.current = JSON.parse(raw);
-			metaRef.current = new Map();
-			markOtherForValues(dataRef.current, [], metaRef.current);
+			const parsed = JSON.parse(raw);
+			const next = new Map();
+			markOtherForValues(parsed, [], next);
+			setData(parsed);
+			setMeta(next);
 			setOpenRaw(null);
-			bump();
 			showToast("Loaded");
 		} catch (e) {
 			setError("Could not parse JSON — " + e.message);
@@ -420,11 +415,11 @@ export default function JsonFieldEditor({ userFields }) {
 	}
 
 	function handleCopy() {
-		if (!dataRef.current) {
+		if (data == null) {
 			showToast("Nothing to copy");
 			return;
 		}
-		const typed = buildTypedOutput(dataRef.current, [], metaRef.current);
+		const typed = buildTypedOutput(data, [], meta);
 		navigator.clipboard
 			.writeText(JSON.stringify(typed, null, 2))
 			.then(() => showToast("Copied to clipboard"))
@@ -432,11 +427,11 @@ export default function JsonFieldEditor({ userFields }) {
 	}
 
 	function handleDownload() {
-		if (!dataRef.current) {
+		if (data == null) {
 			showToast("Nothing to download");
 			return;
 		}
-		const typed = buildTypedOutput(dataRef.current, [], metaRef.current);
+		const typed = buildTypedOutput(data, [], meta);
 		const blob = new Blob([JSON.stringify(typed, null, 2)], { type: "application/json" });
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement("a");
@@ -489,7 +484,7 @@ export default function JsonFieldEditor({ userFields }) {
 		} else {
 			const key = pathKey(path);
 			const t2 = typeOf(node);
-			let tag = metaRef.current.get(key) || "default";
+			let tag = meta.get(key) || "default";
 			if (t2 === "string" && node === "") tag = "empty";
 			rows.push(
 				<LeafRow
@@ -506,7 +501,6 @@ export default function JsonFieldEditor({ userFields }) {
 		}
 	}
 
-	const data = dataRef.current;
 	let rows = [];
 	let fieldCount = 0;
 	if (data !== null && typeof data !== "undefined") {
@@ -517,7 +511,7 @@ export default function JsonFieldEditor({ userFields }) {
 		fieldCount = countLeaves(data);
 	}
 
-	const outputText = data !== null && typeof data !== "undefined" ? JSON.stringify(buildTypedOutput(data, [], metaRef.current), null, 2) : null;
+	const outputText = data !== null && typeof data !== "undefined" ? JSON.stringify(buildTypedOutput(data, [], meta), null, 2) : null;
 
 	return (
 		<div className="mt-5">

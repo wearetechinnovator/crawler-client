@@ -19,7 +19,7 @@ export default function useAgentWorkspace(token) {
     const clearSession = useCallback(() => {
         if (Cookies.get("agent_token") === token) Cookies.remove("agent_token");
         socketRef.current?.disconnect();
-        navigate("/agent/login", { replace: true });
+        navigate("/agent", { replace: true });
     }, [navigate, token]);
 
     const logout = useCallback(async () => {

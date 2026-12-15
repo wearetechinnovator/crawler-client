@@ -4,15 +4,20 @@ import { ArrowRight, CheckCheck, CircleCheck, Clock3, Headphones, Inbox, Message
 import WaitingQueue from "@/components/agent/WaitingQueue";
 import { elapsed, time, visitor } from "@/components/agent/format";
 
+
+
 function Activity({ days }) {
     const total = days.reduce((sum, day) => sum + day.count, 0);
     const step = Math.max(1, Math.ceil(Math.max(...days.map(day => day.count)) / 4));
+
     return (
         <section className="desk-card desk-activity">
             <div className="desk-row"><h2>Resolution activity</h2><span>Last 7 days</span></div>
             <p><b>{total}</b> chats resolved</p>
+
             <div className="desk-plot" role="img" aria-label={"Chats resolved per day. " + days.map(d => new Date(d.date).toLocaleDateString() + " — " + d.count).join(", ")}>
-                {[4,3,2,1,0].map(n => <div className="desk-gridline" key={n}><span>{step * n}</span></div>)}
+                {[4, 3, 2, 1, 0].map(n => <div className="desk-gridline" key={n}><span>{step * n}</span></div>)}
+
                 <div className="desk-bars">
                     {days.map((d, i) => <div key={d.date} title={new Date(d.date).toLocaleDateString() + " · " + d.count + " resolved"}>
                         <div className="desk-bar" style={{ height: d.count / (4 * step) * 100 + "%" }}>
@@ -31,19 +36,24 @@ export default function AgentDashboard() {
     const { agent, pending, active, recent, resolved } = data;
     const navigate = useNavigate();
     const [now, setNow] = useState(Date.now);
+
+
     useEffect(() => {
         const timer = setInterval(() => setNow(Date.now()), 1000);
         return () => clearInterval(timer);
     }, []);
+
     const metrics = [
         [Inbox, "Waiting", pending.length, "amber"],
         [Headphones, "Active chat", active ? 1 : 0, "blue"],
         [CircleCheck, "Resolved today", resolved.at(-1).count, "green"],
         [Clock3, "Longest wait", pending.length ? elapsed(pending[0].createdAt, now) : "—", "purple"]
     ];
+
     async function join(q) {
         if (await perform("join-chat", { chat_queue_id: q._id })) navigate("/agent/chat");
     }
+
 
     return (
         <div className="desk-overview">
@@ -53,7 +63,11 @@ export default function AgentDashboard() {
                         <h1>Welcome back, {agent.name?.trim().split(/\s+/)[0] || "Agent"}</h1>
                         <p>{new Date(now).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</p>
                     </div>
-                    <Link to="/agent/chat" className="desk-button"><MessagesSquare size={17} /> {active ? "Resume chat" : "Open inbox"}<ArrowRight size={16} /></Link>
+                    <Link to="/agent/chat" className="desk-button">
+                        <MessagesSquare size={17} />
+                        {active ? "Resume chat" : "Open inbox"}
+                        <ArrowRight size={16} />
+                    </Link>
                 </div>
                 <div className="desk-metrics">
                     {metrics.map(([Icon, label, value, color]) =>

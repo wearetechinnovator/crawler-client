@@ -31,7 +31,7 @@ export default function Workspace() {
         setCollapsed(!collapsed);
     }
 
-    if (!token) return <Navigate replace to="/agent/login" />;
+    if (!token) return <Navigate replace to="/" />;
     const count = data?.pending.length || 0;
 
 
@@ -43,9 +43,10 @@ export default function Workspace() {
                 onClick={e => { if (e.target === e.currentTarget) drawer.current.close(); }}>
                 <Sidebar count={count} close={() => drawer.current.close()} />
             </dialog>
+
             <div className="desk-content">
                 <Navbar {...workspace} openMenu={() => drawer.current.showModal()} />
-                    
+
                 {error && (
                     <div className="desk-error" role="alert">
                         <AlertCircle size={17} /> {error}
@@ -54,7 +55,10 @@ export default function Workspace() {
                 )}
 
                 {data ? <Outlet context={workspace} /> : !error &&
-                    <div className="desk-center"><LoaderCircle className="animate-spin" /> Loading your workspace…</div>}
+                    <div className="desk-center">
+                        <LoaderCircle className="animate-spin" /> Loading your workspace…
+                    </div>
+                }
             </div>
         </div>
     );

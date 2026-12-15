@@ -1,18 +1,27 @@
 import { Link, NavLink } from "react-router-dom";
-import { LayoutDashboard, MessagesSquare, MessageSquareText, PanelLeftClose, PanelLeftOpen, UserRound, X } from "lucide-react";
+import { LayoutDashboard, MessagesSquare, PanelLeftClose, PanelLeftOpen, UserRound, X } from "lucide-react";
 import { BRAND_NAME } from "@/helper/constants";
 
 export default function Sidebar({ count, collapsed, toggle, close }) {
     const action = collapsed ? "Expand sidebar" : "Collapse sidebar";
+
+
     return (
         <aside className={"desk-sidebar" + (collapsed ? " collapsed" : "")}>
             <div className="desk-sidebar-top">
                 <Link className="desk-brand" to="/agent" aria-label={BRAND_NAME} onClick={close}>
-                    <span><MessageSquareText size={21} strokeWidth={2.4} /></span>
-                    {!collapsed && BRAND_NAME}
+                    {!collapsed ? (
+                        <img src="./brand_full_logo.png" className="h-11 ml-2" />
+                    ) : (
+                        <img src="./brand_logo.png" className="h-15" />
+                    )}
                 </Link>
-                {close && <button className="desk-icon" onClick={close} aria-label="Close menu"><X size={20} /></button>}
+
+                {close && <button className="desk-icon" onClick={close} aria-label="Close menu">
+                    <X size={20} />
+                </button>}
             </div>
+            
             <nav aria-label="Agent navigation">
                 {!collapsed && <small>Workspace</small>}
                 <NavLink end to="/agent" onClick={close} title="Dashboard" aria-label="Dashboard">

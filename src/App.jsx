@@ -62,7 +62,7 @@ function App() {
 					<Route path="/agents" element={<Agent />} />
 				</Route>
 
-                <Route path="/agent/login" element={<AgentLogin />} />
+                {/* <Route path="/agent/login" element={<AgentLogin />} /> */}
                 <Route path="/agent" element={<Workspace />}>
                     <Route index element={<AgentDashboard />} />
                     <Route path="profile" element={<AgentProfile />} />

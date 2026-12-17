@@ -73,8 +73,6 @@ const Dashboard = () => {
 	const [webhookLog, setWebhookLog] = useState([]);
 	const [propertiesLastCrawlLog, setPropertiesLastCrawlLog] = useState([]);
 
-	const [webhookDeliveryBarChartData, setWebhookDeliveryBarChartData] = useState([]);
-	const [webhookDeliveryBarChartDataKey, setWebhookDeliveryBarChartDataKey] = useState([]);
 	const [popularQuires, setPopularQuires] = useState([]);
 	const [conversationLineChart, setConversationLineChart] = useState([]);
 	const [dataSourceBanner, setDataSourceBanner] = useState(() => {
@@ -253,35 +251,13 @@ const Dashboard = () => {
 	}, [])
 
 
-	// Generate Webhook Delivery Bar Chart Data
-	useEffect(() => {
-		if (!properties.length || !webhooks.length) return;
-
-		const webhookChartArr = [];
-		const allWebhookNames = new Set();
-
-		properties.forEach((property) => {
-			const row = {
-				name: property.name,
-			};
-
-			const propertyHooks = webhooks.filter((hook) => hook.property_id === property._id);
-
-			propertyHooks.forEach((hook) => {
-				allWebhookNames.add(hook.webhook_name);
-
-				// Count logs for this webhook
-				const count = webhookLog.filter((log) => log.webhook_id._id === hook._id).length;
-				row[hook.webhook_name] = count;
-			});
-
-			webhookChartArr.push(row);
-		});
-
-		setWebhookDeliveryBarChartData(webhookChartArr);
-		setWebhookDeliveryBarChartDataKey([...allWebhookNames]);
-	}, [properties, webhooks, webhookLog]);
-
+	const webhookDeliveryBarChartDataKey = [...new Set(webhooks.map(hook => hook.webhook_name))];
+	const webhookDeliveryBarChartData = webhooks.length ? properties.map(property => ({
+		name: property.name,
+		counts: Object.fromEntries(webhooks
+			.filter(hook => hook.property_id === property._id)
+			.map(hook => [hook.webhook_name, hook.deliveryCount]))
+	})) : [];
 
 	const closeBanner = () => {
 		console.log(dataSourceBanner);
@@ -519,9 +495,11 @@ const Dashboard = () => {
 											<Tooltip />
 											{/* <Legend /> */}
 											{
-												webhookDeliveryBarChartDataKey.map((k, _) => {
+												webhookDeliveryBarChartDataKey.map(k => {
 													return <Bar
-														dataKey={k}
+														key={k}
+														name={k}
+														dataKey={row => row.counts[k]}
 														fill="#0088FE"
 														barSize={5}
 														style={{ maxWidth: '4px' }}

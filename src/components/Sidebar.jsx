@@ -68,7 +68,7 @@ const Sidebar = ({ activeTab }) => {
 						onClick={() => navigate('/')}
 						className="text-sm font-bold text-on-surface tracking-tight cursor-pointer hover:opacity-85 transition-opacity"
 					>
-						{BRAND_NAME}
+						<img src='./brand_full_logo.png' className='h-8 ml-4'/>
 					</span>
 					<div className="flex items-center gap-1.5">
 						<button onClick={collapsedSidebar}

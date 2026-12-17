@@ -1,7 +1,8 @@
 import Navbar from '@/components/Navbar'
 import Sidebar from '@/components/Sidebar'
 import { Switch } from '@/components/ui/switch';
-import React, { use, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { coldarkDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 import {
@@ -16,21 +17,19 @@ import {
 import { useNavigate, useParams } from 'react-router-dom';
 import useToast from '@/hooks/useToast';
 import Toast from '@/components/Toast';
-import Cookies from 'js-cookie';
 import Loading from '../../components/Loading'
 
 
-import { FaCode, FaLink } from 'react-icons/fa6';
+import { FaLink } from 'react-icons/fa6';
 import { RiBracesFill, RiInformation2Fill, RiMindMap } from "react-icons/ri";
 import { LuFileJson } from "react-icons/lu";
 import { FaWpforms } from "react-icons/fa6";
 import { LuShieldEllipsis } from "react-icons/lu";
 import { LuEye } from "react-icons/lu";
 import { MdDataObject, MdOutlineDataArray } from "react-icons/md";
-import { MdEdit } from "react-icons/md";
+import { MdEdit, MdOutlineHPlusMobiledata } from "react-icons/md";
 import { FaRegTrashCan } from "react-icons/fa6";
 import { AiOutlineReload } from "react-icons/ai";
-import { MdOutlineHPlusMobiledata } from "react-icons/md";
 import { FaRegSave } from "react-icons/fa";
 import { IoEyeOff } from "react-icons/io5";
 import { IoArrowBackOutline } from "react-icons/io5";
@@ -43,16 +42,11 @@ import { BsFiletypeJson } from 'react-icons/bs';
 import ExportPayloadDialog from '@/components/ExportPayloadDialog';
 import AceEditor from "react-ace";
 
-import "ace-builds/src-noconflict/mode-java";
+import "ace-builds/src-noconflict/mode-json";
 import "ace-builds/src-noconflict/theme-github";
 import "ace-builds/src-noconflict/theme-monokai";
 import "ace-builds/src-noconflict/ext-language_tools";
 import { getUserPayloadStructure } from '@/helper/getUserPayloadStructure';
-import { isValidJSON } from '@/helper/validators';
-
-
-
-
 
 const INPUT_FIELDS = [
     "text", "number", "date", "time", "date-time", "file",
@@ -60,201 +54,148 @@ const INPUT_FIELDS = [
 ];
 const MULTI_FIELDS = ['select', 'multi-select', 'radio', 'checkbox'];
 const HTTP_METHOD = ['post', 'patch', 'put'];
+const EMPTY_FIELD_OPTIONS = {
+    set_of_value: '', file_type: '', file_size: '',
+    min_date: '', max_date: '', min_time: '', max_time: '', min_len: '', max_len: ''
+};
+const EMPTY_FIELD = {
+    field_name: '', field_label: '', type: 'text', is_required: 'no', placeholder: '',
+    index: null, ...EMPTY_FIELD_OPTIONS
+};
+const EMPTY_HEADER = { header_name: '', header_value: '', index: null };
+const EMPTY_WEBHOOK = {
+    webhook_name: '', description: '', status: 'true',
+    webhook_url: '', http_method: 'post', payload_format: 'json',
+    authentication_type: 'signature', secret_token: '', signature_header_name: 'X-CrawlBot',
+    payload: [], header: [], form_flow: '1', is_mapped: false
+};
+
+// Older mappings used the field name alone. Distinguish fields named
+// "other" or "timestamp" from the two built-in mapping options.
+const isFieldMapping = row => row.is_field ?? Boolean(row.map_with && !["other", "timestamp"].includes(row.map_with));
+
+function editField(field, index) {
+    const dateLength = field.type === 'date-time' ? 16 : 10;
+    return {
+        ...EMPTY_FIELD, ...field, index,
+        set_of_value: Array.isArray(field.set_of_value) ? field.set_of_value.join('\n') : field.set_of_value || '',
+        min_date: field.min_date?.slice(0, dateLength) || '',
+        max_date: field.max_date?.slice(0, dateLength) || ''
+    };
+}
+
 const AddWebhook = ({ mode }) => {
-    const token = Cookies.get("crawlid");
-    const { id } = useParams(); //Webhook id
+    const { id } = useParams();
+    const editing = mode === 'edit';
     const { toast, showToast, hideToast } = useToast();
-    const propertyId = localStorage.getItem('current-prop');
+    const propertyId = useSelector(state => state.property.currentPropertyId);
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [secretShow, setSecretShow] = useState(true);
-    const [payloadData, setPayloadData] = useState({
-        field_name: '', type: 'text', is_required: 'no', placeholder: '',
-        index: null, field_label: '', set_of_value: "", file_type: '', file_size: null,
-        min_date: null, max_date: null, min_len: null, max_len: null
-    })
-    const [payloadPreview, setPayloadPreview] = useState({})
-    const [headerData, setHeaderData] = useState({
-        header_name: '', header_value: '', index: null
-    })
-    const [data, setData] = useState({
-        webhook_name: '', description: '', status: 'true',
-        webhook_url: '', http_method: 'post', payload_format: 'json',
-        authentication_type: 'signature', secret_token: '', signature_header_name: 'X-CrawlBot',
-        payload: [], header: [], form_flow: '1', is_mapped: false
-    })
+    const [payloadData, setPayloadData] = useState(EMPTY_FIELD);
+    const [headerData, setHeaderData] = useState(EMPTY_HEADER);
+    const [data, setData] = useState(EMPTY_WEBHOOK);
+    const [payloadPreview, setPayloadPreview] = useState({});
+    const reloadPayloadPreview = fields => {
+        setPayloadPreview(Object.fromEntries(fields.map(p => [p.field_name, p.default ?? ""])));
+    };
+    const limitKey = payloadData.type === 'time' ? 'time' : ['text', 'number'].includes(payloadData.type) ? 'len' : 'date';
     const [payloadDrawer, setPayloadDrawer] = useState(false);
     const [headerDrawer, setHeaderDrawer] = useState(false);
     const [dragIndex, setDragIndex] = useState(null);
-    const [payloadDialog, setPayloadDialog] = useState(false)
-    const [userRawPayload, setUserRawPayload] = useState(null);
+    const [payloadDialog, setPayloadDialog] = useState(false);
+    const [userRawPayload, setUserRawPayload] = useState("");
     const [userStructurePayload, setUserStructurePayload] = useState(null);
 
 
-    // Get Data for `Edit Mode`;
     useEffect(() => {
-        if (!mode === "edit" || !id) return;
-
+        if (!editing || !id || !propertyId) return;
+        let cancelled = false;
         (async () => {
             try {
                 const { res, status } = await getHook(id);
-                if (status !== 200 || res.err) {
-                    showToast({ message: res.err, type: 'error' });
+                if (cancelled) return;
+                if (status !== 200 || !res.data || res.data.property_id !== propertyId) {
+                    showToast({ message: res.err || "Webhook not found.", type: 'error' });
                     return;
                 }
 
-                setData(res.data)
-
-                // Set Preview
-                const payload = res.data.payload;
-                const preview = payload.reduce((acc, p) => {
-                    acc[p.field_name] = p.default ? p.default : "";
-                    return acc;
-                }, {});
-                setPayloadPreview(preview);
-
-                // if (res.data?.user_raw_payload) {
-                //     const rawStructure =  buildNestedJson(JSON.parse(res.data?.mapped_json))
-                //     setUserRawPayload(JSON.stringify(rawStructure));
-                // }
-
-                setUserRawPayload(res.data?.user_raw_payload);
-
-                if (res.data?.mapped_json)
-                    setUserStructurePayload(JSON.parse(res.data?.mapped_json));
-
-            } catch (err) {
-                showToast({
-                    message: "Something went wrong, data not fetch",
-                    type: 'error'
-                });
-                return;
+                const hook = res.data;
+                const mapping = hook.is_mapped && hook.mapped_json ? JSON.parse(hook.mapped_json) : null;
+                setData({ ...EMPTY_WEBHOOK, ...hook });
+                reloadPayloadPreview(hook.payload);
+                setUserRawPayload(hook.user_raw_payload || "");
+                setUserStructurePayload(Array.isArray(mapping) ? mapping : null);
+            } catch {
+                if (!cancelled) showToast({ message: "Could not load webhook.", type: 'error' });
             }
-        })()
-    }, [mode])
+        })();
+        return () => { cancelled = true; };
+    }, [editing, id, propertyId, showToast]);
 
     const addPayloadData = () => {
-        if (payloadData.field_name === "") {
-            setPayloadData({ ...payloadData, field_name: null });
+        const required = ['field_name', 'field_label', 'placeholder'];
+        if (MULTI_FIELDS.includes(payloadData.type)) required.push('set_of_value');
+        const missing = required.filter(key => !payloadData[key]?.trim());
+        if (missing.length) {
+            setPayloadData({ ...payloadData, ...Object.fromEntries(missing.map(key => [key, null])) });
             return;
         }
 
-        if (payloadData.field_label === "") {
-            setPayloadData({ ...payloadData, field_label: null });
+        const { index, ...field } = payloadData;
+        field.field_name = field.field_name.trim();
+        if (data.payload.some((p, i) => i !== index && p.field_name === field.field_name)) {
+            showToast({ message: "Field names must be unique.", type: 'error' });
             return;
         }
 
-        if (payloadData.type === "") {
-            setPayloadData({ ...payloadData, type: null });
-            return;
+        const previousName = data.payload[index]?.field_name;
+        if (previousName && previousName !== field.field_name) {
+            setUserStructurePayload(prev => prev?.map(p => isFieldMapping(p) && p.map_with === previousName
+                ? { ...p, map_with: field.field_name, is_field: true } : p) ?? null);
         }
-
-        if (MULTI_FIELDS.includes(payloadData.type) && payloadData.set_of_value === "") {
-            setPayloadData({ ...payloadData, set_of_value: null });
-            return;
-        }
-
-        if (payloadData.placeholder === "") {
-            setPayloadData({ ...payloadData, placeholder: null });
-            return;
-        }
-
-
-        if (payloadData.index === null) {
-            setData(prev => ({
-                ...prev,
-                payload: [...prev.payload, payloadData]
-            }));
-        } else {
-            setData(prev => ({
-                ...prev,
-                payload: prev.payload.map((item, index) =>
-                    index === payloadData.index
-                        ? payloadData
-                        : item
-                )
-            }));
-        }
-
-        if (payloadData.index !== null) setPayloadDrawer(false);
-
-
-        setPayloadData({
-            field_name: '', type: 'text', is_required: 'no', placeholder: '',
-            index: null, field_label: '', set_of_value: "", file_type: '', file_size: null,
-            min_date: null, max_date: null, min_len: null, max_len: null
-        });
+        const payload = index === null ? [...data.payload, field] : data.payload.map((p, i) => i === index ? field : p);
+        setData(prev => ({ ...prev, payload }));
+        reloadPayloadPreview(payload);
+        if (index !== null) setPayloadDrawer(false);
+        setPayloadData(EMPTY_FIELD);
     };
 
-    const deletePayloaData = async (idx) => {
-        setData(pv => {
-            return {
-                ...pv,
-                payload: pv.payload.filter((_, i) => i !== idx)
-            }
-        })
-    }
+    const deletePayloadData = index => {
+        const name = data.payload[index].field_name;
+        setUserStructurePayload(prev => prev?.map(p => isFieldMapping(p) && p.map_with === name
+            ? { ...p, map_with: '', is_empty: true, is_field: false } : p) ?? null);
+        const payload = data.payload.filter((_, i) => i !== index);
+        setData(prev => ({ ...prev, payload }));
+        reloadPayloadPreview(payload);
+    };
 
     const addHeaderData = () => {
-        if (headerData.header_name === "") {
-            setHeaderData({ ...headerData, header_name: null });
-            return;
-        } else if (headerData.header_value === "") {
-            setHeaderData({ ...headerData, header_value: null });
+        const { index, header_name, header_value } = headerData;
+        if (!header_name?.trim() || !header_value?.trim()) {
+            setHeaderData({ index, header_name: header_name?.trim() || null, header_value: header_value?.trim() || null });
             return;
         }
-
-
-        if (headerData.index === null) {
-            setData(prev => ({
-                ...prev,
-                header: [...prev.header, headerData]
-            }));
-        } else {
-            setData(prev => ({
-                ...prev,
-                header: prev.header.map((item, index) =>
-                    index === headerData.index
-                        ? headerData
-                        : item
-                )
-            }));
+        const header = { header_name: header_name.trim(), header_value: header_value.trim() };
+        if (data.header.some((h, i) => i !== index && h.header_name.toLowerCase() === header.header_name.toLowerCase())) {
+            showToast({ message: "Header names must be unique.", type: 'error' });
+            return;
         }
-
-        if (headerData.index !== null) setHeaderDrawer(false);
-
-        setHeaderData({
-            header_name: '', header_value: '', index: null
-        });
+        setData(prev => ({
+            ...prev,
+            header: index === null ? [...prev.header, header] : prev.header.map((h, i) => i === index ? header : h)
+        }));
+        if (index !== null) setHeaderDrawer(false);
+        setHeaderData(EMPTY_HEADER);
     };
 
-    const deleteHeaderData = async (idx) => {
-        setData(pv => {
-            return {
-                ...pv,
-                header: pv.header.filter((_, i) => i !== idx)
-            }
-        })
-    }
-
-    const reloadPayloadPreview = async () => {
-        const payload = data.payload;
-        const preview = payload.reduce((acc, p) => {
-            acc[p.field_name] = p.default ? p.default : "";
-            return acc;
-        }, {});
-
-        setPayloadPreview(preview);
+    const deleteHeaderData = index => {
+        setData(prev => ({ ...prev, header: prev.header.filter((_, i) => i !== index) }));
     };
 
     function generateToken() {
-        const len = 32
-        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ@$%&_abcdefghijklmnopqrstuvwxyz0123456789';
-        let secret = '';
-
-        for (let i = 0; i < len; i++) {
-            secret += chars.charAt(Math.floor(Math.random() * chars.length));
-        }
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        const secret = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
 
         if (data.authentication_type === "bearer_token") {
             setData({ ...data, secret_token: `Bearer ${secret}` });
@@ -281,8 +222,8 @@ const AddWebhook = ({ mode }) => {
             }
         }
 
-        if (data.authentication_type !== 'none' && (data.secret_token === '' || !data.secret_token)) {
-            showToast({ message: "Please enter you secret token", type: 'error' });
+        if (data.authentication_type !== 'none' && !data.secret_token?.trim()) {
+            showToast({ message: "Please enter your secret token", type: 'error' });
             return false;
         }
 
@@ -296,77 +237,51 @@ const AddWebhook = ({ mode }) => {
             return false;
         }
 
-        if (data.header.lengtn > 0 && data.header.some(p => !p.header_name || !p.header_value)) {
+        if (data.header.some(p => !p.header_name?.trim() || !p.header_value?.trim())) {
             showToast({ message: "Invalid header data", type: 'error' });
             return false;
         }
 
-        if (data.is_mapped && (!userRawPayload || !userStructurePayload)) {
-            showToast({ message: "Please map your json", type: 'error' });
+        if (data.is_mapped && (!userStructurePayload?.length || userRawPayload !== data.user_raw_payload)) {
+            showToast({ message: "Click Load JSON before saving the mapping.", type: 'error' });
             return false;
         }
 
         return true;
     }
 
+    const ready = propertyId && (!editing || (id === data._id && data.property_id === propertyId));
     const saveWebhook = async () => {
+        if (!ready || loading || !saveValidation()) return;
         try {
             setLoading(true);
-            if (!saveValidation()) return;
-
-            const { res, status } = await saveHook(propertyId, {
-                ...data, user_raw_payload: userRawPayload,
-                mapped_json: JSON.stringify(userStructurePayload)
-            });
+            const body = {
+                ...data,
+                webhook_name: data.webhook_name.trim(),
+                webhook_url: data.webhook_url.trim(),
+                user_raw_payload: data.is_mapped ? userRawPayload : "",
+                mapped_json: data.is_mapped ? JSON.stringify(userStructurePayload) : ""
+            };
+            const { res, status } = editing
+                ? await updateHook(propertyId, body, id)
+                : await saveHook(propertyId, body);
             if (status !== 200 || res.err) {
                 showToast({ message: res.err, type: 'error' });
                 return;
             }
-
             showToast({ message: res.msg, type: 'success' });
-            clearData();
-            return;
-
-        } catch (err) {
-            showToast({ message: "Something went wrong", type: 'error' });
-        } finally {
-            setLoading(false);
-        }
-    }
-
-    const updateWebhook = async () => {
-        try {
-            setLoading(true);
-            if (!saveValidation()) return;
-
-            const { res, status } = await updateHook(propertyId, {
-                ...data, user_raw_payload: userRawPayload,
-                mapped_json: JSON.stringify(userStructurePayload)
-            }, id);
-            if (status !== 200 || res.err) {
-                showToast({ message: res.err, type: 'error' });
-                return;
+            if (!editing) {
+                setData(EMPTY_WEBHOOK);
+                setPayloadPreview({});
+                setUserRawPayload("");
+                setUserStructurePayload(null);
             }
-
-            showToast({ message: res.msg, type: 'success' });
-            return;
-
-        } catch (err) {
-            showToast({ message: "Something went wrong", type: 'error' });
+        } catch {
+            showToast({ message: "Could not save webhook.", type: 'error' });
         } finally {
             setLoading(false);
         }
-    }
-
-    const clearData = () => {
-        setData({
-            webhook_name: '', description: '', status: true,
-            webhook_url: '', http_method: 'post', payload_format: 'json',
-            authentication_type: 'signature', secret_token: '', signature_header_name: 'X-CrawlBot',
-            payload: [], header: []
-        })
-        setPayloadPreview({});
-    }
+    };
 
     const handleDrop = (dropIndex) => {
         if (dragIndex === null || dragIndex === dropIndex) return;
@@ -381,6 +296,7 @@ const AddWebhook = ({ mode }) => {
             payload: newPayload,
         }));
 
+        reloadPayloadPreview(newPayload);
         setDragIndex(null);
     };
 
@@ -392,8 +308,8 @@ const AddWebhook = ({ mode }) => {
                 return showToast({ message: res.err, type: 'error' });
             }
 
-            setData({ ...data, description: res.data });
-        } catch (err) {
+            setData(prev => prev.description === data.description ? { ...prev, description: res.data } : prev);
+        } catch {
             return showToast({ message: "Something went wrong", type: 'error' });
         } finally {
             setLoading(false);
@@ -401,12 +317,12 @@ const AddWebhook = ({ mode }) => {
     }
 
     const onJsonMapOptionChange = (idx, val) => {
-        const structurePayload = [...userStructurePayload];
-        structurePayload[idx].map_with = val;
-        structurePayload[idx].is_empty = val === "";
-
-        setUserStructurePayload(structurePayload);
-    }
+        const isField = val.startsWith("field:");
+        setUserStructurePayload(prev => prev.map((field, i) => i !== idx ? field : {
+            ...field, map_with: isField ? val.slice(6) : val, is_field: isField, is_empty: val === "",
+            default_value: val === "timestamp" ? "date" : ""
+        }));
+    };
 
     return (
         <>
@@ -420,14 +336,14 @@ const AddWebhook = ({ mode }) => {
                                 <div>
                                     <div className='flex items-center gap-2'>
                                         <h1 className="text-xl font-bold text-on-surface tracking-tight font-sans">
-                                            Add Webhooks
+                                            {editing ? 'Edit Webhook' : 'Add Webhooks'}
                                         </h1>
                                         <div className=' w-6.5 h-6.5 bg-blue-50 p-1 flex items-center justify-center rounded'>
                                             <FaLink className='text-blue-500' size={20} />
                                         </div>
                                     </div>
                                     <p className='text-xs text-gray-500 mt-2'>
-                                        Configure a new webhook to send data to your extranal API when event occurs.
+                                        Configure this webhook to send data to your external API when an event occurs.
                                     </p>
                                 </div>
                             </div>
@@ -458,12 +374,13 @@ const AddWebhook = ({ mode }) => {
                                         />
                                     </div>
                                     <div className='mt-2'>
-                                        <label htmlFor="webhook-name" className='text-xs font-semibold'>
+                                        <label htmlFor="webhook-status" className='text-xs font-semibold'>
                                             Status
                                         </label>
 
                                         <div className='flex items-center gap-2 mt-1'>
                                             <Switch
+                                                id="webhook-status"
                                                 checked={data.status === 'true'}
                                                 onCheckedChange={(v) => {
                                                     setData({ ...data, status: v.toString() })
@@ -491,6 +408,7 @@ const AddWebhook = ({ mode }) => {
                                         <label htmlFor="webhook-description" className='text-xs font-semibold'>
                                             Description *
                                             <button
+                                                disabled={loading || !ready}
                                                 onClick={generateDescription}
                                                 className='ml-2 text-blue-400 cursor-pointer hover:underline'>
                                                 <RiAiGenerate2 className='inline' size={20} /> Improve with AI
@@ -526,12 +444,12 @@ const AddWebhook = ({ mode }) => {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
                                 <div className='w-full'>
                                     <div>
-                                        <label htmlFor="webhook-name" className='text-xs font-semibold'>
+                                        <label htmlFor="webhook-url" className='text-xs font-semibold'>
                                             Endpoint URL*
                                         </label>
                                         <input
                                             type="text"
-                                            id='webhook-name'
+                                            id='webhook-url'
                                             placeholder='https://example.com/webhook'
                                             className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
                                             value={data.webhook_url}
@@ -574,7 +492,7 @@ const AddWebhook = ({ mode }) => {
                                                 <div>
                                                     Form Data
                                                     <p className="text-[10px] text-gray-500">
-                                                        application/x-www-form-urlencoded
+                                                        multipart/form-data
                                                     </p>
                                                 </div>
                                             </div>
@@ -586,17 +504,17 @@ const AddWebhook = ({ mode }) => {
                                 </div>
                                 <div className='w-full'>
                                     <div>
-                                        <label htmlFor="webhook-description" className='text-xs font-semibold'>
+                                        <label htmlFor="webhook-method" className='text-xs font-semibold'>
                                             HTTP Method
                                         </label>
                                         <span className='text-xs text-gray-500 ml-2'>(Optional)</span>
                                         <select
-                                            id='webhook-description'
+                                            id='webhook-method'
                                             className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
                                             value={data.http_method}
                                             onChange={(e) => setData({ ...data, http_method: e.target.value })}
                                         >
-                                            {HTTP_METHOD.map((m, _) => <option value={m}>{m.toUpperCase()}</option>)}
+                                            {HTTP_METHOD.map(m => <option key={m} value={m}>{m.toUpperCase()}</option>)}
                                         </select>
                                     </div>
                                 </div>
@@ -627,7 +545,7 @@ const AddWebhook = ({ mode }) => {
                                                 setData({
                                                     ...data,
                                                     authentication_type: e.target.value,
-                                                    secret_token: data.secret_token ? `${data.secret_token?.split(" ")[1]}` : ''
+                                                    secret_token: data.secret_token?.replace(/^Bearer\s+/i, "") || ''
                                                 })
                                             }
                                         />
@@ -653,7 +571,7 @@ const AddWebhook = ({ mode }) => {
                                                 setData({
                                                     ...data,
                                                     authentication_type: e.target.value,
-                                                    secret_token: data.secret_token ? `Bearer ${data.secret_token}` : ''
+                                                    secret_token: data.secret_token ? `Bearer ${data.secret_token.replace(/^Bearer\s+/i, "")}` : ''
                                                 })
                                             }
                                         />
@@ -755,7 +673,7 @@ const AddWebhook = ({ mode }) => {
                                 </div>
                                 <button
                                     className='text-xs bg-blue-50 border border-blue-100 text-blue-600 px-3 py-1 rounded font-semibold cursor-pointer'
-                                    onClick={() => setPayloadDrawer(true)}
+                                    onClick={() => { setPayloadData(EMPTY_FIELD); setPayloadDrawer(true); }}
                                 >
                                     + Add Fields
                                 </button>
@@ -771,7 +689,7 @@ const AddWebhook = ({ mode }) => {
                                             <td className='font-semibold'>Field Name</td>
                                             <td className='font-semibold'>Type</td>
                                             <td className='font-semibold'>Required</td>
-                                            <td className='font-semibold'>Placeholde / Question</td>
+                                            <td className='font-semibold'>Placeholder / Question</td>
                                             <td className='font-semibold' align='center'>Action</td>
                                         </tr>
                                     </thead>
@@ -807,7 +725,7 @@ const AddWebhook = ({ mode }) => {
                                                             <div className='flex items-center justify-center gap-4'>
                                                                 <div className='cursor-pointer'
                                                                     onClick={() => {
-                                                                        setPayloadData({ ...p, index });
+                                                                        setPayloadData(editField(p, index));
                                                                         setPayloadDrawer(true);
                                                                     }}
                                                                 >
@@ -817,7 +735,7 @@ const AddWebhook = ({ mode }) => {
                                                                     />
                                                                 </div>
                                                                 <div className='cursor-pointer'
-                                                                    onClick={() => deletePayloaData(index)}
+                                                                    onClick={() => deletePayloadData(index)}
                                                                 >
                                                                     <FaRegTrashCan
                                                                         className='text-red-400'
@@ -856,7 +774,7 @@ const AddWebhook = ({ mode }) => {
 
                                     <button
                                         className='bg-blue-50 hover:bg-blue-100 border border-blue-400 text-blue-600 text-xs px-2 py-1 rounded cursor-pointer'
-                                        onClick={reloadPayloadPreview}
+                                        onClick={() => reloadPayloadPreview(data.payload)}
                                     >
                                         <AiOutlineReload className='inline' size={14} /> Refresh
                                     </button>
@@ -890,10 +808,7 @@ const AddWebhook = ({ mode }) => {
                                 </button> */}
                                 {
                                     data.payload_format === "json" && (
-                                        <div
-                                            onClick={() => {
-                                                setData({ ...data, is_mapped: !data.is_mapped })
-                                            }}
+                                        <label
                                             className='bg-teal-50 flex select-none items-center border-teal-500 rounded text-xs border px-1.5 py-1 text-teal-500 font-semibold cursor-pointer'>
                                             <input
                                                 type='checkbox'
@@ -906,7 +821,7 @@ const AddWebhook = ({ mode }) => {
                                             />
                                             <BsFiletypeJson className='inline-block mr-1 ' />
                                             Map with another JSON
-                                        </div>
+                                        </label>
                                     )
                                 }
                             </div>
@@ -939,14 +854,15 @@ const AddWebhook = ({ mode }) => {
 
                                                 <button
                                                     onClick={() => {
-                                                        if (!userRawPayload) return;
-                                                        if (!isValidJSON(userRawPayload)) {
-                                                            return showToast({ message: "Invalid json", type: "error" })
-                                                        };
-
-                                                        setUserStructurePayload(
-                                                            getUserPayloadStructure(userRawPayload)
-                                                        )
+                                                        try {
+                                                            const fields = getUserPayloadStructure(
+                                                                userRawPayload, data.user_raw_payload, userStructurePayload
+                                                            );
+                                                            setUserStructurePayload(fields);
+                                                            setData(prev => ({ ...prev, user_raw_payload: userRawPayload }));
+                                                        } catch {
+                                                            showToast({ message: "Enter a valid JSON object or array.", type: "error" });
+                                                        }
                                                     }}
                                                     className='text-blue-500 font-semibold text-xs px-2 py-1 rounded bg-blue-100 hover:bg-blue-200 border border-blue-400 cursor-pointer'
                                                 >
@@ -955,10 +871,9 @@ const AddWebhook = ({ mode }) => {
                                             </div>
                                             <AceEditor
                                                 mode="json"
+                                                setOptions={{ useWorker: false }}
                                                 theme="monokai"
-                                                onChange={(v) => {
-                                                    setUserRawPayload(v)
-                                                }}
+                                                onChange={setUserRawPayload}
                                                 value={userRawPayload}
                                                 name="userPayload"
                                                 editorProps={{ $blockScrolling: true }}
@@ -1025,32 +940,32 @@ const AddWebhook = ({ mode }) => {
                                                                                 onChange={(e) => {
                                                                                     onJsonMapOptionChange(i, e.target.value)
                                                                                 }}
-                                                                                value={p.map_with}
+                                                                                value={isFieldMapping(p) ? `field:${p.map_with}` : p.map_with}
                                                                             >
                                                                                 {
-                                                                                    Object.keys(payloadPreview).map((op, i) => {
+                                                                                    data.payload.map(({ field_name: op }, i) => {
                                                                                         return (
-                                                                                            <option value={op} key={i}>{op}</option>
+                                                                                            <option value={`field:${op}`} key={i}>{op}</option>
                                                                                         )
                                                                                     })
                                                                                 }
                                                                                 <option value="other">Other</option>
-                                                                                <option value="timestamp">timestap</option>
+                                                                                <option value="timestamp">Timestamp</option>
                                                                                 <option value="">Empty</option>
                                                                             </select>
                                                                         )
                                                                     }
 
                                                                     {
-                                                                        p.map_with === "other" && (
+                                                                        !isFieldMapping(p) && p.map_with === "other" && (
                                                                             <input
                                                                                 type='text'
                                                                                 className='border bg-white outline-none rounded text-xs p-1 py-1.5 w-37.5'
 
                                                                                 onChange={(e) => {
-                                                                                    const structurePayload = [...userStructurePayload];
-                                                                                    structurePayload[i].default_value = e.target.value;
-                                                                                    setUserStructurePayload(structurePayload);
+                                                                                    const value = e.target.value;
+                                                                                    setUserStructurePayload(prev => prev.map((field, index) =>
+                                                                                        index === i ? { ...field, default_value: value } : field));
                                                                                 }}
                                                                                 value={p.default_value}
                                                                             />
@@ -1058,14 +973,14 @@ const AddWebhook = ({ mode }) => {
                                                                     }
 
                                                                     {
-                                                                        p.map_with === "timestamp" && (
+                                                                        !isFieldMapping(p) && p.map_with === "timestamp" && (
                                                                             <select
                                                                                 className="border bg-white outline-none rounded text-xs p-1 py-1.5 w-37.5"
 
                                                                                 onChange={(e) => {
-                                                                                    const structurePayload = [...userStructurePayload];
-                                                                                    structurePayload[i].default_value = e.target.value;
-                                                                                    setUserStructurePayload(structurePayload);
+                                                                                    const value = e.target.value;
+                                                                                    setUserStructurePayload(prev => prev.map((field, index) =>
+                                                                                        index === i ? { ...field, default_value: value } : field));
                                                                                 }}
                                                                                 value={p.default_value}
                                                                             >
@@ -1165,14 +1080,14 @@ const AddWebhook = ({ mode }) => {
                                     </div>
                                     <div>
                                         <p className='text-sm font-semibold'>
-                                            Addional Headers
+                                            Additional Headers
                                             <span className='text-[10px] ml-1 text-gray-500'>(Optional)</span>
                                         </p>
                                     </div>
                                 </div>
                                 <button
                                     className='text-xs bg-blue-50 border border-blue-100 text-blue-600 px-3 py-1 rounded font-semibold cursor-pointer'
-                                    onClick={() => setHeaderDrawer(true)}
+                                    onClick={() => { setHeaderData(EMPTY_HEADER); setHeaderDrawer(true); }}
                                 >
                                     + Add Header
                                 </button>
@@ -1192,7 +1107,7 @@ const AddWebhook = ({ mode }) => {
                                         {
                                             data.header?.map((h, index) => {
                                                 return (
-                                                    <tr>
+                                                    <tr key={h.header_name}>
                                                         <td className='py-2 px-3'>{h.header_name}</td>
                                                         <td>{h.header_value}</td>
                                                         <td align='center'>
@@ -1245,8 +1160,8 @@ const AddWebhook = ({ mode }) => {
                                 </button>
                                 <button
                                     className='flex items-center gap-1 text-xs px-3 py-2 rounded bg-green-400 hover:bg-green-300 text-white cursor-pointer'
-                                    onClick={mode ? updateWebhook : saveWebhook}
-                                    disabled={loading}
+                                    onClick={saveWebhook}
+                                    disabled={loading || !ready}
                                 >
                                     {loading ? <Loading /> : <FaRegSave size={16} />}
                                     Save Webhook
@@ -1288,9 +1203,9 @@ const AddWebhook = ({ mode }) => {
                     }}
                 >
                     <DrawerHeader className="text-left">
-                        <DrawerTitle>Add Field</DrawerTitle>
+                        <DrawerTitle>{payloadData.index === null ? "Add Field" : "Edit Field"}</DrawerTitle>
                         <DrawerDescription>
-                            Define a new field for this item.
+                            Define the field for this item.
                         </DrawerDescription>
                     </DrawerHeader>
 
@@ -1303,7 +1218,7 @@ const AddWebhook = ({ mode }) => {
                                 id="field-label"
                                 type="text"
                                 placeholder="e.g. Batch Number"
-                                value={payloadData.field_label}
+                                value={payloadData.field_label ?? ''}
                                 onChange={(e) => setPayloadData({ ...payloadData, field_label: e.target.value })}
                                 className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
                             />
@@ -1324,7 +1239,7 @@ const AddWebhook = ({ mode }) => {
                                 id="field-name"
                                 type="text"
                                 placeholder="e.g. batch_number"
-                                value={payloadData.field_name}
+                                value={payloadData.field_name ?? ''}
                                 onChange={(e) => setPayloadData({ ...payloadData, field_name: e.target.value })}
                                 className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
                             />
@@ -1338,14 +1253,14 @@ const AddWebhook = ({ mode }) => {
                         </div>
 
                         <div className="flex flex-col gap-1.5">
-                            <label htmlFor="default-value" className="text-sm font-medium">
+                            <label htmlFor="Placeholder" className="text-sm font-medium">
                                 Placeholder / Question
                             </label>
                             <input
                                 id="Placeholder"
                                 type="text"
                                 placeholder="e.g. Please enter batch number"
-                                value={payloadData.placeholder}
+                                value={payloadData.placeholder ?? ''}
                                 onChange={(e) => setPayloadData({ ...payloadData, placeholder: e.target.value })}
                                 className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
                             />
@@ -1365,12 +1280,15 @@ const AddWebhook = ({ mode }) => {
                             <select
                                 id="type"
                                 value={payloadData.type}
-                                onChange={(e) => setPayloadData({ ...payloadData, type: e.target.value })}
+                                onChange={(e) => setPayloadData({
+                                    ...payloadData, ...EMPTY_FIELD_OPTIONS, type: e.target.value,
+                                    set_of_value: MULTI_FIELDS.includes(e.target.value) ? payloadData.set_of_value : ''
+                                })}
                                 className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
                             >
                                 {
                                     INPUT_FIELDS.map(f => (
-                                        <option value={f}>
+                                        <option key={f} value={f}>
                                             {f.replace(/-/g, " ").replace(/\b\w/g, (char) => char.toUpperCase())}
                                         </option>
                                     ))
@@ -1387,7 +1305,7 @@ const AddWebhook = ({ mode }) => {
                                     <textarea
                                         id="default-value"
                                         placeholder={"One value per line  Example:\nOption 1\nOption 2\nOption 3"}
-                                        value={payloadData.set_of_value}
+                                        value={payloadData.set_of_value ?? ''}
                                         onChange={(e) =>
                                             setPayloadData({
                                                 ...payloadData,
@@ -1435,7 +1353,7 @@ const AddWebhook = ({ mode }) => {
                                             id="fileType"
                                             type="text"
                                             placeholder="e.g: jpg, png, jpeg, pdf"
-                                            value={payloadData.file_type}
+                                            value={payloadData.file_type ?? ''}
                                             onChange={(e) => setPayloadData({ ...payloadData, file_type: e.target.value })}
                                             className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
                                         />
@@ -1448,7 +1366,7 @@ const AddWebhook = ({ mode }) => {
                                             id="fileSize"
                                             type="text"
                                             placeholder="e.g: 200"
-                                            value={payloadData.file_size}
+                                            value={payloadData.file_size ?? ''}
                                             onChange={(e) => setPayloadData({ ...payloadData, file_size: e.target.value })}
                                             className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
                                         />
@@ -1480,20 +1398,8 @@ const AddWebhook = ({ mode }) => {
                                                     payloadData.type === 'date' ? 'date' : payloadData.type === 'time' ?
                                                         'time' : payloadData.type === 'date-time' ? "datetime-local" : 'text'
                                             }
-                                            value={payloadData.min}
-                                            onChange={(e) => {
-                                                const obj = {};
-                                                if (payloadData.type === 'text' || payloadData.type === 'number') {
-                                                    obj.min_len = e.target.value;
-                                                } else {
-                                                    obj.min_date = e.target.value;
-                                                }
-
-                                                setPayloadData({
-                                                    ...payloadData,
-                                                    ...obj
-                                                })
-                                            }}
+                                            value={payloadData['min_' + limitKey] ?? ''}
+                                            onChange={e => setPayloadData({ ...payloadData, ['min_' + limitKey]: e.target.value })}
                                             className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
                                         />
                                     </div>
@@ -1513,20 +1419,8 @@ const AddWebhook = ({ mode }) => {
                                                     payloadData.type === 'date' ? 'date' : payloadData.type === 'time' ?
                                                         'time' : payloadData.type === 'date-time' ? "datetime-local" : 'text'
                                             }
-                                            value={payloadData.max}
-                                            onChange={(e) => {
-                                                const obj = {};
-                                                if (payloadData.type === 'text' || payloadData.type === 'number') {
-                                                    obj.max_len = e.target.value;
-                                                } else {
-                                                    obj.max_date = e.target.value;
-                                                }
-
-                                                setPayloadData({
-                                                    ...payloadData,
-                                                    ...obj
-                                                })
-                                            }}
+                                            value={payloadData['max_' + limitKey] ?? ''}
+                                            onChange={e => setPayloadData({ ...payloadData, ['max_' + limitKey]: e.target.value })}
                                             className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
                                         />
                                     </div>
@@ -1582,9 +1476,9 @@ const AddWebhook = ({ mode }) => {
                     }}
                 >
                     <DrawerHeader className="text-left">
-                        <DrawerTitle>Add Header</DrawerTitle>
+                        <DrawerTitle>{headerData.index === null ? "Add Header" : "Edit Header"}</DrawerTitle>
                         <DrawerDescription>
-                            Define a new Header
+                            Define the header name and value.
                         </DrawerDescription>
                     </DrawerHeader>
 
@@ -1597,7 +1491,7 @@ const AddWebhook = ({ mode }) => {
                                 id="field-name"
                                 type="text"
                                 placeholder="Header Name"
-                                value={headerData.header_name}
+                                value={headerData.header_name ?? ''}
                                 onChange={(e) => setHeaderData({ ...headerData, header_name: e.target.value })}
                                 className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
                             />
@@ -1617,8 +1511,8 @@ const AddWebhook = ({ mode }) => {
                             <input
                                 id="default-value"
                                 type="text"
-                                placeholder="Optional"
-                                value={headerData.header_value}
+                                placeholder="Header Value"
+                                value={headerData.header_value ?? ''}
                                 onChange={(e) => setHeaderData({ ...headerData, header_value: e.target.value })}
                                 className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
                             />

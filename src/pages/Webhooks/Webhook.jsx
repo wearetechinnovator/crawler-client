@@ -1,5 +1,5 @@
 import { useSelector } from 'react-redux';
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Sidebar from '../../components/Sidebar'
 import Navbar from '../../components/Navbar';
 import { IoMdAdd } from "react-icons/io";
@@ -11,16 +11,13 @@ import { LuSearch } from "react-icons/lu";
 import { IoMdMore } from "react-icons/io";
 import { MdEdit } from "react-icons/md";
 import { FaRegTrashCan } from "react-icons/fa6";
-import { IoCalendarClearOutline } from "react-icons/io5";
 import {
     Popover,
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover";
-import { Calendar } from '@/components/ui/calendar';
 import { useNavigate } from 'react-router-dom';
 import useToast from '@/hooks/useToast';
-import Cookies from 'js-cookie';
 import Toast from '@/components/Toast';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { motion } from "motion/react"
@@ -31,21 +28,18 @@ import { TbWebhookOff } from 'react-icons/tb';
 
 
 const Webhook = () => {
-    const token = Cookies.get("crawlid");
     const { toast, showToast, hideToast } = useToast();
     const navigate = useNavigate();
-    const [loading, setLoading] = useState(false);
-    const [date, setDate] = useState(new Date())
-    const [webhooks, setWebhooks] = useState([]); //All Webhook set here
+    const [deleting, setDeleting] = useState(false);
+    const [webhooks, setWebhooks] = useState([]);
+    const activeHooks = webhooks.filter(hook => hook.status === "true").length;
     const propertyId = useSelector(state => state.property.currentPropertyId);
-    const [confirmDialog, setConfirmDialog] = useState(false);
     const [hookId, setHookId] = useState(null) // Store Webhook id;
     const [logs, setLogs] = useState([]);
     const [infoCard, setInfoCard] = useState({ // All Report Store
         totalDelivery: 0,
         successDelivery: 0,
         failDelivery: 0,
-        activeHooks: 0,
         successPercentage: 0,
         failPercentage: 0
     });
@@ -56,103 +50,57 @@ const Webhook = () => {
 
 
 
-    // Get Data;
     useEffect(() => {
         if (!propertyId) return;
-        (async () => {
+        let cancelled = false;
+        const load = async (request, apply, message) => {
             try {
-                const { res, status } = await getAllHook(propertyId);
+                const { status, res } = await request(propertyId);
+                if (cancelled) return;
                 if (status !== 200 || res.err) {
-                    showToast({ message: res.err, type: 'error' });
+                    showToast({ message: res.err || message, type: 'error' });
                     return;
                 }
-
-                setWebhooks(res.data)
-
-            } catch (err) {
-                return showToast({ message: "Could not update webhooks.", type: 'error' })
+                apply(res);
+            } catch {
+                if (!cancelled) showToast({ message, type: 'error' });
             }
-        })()
-    }, [propertyId, showToast])
+        };
 
-    // Get Logs
-    useEffect(() => {
-        if (!propertyId) return;
-        (async () => {
-            try {
-                const { res, status } = await getLogs(propertyId);
-                if (status !== 200 || res.err) {
-                    showToast({ message: res.err, type: 'error' });
-                    return;
-                }
+        load(getAllHook, res => setWebhooks(res.data), "Could not fetch webhooks.");
+        load(getLogs, res => setLogs(res.data), "Could not fetch webhook activity.");
+        load(getReport, setInfoCard, "Could not fetch webhook report.");
+        return () => { cancelled = true; };
+    }, [propertyId, showToast]);
 
-                setLogs(res.data);
-
-            } catch (err) {
-                return showToast({ message: "Could not fetch webhook activity.", type: 'error' })
-            }
-        })()
-    }, [propertyId, showToast])
-
-
-    // Get Reports
-    useEffect(() => {
-        if (!propertyId) return;
-        (async () => {
-            try {
-                const { res, status } = await getReport(propertyId);
-                if (status !== 200 || res.err) {
-                    showToast({ message: res.err, type: 'error' });
-                    return;
-                }
-
-                setInfoCard(res)
-            } catch (err) {
-                return showToast({ message: "Could not fetch webhook activity.", type: 'error' })
-            }
-        })()
-    }, [propertyId, showToast])
-
-
-    // Delete Hook
     const deleteHook = async () => {
+        if (!hookId || deleting) return;
+        setDeleting(true);
         try {
             const { res, status } = await delHook(hookId);
+            if (status === 200 || status === 404) {
+                setWebhooks(prev => prev.filter(hook => hook._id !== hookId));
+            }
             if (status !== 200 || res.err) {
-                showToast({ message: res.err, type: 'error' });
+                showToast({ message: res.err || "Could not delete webhook.", type: 'error' });
                 return;
             }
-
             showToast({ message: res.msg, type: 'success' });
-
-            setWebhooks(pv => {
-                return pv.filter(w => w._id !== hookId)
-            })
-            
-            if (webhooks.some(hook => hook._id === hookId && hook.status === "true")) {
-                setInfoCard(prev => ({ ...prev, activeHooks: Math.max(0, prev.activeHooks - 1) }));
-            }
-
-        } catch (err) {
-            return showToast({ message: "Could not update webhooks.", type: 'error' })
+        } catch {
+            showToast({ message: "Could not delete webhook.", type: 'error' });
         } finally {
-            setHookId(null);
+            setDeleting(false);
         }
-    }
-
+    };
 
     return (
         <>
             <ConfirmDialog
-                status={confirmDialog}
-                onClose={(v) => {
-                    setConfirmDialog(false)
-                }}
-                onAction={(v) => {
-                    if (v) {
-                        deleteHook();
-                    }
-                    setConfirmDialog(false)
+                status={Boolean(hookId)}
+                onClose={() => setHookId(null)}
+                onAction={confirmed => {
+                    if (confirmed) deleteHook();
+                    setHookId(null);
                 }}
             />
             <div className="h-screen w-full bg-background text-on-background flex fixed">
@@ -172,7 +120,7 @@ const Webhook = () => {
                                         </div>
                                     </div>
                                     <p className='text-xs text-gray-500 mt-2'>
-                                        Manage and monitor webhook to endpoints to connect extranal service
+                                        Manage and monitor webhook endpoints to connect external services
                                         and automate workflows.
                                     </p>
                                 </div>
@@ -203,9 +151,9 @@ const Webhook = () => {
                                 <div className='flex flex-col gap-1'>
                                     <p className='text-xs text-gray-600'>Total Webhooks</p>
                                     <p className='font-bold'>
-                                        {infoCard.activeHooks}
+                                        {webhooks.length}
                                     </p>
-                                    <p className='text-xs text-gray-600'>Active End Points</p>
+                                    <p className='text-xs text-gray-600'>{activeHooks} Active Endpoints</p>
                                 </div>
                             </motion.div>
 
@@ -224,7 +172,7 @@ const Webhook = () => {
                                 <div className='flex flex-col gap-1'>
                                     <p className='text-xs text-gray-600'>Total Deliveries</p>
                                     <p className='font-bold'>{infoCard.totalDelivery}</p>
-                                    <p className='text-xs text-gray-600'>Accross all webhooks</p>
+                                    <p className='text-xs text-gray-600'>Across all webhooks</p>
                                 </div>
                             </motion.div>
 
@@ -306,7 +254,7 @@ const Webhook = () => {
                                 {/* Webhook list */}
                                 <div className='mt-4 flex flex-col gap-2 overflow-y-auto max-h-87'>
                                     {
-                                        filterWebHook?.map((w, _) => (
+                                        filterWebHook.map(w => (
                                             <div key={w._id} className='webhook__list_item'>
                                                 <div className='flex items-center justify-between w-full'>
                                                     <div className='flex items-center gap-2'>
@@ -347,10 +295,8 @@ const Webhook = () => {
                                                                         <MdEdit className='inline text-blue-500 bg-blue-100 w-5 h-5 p-1 rounded-full mr-1' /> Edit
                                                                     </button>
                                                                     <button
-                                                                        onClick={() => {
-                                                                            setHookId(w._id);
-                                                                            setConfirmDialog(true);
-                                                                        }}
+                                                                        disabled={deleting}
+                                                                        onClick={() => setHookId(w._id)}
                                                                         className="w-full text-xs cursor-pointer text-left px-1 py-2 rounded-md text-red-500 hover:bg-red-50">
                                                                         <FaRegTrashCan className='inline text-red-500 bg-red-100 w-5 h-5 p-1 rounded-full mr-1' /> Delete
                                                                     </button>
@@ -368,7 +314,7 @@ const Webhook = () => {
                                     filterWebHook.length === 0 && (
                                         <div className='w-full h-25 flex flex-col items-center justify-center gap-2 text-gray-400'>
                                             <TbWebhookOff size={35} />
-                                            <p className='text-xs'>No webhook yet</p>
+                                            <p className='text-xs'>{webhooks.length ? "No matching webhooks" : "No webhook yet"}</p>
                                         </div>
                                     )
                                 }
@@ -440,7 +386,7 @@ const Webhook = () => {
                                         </thead>
                                         <tbody>
                                             {
-                                                logs.map((l, index) => {
+                                                logs.map(l => {
                                                     return (
                                                         <tr key={l._id} className='border-b border-gray-100'>
                                                             <td className='px-3 py-2'>{l.webhook_id?.webhook_name || "Deleted webhook"}</td>

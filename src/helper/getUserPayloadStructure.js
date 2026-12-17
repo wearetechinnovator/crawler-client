@@ -1,55 +1,42 @@
-let finalArr = [];
+function walkPayload(payload, onField) {
+    const root = JSON.parse(payload);
+    if (!root || typeof root !== 'object') throw new Error('Invalid JSON structure');
 
-const getUserPayloadStructure = (payload) => {
-    finalArr = [];
-    const payloadObj = JSON.parse(payload)
-
-    const processObject = (obj, parent = "", depth = 0) => {
-        for (const key of Object.keys(obj)) {
-            const value = obj[key];
-
-            const fieldDetails = {
-                field_name: parent ? `${parent}.${key}` : key,
-                type: Array.isArray(value) ? "array" : typeof value,
-                map_with: "",
-                default_value: "",
-                is_empty: true,
-                depth: depth
-            };
-
-            finalArr.push(fieldDetails);
-
-            // Nested object
-            if (value !== null && typeof value === "object" && !Array.isArray(value)) {
-                processObject(value, parent ? `${parent}.${key}` : key, depth + 1);
-            }
-
-            // Array
-            if (Array.isArray(value)) {
-                value.forEach((item, index) => {
-                    finalArr.push({
-                        field_name: parent ? `${parent}.${key}[${index}]` : key,
-                        type: Array.isArray(item) ? "array" : typeof item,
-                        map_with: "",
-                        default_value: "",
-                        is_empty: true,
-                        depth: depth + 1
-                    });
-
-                    // Array ke andar object hai
-                    if (item !== null && typeof item === "object") {
-                        processObject(item, `${parent ? parent + "." : ""}${key}[${index}]`, depth + 1);
-                    }
-                });
-            }
+    function visit(container, parent = '', path = []) {
+        for (const [key, value] of Object.entries(container)) {
+            const array = Array.isArray(container);
+            const name = array ? `${parent}[${key}]` : parent ? `${parent}.${key}` : key;
+            const nextPath = [...path, array ? Number(key) : key];
+            const type = value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
+            const nested = type === 'array' || type === 'object';
+            onField(JSON.stringify(nextPath), { field_name: name, type, depth: path.length }, nested);
+            if (nested) visit(value, name, nextPath);
         }
-    };
+    }
 
-    processObject(payloadObj);
+    visit(root);
+}
 
-    return finalArr;
+const getUserPayloadStructure = (payload, previousPayload, previousFields) => {
+    // Match leaves by their exact path, even when keys contain dots or brackets.
+    const mappings = new Map();
+    if (previousPayload && previousFields?.length) {
+        let index = 0;
+        walkPayload(previousPayload, (path, _, nested) => {
+            const row = previousFields[index++];
+            if (!nested && row) mappings.set(path, row);
+        });
+    }
+
+    const fields = [];
+    walkPayload(payload, (path, field, nested) => {
+        const saved = !nested && mappings.get(path);
+        fields.push(saved
+            ? { ...saved, ...field }
+            : { ...field, map_with: '', default_value: '', is_empty: true });
+    });
+    return fields;
 };
-
 
 export {
     getUserPayloadStructure,

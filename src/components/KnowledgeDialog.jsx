@@ -1,5 +1,5 @@
 import { useSelector } from 'react-redux';
-import React, { use, useState } from 'react'
+import { useState } from 'react'
 import { motion } from "motion/react";
 
 import { AiOutlineGlobal } from "react-icons/ai";
@@ -22,7 +22,7 @@ import Cookies from 'js-cookie';
 import { isValidUrl } from '@/helper/validators';
 import { addKnowledge } from '@/api/knowledgebase';
 import Loader from './Loading';
-import { BRAND_NAME, VERIFICATION_FILE } from '@/helper/constants';
+import { VERIFICATION_FILE } from '@/helper/constants';
 import { checkVerification } from '@/api/property';
 
 
@@ -50,6 +50,7 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
     const fielPicker = (type) => {
         const fileElement = document.createElement("input")
         fileElement.type = "file"
+        fileElement.accept = type.join(",")
 
         fileElement.addEventListener('change', (e) => {
             const file = e.target.files[0]
@@ -57,11 +58,14 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
 
             const fileName = file.name;
 
-            if (!type.some(ext => fileName.endsWith(ext))) {
+            if (!type.some(ext => fileName.toLowerCase().endsWith(ext))) {
                 return showToast({ message: "Invalid file", type: 'error' });
             }
 
+            setLoading(true);
             const reader = new FileReader()
+            reader.onerror = () => showToast({ message: "Could not read this file.", type: "error" });
+            reader.onloadend = () => setLoading(false);
             reader.onload = () => {
                 setFileData({
                     data: reader.result,
@@ -105,12 +109,12 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
             }
 
             showToast({ message: res.message, type: 'success' });
-            setFileData({});
+            setFileData({ data: '', filename: '' });
             setManualContent('');
             getData(res.data);
             return;
 
-        } catch (err) {
+        } catch {
             showToast({ message: "Something went wrong!", type: 'error' });
         } finally {
             setLoading(false);
@@ -188,25 +192,31 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
         setVerificationState('waiting');
 
         try {
-            const { _, status } = await checkVerification(website._id);
+            const { status } = await checkVerification(website._id);
             if (status !== 200) {
                 setVerificationState('failed');
+                setShowVerificationDownloadSection(true);
                 return;
             }
 
             setVerificationState('success');
-        } catch (err) {
+            getData();
+        } catch {
             setVerificationState('failed');
+            setShowVerificationDownloadSection(true);
         }
     };
 
-    const colseDialog = () => {
-        setWebsiteData(null);
+    const closeDialog = (back = false) => {
+        if (loading || verificationState === 'waiting') return;
+        setFileData({ data: '', filename: '' });
+        setManualContent('');
+        setWebsite(null);
         setWebsiteData({ verify: false, name: '' });
         setVerificationState(null);
         setShowVerificationDownloadSection(true);
 
-        setOpen(false);
+        if (!back) setOpen(false);
         setUploadKnowledge(null);
     }
 
@@ -218,7 +228,7 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
     }
 
     return (
-        <div onClick={colseDialog} className='w-full h-full bg-[#00000027] z-99999 absolute top-0 flex items-center justify-center backdrop-blur-[2px]' >
+        <div onClick={() => closeDialog()} className='w-full h-full bg-[#00000027] z-99999 absolute top-0 flex items-center justify-center backdrop-blur-[2px]' >
             <motion.div
                 className='rounded-lg bg-white w-[90%] lg:w-[60%] p-6 relative'
                 initial={{ y: -100 }}
@@ -232,7 +242,7 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
                 }}
             >
                 <div
-                    onClick={colseDialog}
+                    onClick={() => closeDialog()}
                     className='absolute bg-white p-1 rounded-full shadow -top-3 -right-3 cursor-pointer hover:text-red-400'>
                     <IoClose size={20} />
                 </div>
@@ -299,7 +309,7 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
                             >
                                 <div className='flex items-center gap-1'>
                                     <IoArrowBack size={25} className='cursor-pointer hover:bg-gray-200 rounded p-1'
-                                        onClick={() => setUploadKnowledge(null)}
+                                        onClick={() => closeDialog(true)}
                                     />
                                     <h1 className='text-xl font-bold'>
                                         Add Website
@@ -374,6 +384,7 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
                                                         </div>
                                                         <div className="text-center flex flex-col items-center animate-in fade-in duration-300">
                                                             <h3 className="text-headline-md text-xl font-bold text-emerald-400 mb-3">Property Verified</h3>
+                                                            <button onClick={() => closeDialog()} className="bg-blue-500 text-white rounded px-3 py-2 text-xs cursor-pointer">Done</button>
                                                         </div>
                                                     </>
                                                 )}
@@ -395,7 +406,7 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
                                                                     {
                                                                         loading ?
                                                                             <Loader />
-                                                                            : <span className="material-symbols-outlined text-[16px] text-blue-400">download</span>
+                                                                            : <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-blue-400">download</span>
                                                                     }
                                                                     <span>Download</span>
                                                                 </button>
@@ -405,15 +416,15 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
                                                 }
 
                                             </div>
-                                            <div className='flex justify-end gap-4 items-center'>
+                                            <div hidden={verificationState === 'success'} className='flex justify-end gap-4 items-center'>
                                                 <button
                                                     onClick={verifyWebsite}
-                                                    disabled={loading}
+                                                    disabled={loading || verificationState === 'waiting'}
                                                     className='bg-blue-400 rounded text-white py-2 px-3 text-xs float-end mt-4 cursor-pointer'
                                                 >
                                                     <IoShieldCheckmarkOutline size={16} className='inline' /> Verify Connection
                                                 </button>
-                                                <button onClick={colseDialog}
+                                                <button onClick={() => closeDialog()}
                                                     className='border-teal-400 border rounded  py-2 px-3 text-xs float-end mt-4 cursor-pointer'
                                                 >
                                                     <MdOutlineWatchLater size={16} className='inline' /> Complete Later
@@ -439,7 +450,7 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
                             >
                                 <div className='flex items-center gap-1'>
                                     <IoArrowBack size={25} className='cursor-pointer hover:bg-gray-200 rounded p-1'
-                                        onClick={() => setUploadKnowledge(null)}
+                                        onClick={() => closeDialog(true)}
                                     />
                                     <h1 className='text-xl font-bold'>
                                         Upload PDF
@@ -460,7 +471,7 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
                                 </div>
                                 <button
                                     onClick={uploadAndCrawl}
-                                    disabled={loading}
+                                    disabled={loading || !fileData.data}
                                     className='bg-blue-400 rounded text-white px-2 py-1.5 text-xs float-end mt-2 cursor-pointer'
                                 >
                                     {loading ? 'Uploading...' : 'Upload'}
@@ -481,7 +492,7 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
                             >
                                 <div className='flex items-center gap-1'>
                                     <IoArrowBack size={25} className='cursor-pointer hover:bg-gray-200 rounded p-1'
-                                        onClick={() => setUploadKnowledge(null)}
+                                        onClick={() => closeDialog(true)}
                                     />
                                     <h1 className='text-xl font-bold'>
                                         Upload Excel/CSV
@@ -494,7 +505,7 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
 
                                 <div
                                     className='mt-6 h-50 border border-dashed border-gray-200 rounded flex flex-col items-center justify-center cursor-pointer'
-                                    onClick={() => fielPicker(['.xlsx', '.csv', 'xls'])}
+                                    onClick={() => fielPicker(['.xlsx', '.csv', '.xls'])}
                                 >
                                     <FiUpload size={20} />
                                     <p className='text-blue-500 text-sm'>{fileData.filename || 'Browse'}</p>
@@ -502,7 +513,7 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
                                 </div>
                                 <button
                                     onClick={uploadAndCrawl}
-                                    disabled={loading}
+                                    disabled={loading || !fileData.data}
                                     className='bg-blue-400 rounded text-white px-2 py-1.5 text-xs float-end mt-2 cursor-pointer'
                                 >
                                     {loading ? 'Uploading...' : 'Upload'}
@@ -523,7 +534,7 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
                             >
                                 <div className='flex items-center gap-1'>
                                     <IoArrowBack size={25} className='cursor-pointer hover:bg-gray-200 rounded p-1'
-                                        onClick={() => setUploadKnowledge(null)}
+                                        onClick={() => closeDialog(true)}
                                     />
                                     <h1 className='text-xl font-bold'>
                                         Upload Text File
@@ -543,7 +554,7 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
                                 </div>
                                 <button
                                     onClick={uploadAndCrawl}
-                                    disabled={loading}
+                                    disabled={loading || !fileData.data}
                                     className='bg-blue-400 rounded text-white px-2 py-1.5 text-xs float-end mt-2 cursor-pointer'
                                 >
                                     {loading ? 'Uploading...' : 'Upload'}
@@ -564,7 +575,7 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
                             >
                                 <div className='flex items-center gap-1'>
                                     <IoArrowBack size={25} className='cursor-pointer hover:bg-gray-200 rounded p-1'
-                                        onClick={() => setUploadKnowledge(null)}
+                                        onClick={() => closeDialog(true)}
                                     />
                                     <h1 className='text-xl font-bold'>
                                         Write knowledge data here
@@ -584,7 +595,7 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
                                 ></textarea>
                                 <button
                                     onClick={uploadAndCrawl}
-                                    disabled={loading}
+                                    disabled={loading || !manualContent.trim()}
                                     className='bg-blue-400 rounded text-white px-2 py-1.5 text-xs float-end mt-2 cursor-pointer'
                                 >
                                     {loading ? 'Uploading...' : 'Upload'}

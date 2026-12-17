@@ -1,11 +1,10 @@
-import React, { useState, useEffect, useEffectEvent, useRef } from 'react';
+import { useState, useEffect, useEffectEvent, useRef } from 'react';
 import Sidebar from '../../components/Sidebar';
 import Navbar from '../../components/Navbar';
 import Cookies from 'js-cookie';
 import useToast from '../../hooks/useToast';
 import Toast from '../../components/Toast';
 import { io } from "socket.io-client";
-import { useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FaCircleCheck } from "react-icons/fa6";
 
@@ -22,9 +21,10 @@ const ConsoleStreamView = () => {
 	const [logs, setLogs] = useState([]);
 	const [crawlStatus, setCrawlStatus] = useState('Crawling...');
 	const currentPropertyId = state?.propertyId || localStorage.getItem("current-prop");
-	const property = useSelector((state) => state.property.properties.find(
-		(p) => p._id.toString() === String(currentPropertyId)
-	));
+	const sourceId = state?.sourceId;
+	const [revision, setRevision] = useState(0);
+	const [connected, setConnected] = useState(false);
+	const request = useRef(null);
 	const dialogRef = useRef(null)
 	const [siteInfo, setSiteInfo] = useState(null); //Data from Socket;
 
@@ -32,53 +32,50 @@ const ConsoleStreamView = () => {
 
 
 	const crawl = async () => {
+		const controller = new AbortController();
+		request.current = controller;
 		try {
 			setLoading(true);
+			setCrawlStatus("Crawling...");
 			setLogs([]);
-			const URL = `${import.meta.env.VITE_API_URL}/api/v1/web/crawl`;
-			const req = await fetch(URL, {
+			setSiteInfo(null);
+			const req = await fetch(import.meta.env.VITE_API_URL + "/api/v1/web/crawl", {
 				method: "POST",
-				headers: {
-					"Content-Type": 'application/json'
-				},
-				body: JSON.stringify({
-					token, propertyId: currentPropertyId,
-					reCrawl: state?.reCrawl,
-					sourceId: state?.sourceId
-				})
-			})
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ token, propertyId: currentPropertyId, sourceId }),
+				signal: controller.signal
+			});
 			const res = await req.json();
-
-			if (req.status === 409) {
-				// showToast({ message: res.err, type: 'error' });
-				return;
-			}
-
-
-			if (req.status !== 200) {
+			if (!req.ok && req.status !== 409) {
 				setCrawlStatus("Failed");
 				showToast({ message: res.err, type: 'error' });
 				return;
 			}
 
-			setCrawlStatus("Crawling...");
-			
-		} catch (err) {
+			// Refresh and browser history should resume this crawl.
+			if (!state.watching) navigate("/crawl", { replace: true, state: { ...state, watching: true } });
+		} catch {
+			if (controller.signal.aborted) return;
 			setCrawlStatus("Failed");
-			showToast({ message: "Something went wrong!", type: 'error' });
+			showToast({ message: "Unable to start the crawl.", type: 'error' });
 		} finally {
 			setLoading(false);
 		}
 	}
-	const sourceId = state?.sourceId;
-	const startCrawl = useEffectEvent(crawl);
+
+	const startCrawl = useEffectEvent(() => {
+		if (!state.watching) crawl();
+	});
 	const started = useRef(null);
 	useEffect(() => {
 		if (!sourceId || !currentPropertyId || !token) {
 			navigate("/data-source", { replace: true });
 			return;
 		}
-		const socket = io(import.meta.env.VITE_CRAWL_SOCKET_API_URL, { transports: ["websocket"] });
+		const socket = io(import.meta.env.VITE_CRAWL_SOCKET_API_URL, {
+			transports: ["websocket"],
+			auth: { role: "crawl", propertyId: currentPropertyId, token, progress: true }
+		});
 		const startOnce = () => {
 			if (started.current !== sourceId) {
 				started.current = sourceId;
@@ -87,28 +84,71 @@ const ConsoleStreamView = () => {
 		};
 		const fallback = setTimeout(startOnce, 1500);
 		socket.on("connect", () => {
-			const credentials = { propertyId: currentPropertyId, token };
-			socket.emit("join_crawl", credentials);
-			socket.emit("check_crawl", credentials, result => {
-				if (result?.ok) startOnce();
-			});
+			setConnected(true);
+			startOnce();
+			setRevision(value => value + 1);
 		});
+		socket.on("connect_error", err => {
+			if (![400, 401, 404].includes(err.data?.status)) return;
+			clearTimeout(fallback);
+			setCrawlStatus("Failed");
+			showToast({ message: "Unable to access this property. Please sign in again.", type: "error" });
+		});
+		socket.on("disconnect", () => setConnected(false));
 		socket.on("crawl_complete", data => {
-			if (data.id !== sourceId) return;
-			setCrawlStatus(data.status ? "Crawled" : "Failed");
-			if (data.status && !dialogRef.current?.open) dialogRef.current?.showModal();
+			if (data.id === sourceId) setRevision(value => value + 1);
 		});
 		socket.on("page_crawling", data => {
-			if (data.sourceId === sourceId) setLogs(rows => [...rows, data.url]);
+			if (data.sourceId !== sourceId) return;
+			const row = { url: data.url, time: new Date().toLocaleTimeString() };
+			setLogs(rows => [...rows, row]);
 		});
 		socket.on("siteInfo", data => {
 			if (data.sourceId === sourceId) setSiteInfo(data);
 		});
-		return () => { clearTimeout(fallback); socket.disconnect(); };
-	}, [currentPropertyId, sourceId, token, navigate]);
+		return () => {
+			clearTimeout(fallback);
+			request.current?.abort();
+			socket.removeAllListeners();
+			socket.disconnect();
+		};
+	}, [currentPropertyId, sourceId, token, navigate, showToast]);
 
-
-
+	useEffect(() => {
+		if (!state?.watching || loading || crawlStatus !== "Crawling...") return;
+		const controller = new AbortController();
+		let timer;
+		const checkStatus = async () => {
+			try {
+				const url = import.meta.env.VITE_API_URL + "/api/v1/web/crawl/" + sourceId + "?propertyId=" + currentPropertyId;
+				const req = await fetch(url, {
+					headers: { "x-crawler": token },
+					signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)])
+				});
+				const res = await req.json();
+				if (controller.signal.aborted) return;
+				if (req.ok && res.data.is_crawled !== "crawling") {
+					const success = res.data.is_crawled === "crawled";
+					setCrawlStatus(success ? "Crawled" : "Failed");
+					if (success && !dialogRef.current?.open) dialogRef.current?.showModal();
+					return;
+				}
+				if (!req.ok && req.status < 500) {
+					setCrawlStatus("Failed");
+					showToast({ message: res.err, type: "error" });
+					return;
+				}
+			} catch {
+				if (controller.signal.aborted) return;
+			}
+			timer = setTimeout(checkStatus, 8000);
+		};
+		checkStatus();
+		return () => {
+			controller.abort();
+			clearTimeout(timer);
+		};
+	}, [state?.watching, currentPropertyId, sourceId, token, revision, loading, crawlStatus, showToast]);
 
 	return (
 		<div className="min-h-screen bg-background text-on-background flex relative">
@@ -148,8 +188,8 @@ const ConsoleStreamView = () => {
 								</div>
 								{/* Live WS connection pill */}
 								<div className="flex items-center gap-2">
-									<span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-									<span className="text-[10px] text-emerald-400 font-mono">{property?.website_url}</span>
+									<span className={connected ? "w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" : "w-1.5 h-1.5 rounded-full bg-yellow-500"}></span>
+									<span className="text-[10px] text-emerald-400 font-mono">{state?.name || logs[0]?.url}</span>
 								</div>
 							</div>
 
@@ -166,10 +206,10 @@ const ConsoleStreamView = () => {
 										</div>
 										<div className='flex items-center gap-3'>
 											<div className='p-1 px-2 text-xs rounded border border-green-500 text-green-500 bg-[#1D3842]'>
-												200 OK
+												{siteInfo.status}
 											</div>
 											<div className='p-1 px-2 text-xs rounded border border-blue-400 text-blue-400 bg-[#1D3842]'>
-												TEXT/HTML
+												{siteInfo.contentType?.toUpperCase()}
 											</div>
 										</div>
 									</div>
@@ -184,12 +224,12 @@ const ConsoleStreamView = () => {
 										logs?.map((l, _) => {
 											return (
 												<div key={_} className="flex items-center gap-4 text-slate-500  ">
-													<span>[2026-05-26 14:32:18.118]</span>
+													<span>[{l.time}]</span>
 													<span className="w-14 text-indigo-400 font-bold">[CRAWL]</span>
 													<span className="text-slate-300">
-														{l}
+														{l.url}
 														{
-															logs.length - 1 === _ && (
+															crawlStatus === "Crawling..." && logs.length - 1 === _ && (
 																<span className="animate-pulse bg-slate-300 text-transparent  px-0.5">_</span>
 															)
 														}

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import Loader from '../../components/Loading';
 import Cookies from 'js-cookie';
 import Toast from '../../components/Toast';
@@ -18,6 +18,8 @@ const VerificationMethod = () => {
 	const [verificationState, setVerificationState] = useState('editing'); // 'editing', 'waiting', 'success', 'failed'
 
 
+
+	if (!state?.id) return <Navigate to="/data-source" replace />;
 
 	const downloadFile = async () => {
 		try {
@@ -46,7 +48,7 @@ const VerificationMethod = () => {
 
 			a.remove();
 			window.URL.revokeObjectURL(url);
-		} catch (err) {
+		} catch {
 			showToast({ message: 'Something went wrong', type: 'error' });
 			return;
 		} finally {
@@ -59,14 +61,14 @@ const VerificationMethod = () => {
 		setVerificationState('waiting');
 
 		try {
-			const { _, status } = await checkVerification(state.id);
+			const { status } = await checkVerification(state.id);
 			if (status !== 200) {
 				setVerificationState('failed');
 				return;
 			}
 
 			setVerificationState('success');
-		} catch (err) {
+		} catch {
 			setVerificationState('failed');
 		}
 	};
@@ -105,7 +107,7 @@ const VerificationMethod = () => {
 											{
 												loading ?
 													<Loader />
-													: <span className="material-symbols-outlined text-[16px] text-blue-400">download</span>
+													: <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-blue-400">download</span>
 											}
 											<span>Download</span>
 										</button>
@@ -204,10 +206,10 @@ const VerificationMethod = () => {
 							<div className="flex gap-4 items-center">
 								{verificationState === 'success' ? (
 									<button
-										onClick={() => navigate('/dashboard')}
+										onClick={() => navigate('/data-source', { replace: true })}
 										className="bg-emerald-500 text-white hover:bg-emerald-600 transition-all px-8 py-3 rounded-lg font-label-md text-label-md cursor-pointer shadow-[0_0_15px_rgba(16,185,129,0.3)] font-semibold flex items-center gap-1.5 transform hover:-translate-y-0.5 active:translate-y-0"
 									>
-										<span>Goto Dashboard</span>
+										<span>Back to Data Source</span>
 										<span className="material-symbols-outlined text-[18px]">radar</span>
 									</button>
 								) : (

@@ -31,7 +31,7 @@ export default function useLiveChat(chatId, setChats) {
 
     useEffect(() => {
         if (!token) return;
-        const socket = io(import.meta.env.VITE_API_URL);
+        const socket = io(import.meta.env.VITE_API_URL, { auth: { role: "visitor", token } });
         let disposed = false;
         let timer;
         let latestStatus;
@@ -45,7 +45,7 @@ export default function useLiveChat(chatId, setChats) {
         }
         function subscribe() {
             latestStatus = null;
-            socket.timeout(8000).emit("visitor:join_chat", token, (err, snapshot) => {
+            socket.timeout(8000).emit("visitor:join_chat", (err, snapshot) => {
                 if (disposed || !socket.connected) return;
                 if ([401, 404].includes(snapshot?.error)) return update("resolve");
                 if (err || snapshot?.error) {
@@ -57,6 +57,10 @@ export default function useLiveChat(chatId, setChats) {
             });
         }
         socket.on("connect", subscribe);
+        socket.on("connect_error", err => {
+            if ([401, 404].includes(err.data?.status)) return update("resolve");
+            if (!socket.active) timer = setTimeout(() => socket.connect(), 3000);
+        });
         socket.on("disconnect", () => {
             clearTimeout(timer);
             setStatus("connecting");

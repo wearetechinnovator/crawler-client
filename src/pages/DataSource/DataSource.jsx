@@ -1,7 +1,7 @@
 import { useSelector } from 'react-redux';
 import Navbar from '@/components/Navbar'
 import Sidebar from '@/components/Sidebar'
-import React, { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { motion } from "motion/react";
 import Cookies from 'js-cookie';
 import moment from 'moment/moment';
@@ -65,15 +65,22 @@ const DataSource = () => {
 
     useEffect(() => {
         if (!propertyId || !token) return;
-        const socket = io(import.meta.env.VITE_CRAWL_SOCKET_API_URL, { transports: ["websocket"] });
-        socket.on("connect", () => {
-            socket.emit("check_crawl", { propertyId, token }, result => {
-                if (result?.ok) setRevision(value => value + 1);
-            });
+        const socket = io(import.meta.env.VITE_CRAWL_SOCKET_API_URL, {
+            transports: ["websocket"],
+            auth: { role: "crawl", propertyId, token }
         });
+        socket.on("connect", () => setRevision(value => value + 1));
         socket.on("crawl_complete", event => handleCompletion(event));
         return () => { socket.disconnect(); };
     }, [propertyId, token]);
+
+    // A short job can finish while the socket is reconnecting.
+    const crawling = dataSource.some(source => source.is_crawled === "crawling");
+    useEffect(() => {
+        if (!crawling || loading) return;
+        const timer = setTimeout(() => setRevision(value => value + 1), 10000);
+        return () => clearTimeout(timer);
+    }, [crawling, loading, revision]);
 
     // Get Knowledge Source;
     useEffect(() => {
@@ -135,6 +142,8 @@ const DataSource = () => {
         } catch (err) {
             console.log(err)
             return showToast({ message: "Something went wrong", type: 'error' });
+        } finally {
+            setLoading(false);
         }
     }
 
@@ -142,7 +151,7 @@ const DataSource = () => {
         <>
             <ConfirmDialog
                 status={confirmDialog}
-                onClose={(v) => {
+                onClose={() => {
                     setConfirmDialog(false)
                 }}
                 onAction={(v) => {
@@ -234,14 +243,14 @@ const DataSource = () => {
                                                                     {
                                                                         d.type === "website" ? (
                                                                             <span className='capitalize badge badge-green'>
-                                                                                {d.is_verified === true ? "Verified" : "Failed"}
+                                                                                {d.is_verified ? "Verified" : "Pending"}
                                                                             </span>
                                                                         ) : ("--")
                                                                     }
 
                                                                 </td>
                                                                 <td>
-                                                                    {moment(d.createdAt).format("DD-MM-y h:m:A")}
+                                                                    {moment(d.updatedAt || d.createdAt).format("DD-MM-YYYY h:mm A")}
                                                                 </td>
                                                                 <td align='center'>
                                                                     {
@@ -287,6 +296,8 @@ const DataSource = () => {
                                                                                         state: {
                                                                                             propertyId: propertyId,
                                                                                             sourceId: d._id,
+                                                                                            name: d.name,
+                                                                                            watching: d.is_crawled === "crawling",
                                                                                         }
                                                                                     })}
                                                                                 >
@@ -298,6 +309,7 @@ const DataSource = () => {
 
                                                                         <button
                                                                             title='Delete Source'
+                                                                            disabled={d.is_crawled === 'crawling'}
                                                                             className='cursor-pointer w-6.25 h-6.25 rounded bg-red-500 hover:bg-red-400 text-white flex items-center justify-center'
                                                                             onClick={() => {
                                                                                 setConfirmDialog(true);

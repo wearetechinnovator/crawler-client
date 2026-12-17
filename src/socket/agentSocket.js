@@ -75,23 +75,18 @@ export default function useAgentWorkspace(token) {
 
     useEffect(() => {
         if (!token) return;
-        const socket = io(import.meta.env.VITE_API_URL);
+        const socket = io(import.meta.env.VITE_API_URL, { auth: { role: "agent", token } });
         socketRef.current = socket;
         socket.on("agent:signed_out", clearSession);
-        let stopped = false;
         let retry;
-        function subscribe() {
-            socket.timeout(8000).emit("agent_join", token, (err, result) => {
-                if (stopped || !socket.connected) return;
-                if (err || !result?.ok) {
-                    retry = setTimeout(subscribe, 3000);
-                    return;
-                }
-                setConnected(true);
-                refresh();
-            });
-        }
-        socket.on("connect", subscribe);
+        socket.on("connect", () => {
+            setConnected(true);
+            refresh();
+        });
+        socket.on("connect_error", err => {
+            if (err.data?.status === 401) return clearSession();
+            if (!socket.active) retry = setTimeout(() => socket.connect(), 3000);
+        });
         socket.on("disconnect", () => {
             clearTimeout(retry);
             setConnected(false);
@@ -105,7 +100,6 @@ export default function useAgentWorkspace(token) {
             clearTimeout(initial);
             clearInterval(timer);
             window.removeEventListener("focus", refresh);
-            stopped = true;
             clearTimeout(retry);
             if (socketRef.current === socket) socketRef.current = null;
             socket.removeAllListeners();

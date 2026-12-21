@@ -9,6 +9,7 @@ import { LuLink } from "react-icons/lu";
 import { HiOutlineChatBubbleLeftRight } from "react-icons/hi2";
 import { BsDatabaseUp } from "react-icons/bs";
 import { BRAND_NAME } from '@/helper/constants';
+import { FaSignOutAlt } from 'react-icons/fa';
 
 
 
@@ -49,14 +50,14 @@ const Sidebar = ({ activeTab }) => {
 	}
 
 	return (
-		<aside className={`bg-surface-container border-r border-outline-variant 
-			flex flex-col shrink-0 transition-all duration-300 ease-in-out ${isCollapsed ? 'w-16' : 'w-50'
+		<aside className={`bg-[#0B1C30] border-r border-outline-variant
+			flex flex-col shrink-0 transition-all duration-300 ease-in-out ${isCollapsed ? 'w-16' : 'w-45'
 			}`}>
 			{/* Sidebar Header */}
 			{isCollapsed ? (
 				<div className="h-12 border-b border-outline-variant/60 flex items-center justify-center shrink-0">
 					<button onClick={collapsedSidebar}
-						className="text-on-surface-variant hover:text-on-surface p-1 rounded hover:bg-surface-container-high/60 transition-colors cursor-pointer flex items-center justify-center"
+						className="text-on-surface-variant hover:text-on-surface p-1 rounded bg-white transition-colors cursor-pointer flex items-center justify-center"
 						title="Expand Sidebar"
 					>
 						<span className="material-symbols-outlined text-[20px]">right_panel_close</span>
@@ -68,14 +69,13 @@ const Sidebar = ({ activeTab }) => {
 						onClick={() => navigate('/')}
 						className="text-sm font-bold text-on-surface tracking-tight cursor-pointer hover:opacity-85 transition-opacity"
 					>
-						<img src='./brand_full_logo.png' className='h-8 ml-4'/>
+						<img src='./brand_full_logo.png' className='h-8 ml-4' />
 					</span>
 					<div className="flex items-center gap-1.5">
 						<button onClick={collapsedSidebar}
 							className="text-on-surface-variant hover:text-on-surface p-1 rounded hover:bg-surface-container-high/60 transition-colors cursor-pointer flex items-center justify-center"
 							title="Collapse Sidebar"
 						>
-
 							<span className="material-symbols-outlined text-[20px]">right_panel_open</span>
 						</button>
 					</div>
@@ -83,16 +83,18 @@ const Sidebar = ({ activeTab }) => {
 			)}
 
 			{/* Sidebar Nav section */}
-			<div className=" flex flex-col gap-1 grow overflow-y-auto overflow-x-hidden">
+			<div className=" flex flex-col grow overflow-y-auto overflow-x-hidden px-0.5 mt-1">
 				{navItems.map((item) => (
 					<Link
 						key={item.id}
 						to={item.link}
 						title={isCollapsed ? item.label : undefined}
-						className={`w-full py-2 text-[14px] font-mono flex items-center gap-3 transition-all cursor-pointer ${isCollapsed ? 'justify-center px-0' : 'px-3'
-							} ${activeTab === item.id
-								? 'bg-blue-600 text-white dark:text-white font-semibold shadow-md shadow-secondary/15'
-								: 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/40'
+						className={
+							`side__bar__menu__item
+							${isCollapsed ? 'justify-center px-0' : 'px-3'} 
+							${activeTab === item.id
+								? 'bg-blue-600 text-white dark:text-white font-semibold'
+								: 'text-white hover:bg-blue-600'
 							}`}
 					>
 						<item.icon size={20} />
@@ -113,13 +115,13 @@ const Sidebar = ({ activeTab }) => {
 					</button>
 				</div>
 			) : (
-				<div className="p-4 border-t border-outline-variant/50 text-[11px] text-on-surface-variant shrink-0">
-					<span className="block opacity-75">Logged in as admin</span>
+				<div className="px-3 py-3 border-t border-outline-variant/50 text-[11px] flex items-center justify-between">
+					<span className="text-gray-200">Administrator</span>
 					<button
 						onClick={logout}
 						className="text-blue-500 hover:underline cursor-pointer block mt-1 text-[11px] font-semibold"
 					>
-						Logout
+						<FaSignOutAlt size={20}/>
 					</button>
 				</div>
 			)}

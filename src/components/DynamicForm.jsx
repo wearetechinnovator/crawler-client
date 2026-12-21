@@ -57,86 +57,41 @@ const DynamicForm = ({ data, onSubmit, apiKey }) => {
         });
     }
 
+    const buttonClass = "rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white cursor-pointer transition-colors enabled:hover:bg-blue-700 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50";
+    const optionClass = "flex items-center gap-2 rounded-lg border border-solid border-gray-200 px-3 py-2 cursor-pointer hover:bg-gray-50 has-checked:border-blue-400 has-checked:bg-blue-50 has-checked:text-blue-800 max-sm:gap-1 max-sm:px-1.5 max-sm:text-xs";
+
     const renderField = (field) => {
-        const options =
-            field.set_of_value?.[0]
-                ?.split("\n")
-                .filter(Boolean) || [];
+        const options = field.set_of_value?.[0]?.split("\n").filter(Boolean) || [];
+        const inputClass = `w-full min-w-0 rounded-lg border border-solid bg-white px-3 py-2 text-sm placeholder:text-gray-400 transition-colors focus-within:outline-solid focus-within:outline-2 ${errors[field.field_name]
+            ? "border-red-400 focus-within:outline-red-100"
+            : "border-gray-200 hover:border-gray-300 focus-within:border-blue-500 focus-within:outline-blue-100"
+            }`;
+        const selectClasses = {
+            control: () => inputClass,
+            valueContainer: () => "gap-1",
+            placeholder: () => "text-gray-400",
+            indicatorsContainer: () => "gap-1 text-gray-500 cursor-pointer",
+            menu: () => "my-1 rounded-lg border border-solid border-gray-200 bg-white p-1 shadow-lg",
+            option: ({ isSelected, isFocused }) => `cursor-pointer rounded-md px-3 py-2 ${isSelected ? "bg-blue-600 text-white" : isFocused ? "bg-blue-50 text-blue-800" : ""}`,
+            multiValue: () => "max-w-full rounded-md bg-blue-50 px-2 py-1 text-xs text-blue-800",
+            multiValueRemove: () => "ml-1 cursor-pointer hover:text-red-600",
+            noOptionsMessage: () => "py-2 text-gray-500",
+        };
 
         switch (field.type) {
             case "text":
-                return (
-                    <input
-                        type="text"
-                        className="border rounded p-2 w-full"
-                        placeholder={field.placeholder || ""}
-                        value={formData[field.field_name] || ""}
-                        onChange={(e) =>
-                            handleChange(
-                                field.field_name,
-                                e.target.value
-                            )
-                        }
-                    />
-                );
-
             case "number":
-                return (
-                    <input
-                        type="number"
-                        className="border rounded p-2 w-full"
-                        placeholder={field.placeholder || ""}
-                        value={formData[field.field_name] || ""}
-                        onChange={(e) =>
-                            handleChange(
-                                field.field_name,
-                                e.target.value
-                            )
-                        }
-                    />
-                );
-
             case "date":
-                return (
-                    <input
-                        type="date"
-                        className="border rounded p-2 w-full"
-                        value={formData[field.field_name] || ""}
-                        onChange={(e) =>
-                            handleChange(
-                                field.field_name,
-                                e.target.value
-                            )
-                        }
-                    />
-                );
-
             case "time":
-                return (
-                    <input
-                        type="time"
-                        className="border rounded p-2 w-full"
-                        value={formData[field.field_name] || ""}
-                        onChange={(e) =>
-                            handleChange(
-                                field.field_name,
-                                e.target.value
-                            )
-                        }
-                    />
-                );
-
             case "date-time":
                 return (
                     <input
-                        type="datetime-local"
-                        className="border rounded p-2 w-full"
+                        type={field.type === "date-time" ? "datetime-local" : field.type}
+                        className={inputClass}
+                        placeholder={field.placeholder || ""}
                         value={formData[field.field_name] || ""}
                         onChange={(e) =>
-                            handleChange(
-                                field.field_name,
-                                e.target.value
-                            )
+                            handleChange(field.field_name, e.target.value)
                         }
                     />
                 );
@@ -145,7 +100,7 @@ const DynamicForm = ({ data, onSubmit, apiKey }) => {
                 return (
                     <input
                         type="file"
-                        className="border rounded p-2 w-full"
+                        className={`${inputClass} truncate cursor-pointer file:mr-2 file:rounded-md file:bg-blue-50 file:px-2 file:py-1 file:text-xs file:font-medium file:text-blue-700 file:cursor-pointer hover:file:bg-blue-100`}
                         onChange={(e) => {
                             const file = e.target.files?.[0];
 
@@ -189,8 +144,9 @@ const DynamicForm = ({ data, onSubmit, apiKey }) => {
                                 selectedOption?.value || ""
                             )
                         }
-                        className="basic-single-select"
-                        classNamePrefix="select"
+                        unstyled
+                        classNames={selectClasses}
+                        maxMenuHeight={144}
                     />
                 );
 
@@ -198,6 +154,9 @@ const DynamicForm = ({ data, onSubmit, apiKey }) => {
                 return (
                     <Select
                         isMulti
+                        unstyled
+                        classNames={selectClasses}
+                        maxMenuHeight={144}
                         options={options.map((option) => ({
                             label: option,
                             value: option,
@@ -223,14 +182,15 @@ const DynamicForm = ({ data, onSubmit, apiKey }) => {
 
             case "radio":
                 return (
-                    <div className="flex flex-wrap gap-4">
+                    <div className="flex flex-wrap gap-2">
                         {options.map((option) => (
                             <label
                                 key={option}
-                                className="flex items-center gap-2 cursor-pointer"
+                                className={optionClass}
                             >
                                 <input
                                     type="radio"
+                                    className="size-4 shrink-0 cursor-pointer accent-blue-600"
                                     name={field.field_name}
                                     value={option}
                                     checked={
@@ -253,14 +213,15 @@ const DynamicForm = ({ data, onSubmit, apiKey }) => {
 
             case "checkbox":
                 return (
-                    <div className="flex flex-wrap gap-3">
+                    <div className="flex flex-wrap gap-2">
                         {options.map((option) => (
                             <label
                                 key={option}
-                                className="flex items-center gap-2 cursor-pointer"
+                                className={optionClass}
                             >
                                 <input
                                     type="checkbox"
+                                    className="size-4 shrink-0 cursor-pointer accent-blue-600"
                                     checked={
                                         formData[
                                             field.field_name
@@ -537,6 +498,25 @@ const DynamicForm = ({ data, onSubmit, apiKey }) => {
         return null;
     }
 
+    const renderFormField = (field) => (
+        <div key={field._id} className="space-y-1.5">
+            <label className="block text-[13px] font-semibold text-gray-800">
+                {field.field_label}
+                {field.is_required === "yes" && (
+                    <span className="ml-1 text-red-500">*</span>
+                )}
+            </label>
+
+            {renderField(field)}
+
+            {errors[field.field_name] && (
+                <span role="alert" className="block text-xs text-red-600">
+                    {errors[field.field_name]}
+                </span>
+            )}
+        </div>
+    );
+
     return (
         <form
             onSubmit={
@@ -544,150 +524,71 @@ const DynamicForm = ({ data, onSubmit, apiKey }) => {
                     ? (e) => e.preventDefault()
                     : handleSubmit
             }
-            className="w-full mx-auto space-y-5 bg-white shadow p-4 border border-blue-100 text-xs rounded auto__form-field"
+            className="w-full space-y-4 rounded-2xl border border-solid border-gray-200 bg-white p-4 text-[13px] text-gray-700 shadow-sm max-sm:space-y-3 max-sm:p-3"
         >
-
-            {/* ===================================
-                FULL FORM FLOW
-                form_flow === "1"
-            ======================================= */}
+            {/* Full Form */}
             {!isSingleQuestionFlow && (
                 <>
-                    {fields.map((field) => (
-                        <div
-                            className="auto__form-label"
-                            key={field._id}
-                        >
-                            <label className="block font-medium mb-1">
-                                {field.field_label}
+                    {fields.map(renderFormField)}
 
-                                {field.is_required === "yes" && (
-                                    <span className="text-red-500 ml-1">
-                                        *
-                                    </span>
-                                )}
-                            </label>
+                    <button
+                        className={`${buttonClass} w-full`}
+                        type="submit"
+                        disabled={loading}
+                    >
+                        {loading ? "Submitting..." : "Submit"}
+                    </button>
+                </>
+            )}
 
-                            {renderField(field)}
-
-                            {errors[field.field_name] && (
-                                <span className="text-[11px] text-red-500">
-                                    {errors[field.field_name]}
-                                </span>
-                            )}
+            {/* Question by Question */}
+            {isSingleQuestionFlow && currentField && (
+                <>
+                    <div className="space-y-2">
+                        <div className="flex justify-between items-center text-xs font-medium">
+                            <span className="text-gray-500">
+                                Question {currentStep + 1} of {fields.length}
+                            </span>
+                            <span className="text-blue-600">
+                                {Math.round(((currentStep + 1) / fields.length) * 100)}%
+                            </span>
                         </div>
-                    ))}
 
-                    <div className="text-end">
+                        <progress
+                            aria-label="Form progress"
+                            value={currentStep + 1}
+                            max={fields.length}
+                            className="block h-1.5 w-full appearance-none overflow-hidden rounded-full bg-gray-100 [&::-webkit-progress-bar]:bg-gray-100 [&::-webkit-progress-value]:bg-blue-600 [&::-moz-progress-bar]:bg-blue-600"
+                        />
+                    </div>
+
+                    {renderFormField(currentField)}
+
+                    <div className="flex flex-wrap justify-between items-center gap-2">
                         <button
-                            className="auto__form-btn mt-2 bg-blue-600 text-white px-5 py-2 rounded cursor-pointer disabled:opacity-50"
-                            type="submit"
+                            type="button"
+                            onClick={handlePrevious}
+                            disabled={currentStep === 0 || loading}
+                            className="rounded-lg border border-solid border-gray-200 px-4 py-2 text-sm font-medium cursor-pointer transition-colors enabled:hover:bg-gray-50 focus-visible:outline-blue-600 disabled:opacity-50"
+                        >
+                            Previous
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={handleNext}
                             disabled={loading}
+                            className={buttonClass}
                         >
                             {loading
                                 ? "Submitting..."
-                                : "Submit"}
+                                : currentStep === fields.length - 1
+                                    ? "Submit"
+                                    : "Next"}
                         </button>
                     </div>
                 </>
             )}
-
-            {/* ===================================
-                QUESTION BY QUESTION FLOW
-                form_flow !== "1"
-            ======================================= */}
-            {isSingleQuestionFlow &&
-                currentField && (
-                    <>
-                        {/* Progress */}
-                        <div className="flex justify-between items-center">
-                            <span className="text-gray-500">
-                                Question{" "}
-                                {currentStep + 1}{" "}
-                                of {fields.length}
-                            </span>
-
-                            <span className="text-gray-400">
-                                {Math.round(
-                                    ((currentStep + 1) /
-                                        fields.length) *
-                                    100
-                                )}
-                                %
-                            </span>
-                        </div>
-
-                        {/* Progress Bar */}
-                        <div className="w-full h-1 bg-gray-100 rounded overflow-hidden">
-                            <div
-                                className="h-full bg-blue-600 transition-all duration-300"
-                                style={{
-                                    width: `${((currentStep + 1) /
-                                        fields.length) *
-                                        100
-                                        }%`,
-                                }}
-                            />
-                        </div>
-
-                        {/* Current Question */}
-                        <div className="auto__form-label pt-3">
-                            <label className="block font-medium mb-2 text-sm">
-                                {currentField.field_label}
-
-                                {currentField.is_required ===
-                                    "yes" && (
-                                        <span className="text-red-500 ml-1">
-                                            *
-                                        </span>
-                                    )}
-                            </label>
-
-                            {renderField(currentField)}
-
-                            {errors[
-                                currentField.field_name
-                            ] && (
-                                    <span className="text-[11px] text-red-500">
-                                        {
-                                            errors[
-                                            currentField.field_name
-                                            ]
-                                        }
-                                    </span>
-                                )}
-                        </div>
-
-                        {/* Navigation */}
-                        <div className="flex justify-between items-center pt-4">
-                            <button
-                                type="button"
-                                onClick={handlePrevious}
-                                disabled={
-                                    currentStep === 0 ||
-                                    loading
-                                }
-                                className="px-4 py-2 border rounded cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                            >
-                                Previous
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={handleNext}
-                                disabled={loading}
-                                className="auto__form-btn bg-blue-600 text-white px-5 py-2 rounded cursor-pointer disabled:opacity-50"
-                            >
-                                {loading
-                                    ? "Submitting..."
-                                    : currentStep ===
-                                        fields.length - 1
-                                        ? "Submit"
-                                        : "Next"}
-                            </button>
-                        </div>
-                    </>
-                )}
         </form>
     );
 };

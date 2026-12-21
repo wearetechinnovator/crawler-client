@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Sidebar from '../../components/Sidebar';
 import Navbar from '../../components/Navbar';
 import { useNavigate } from 'react-router-dom';
@@ -10,7 +10,7 @@ import Chat from '../../components/Chat';
 import DashboardReportCard from '@/components/DashboardReportCard';
 import {
 	LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
-	Pie, PieChart, Bar, BarChart, ResponsiveContainer
+	Bar, BarChart
 } from 'recharts';
 
 
@@ -30,10 +30,37 @@ import { BsDatabaseUp } from "react-icons/bs";
 
 
 import moment from 'moment/moment';
-import Shimmer from '@/components/Shimmer';
+const chartColors = ['#0088FE', '#0d9488', '#8b5cf6', '#f59e0b', '#ec4899'];
 
+function useDashboardReport(path, showToast) {
+	const [report, setReport] = useState(null);
+	const token = Cookies.get('crawlid');
 
+	useEffect(() => {
+		if (!path) return;
+		const controller = new AbortController();
 
+		(async () => {
+			try {
+				const req = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/${path}`, {
+					headers: { "x-crawler": token },
+					signal: controller.signal
+				});
+				const res = await req.json();
+				if (!req.ok || res.err) throw new Error(res.err || res.message || "Could not load report");
+				if (!controller.signal.aborted) setReport({ path, result: res });
+			} catch (err) {
+				if (controller.signal.aborted) return;
+				setReport({ path, error: true });
+				showToast({ message: err.message, type: 'error' });
+			}
+		})();
+
+		return () => controller.abort();
+	}, [path, token, showToast]);
+
+	return report?.path === path ? report : null;
+}
 
 const howItWorkData = [
 	{
@@ -58,209 +85,44 @@ const howItWorkData = [
 	}
 ]
 const Dashboard = () => {
-	const token = Cookies.get('crawlid');
 	const navigate = useNavigate();
-	const [loading, setLoading] = useState(false);
 	const { toast, showToast, hideToast } = useToast();
-	const [propertyData, setPropertyData] = useState();
 	const propertyId = useSelector((state) => state.property.currentPropertyId);
 	const properties = useSelector((state) => state.property.properties);
-	const [report, setReport] = useState({
-		activeProperty: null, conversation: null, failDelivery: null, webhookSuccessRate: null,
-		lastCrawlTime: null, successDelivery: null, totalCrawl: null, totalWebhookDelivery: null,
-	})
-	const [webhooks, setWebhooks] = useState([]);
-	const [webhookLog, setWebhookLog] = useState([]);
-	const [propertiesLastCrawlLog, setPropertiesLastCrawlLog] = useState([]);
-
-	const [popularQuires, setPopularQuires] = useState([]);
-	const [conversationLineChart, setConversationLineChart] = useState([]);
 	const [dataSourceBanner, setDataSourceBanner] = useState(() => {
 		return window.localStorage.getItem("add_data_source_banner") !== "hide";
 	});
 
+	const selected = properties.find(p => p._id === propertyId);
+	const cards = useDashboardReport(selected && `report/dashboard-total-cards?propertyId=${propertyId}`, showToast);
+	const queries = useDashboardReport(selected && `report/get-popular-quires?propertyId=${propertyId}`, showToast);
+	const activity = useDashboardReport(selected && `web-hook/get-logs?propertyId=${propertyId}`, showToast);
+	const conversations = useDashboardReport("report/get-conversation-trande", showToast);
+	const deliveries = useDashboardReport("report/webhook-deliveries", showToast);
 
+	const report = cards?.result;
+	const popularQueries = queries?.result?.data || [];
+	const webhookLog = activity?.result?.data || [];
+	const conversationLineChart = properties.map(p => ({
+		name: p.name,
+		count: conversations?.result?.data?.[p._id] ?? 0
+	}));
 
-	// Get current Property Data;
-	useEffect(() => {
-		if (!propertyId) return;
-
-		(async () => {
-			try {
-				setLoading(true);
-				const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/get-properties/${propertyId}`;
-				const req = await fetch(URL, { headers: { "x-crawler": token } });
-				const res = await req.json();
-				if (req.status !== 200) {
-					showToast({ message: res.err, type: 'error' });
-					return;
-				}
-				setPropertyData(res.data);
-			} catch (err) {
-				showToast({ message: "Something went wrong!", type: 'error' });
-			} finally {
-				setLoading(false);
-			}
-		})()
-	}, [propertyId])
-
-	// Get Properties last crawl log;
-	useEffect(() => {
-		(async () => {
-			try {
-				const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/get-last-crawl-by-property`;
-				const req = await fetch(URL, { headers: { "x-crawler": token } });
-				const res = await req.json();
-				if (req.status !== 200 || res.err) {
-					showToast({ message: res.err, type: 'error' });
-					return;
-				}
-				setPropertiesLastCrawlLog(res.data)
-
-			} catch (err) {
-				return showToast({ message: "Something went wrong, Last crawl log not fetch", type: 'error' })
-			}
-		})()
-	}, [properties])
-
-	// Get Webhooks;
-	useEffect(() => {
-		(async () => {
-			try {
-				const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/get-all-hook`;
-				const req = await fetch(URL, {
-					method: 'POST',
-					headers: {
-						"Content-Type": 'application/json'
-					},
-					body: JSON.stringify({ token })
-				})
-				const res = await req.json();
-				if (req.status !== 200 || res.err) {
-					showToast({ message: res.err, type: 'error' });
-					return;
-				}
-				setWebhooks(res.data)
-			} catch (err) {
-				return showToast({ message: "Something went wrong, webhooks not fetch", type: 'error' })
-			}
-		})()
-	}, [])
-
-	// Get Header Card Reports
-	useEffect(() => {
-		if (!propertyId) return;
-
-		(async () => {
-			try {
-				const URL = `${import.meta.env.VITE_API_URL}/api/v1/report/dashboard-total-cards?propertyId=${propertyId}`;
-				const req = await fetch(URL, { headers: { "x-crawler": token } });
-				const res = await req.json();
-				if (req.status !== 200) {
-					showToast({ message: res.err, type: 'error' });
-					return;
-				}
-
-				setReport(res)
-			} catch (err) {
-				return showToast({ message: "Something went wrong!", type: 'error' });
-			}
-		})()
-	}, [propertyId])
-
-	// Get Conversation Trande
-	useEffect(() => {
-		if (!properties) return;
-
-		(async () => {
-			try {
-				const URL = `${import.meta.env.VITE_API_URL}/api/v1/report/get-conversation-trande`;
-				const req = await fetch(URL, { headers: { "x-crawler": token } })
-				const res = await req.json();
-				if (req.status !== 200 || res.err) {
-					showToast({ message: res.err, type: 'error' });
-					return;
-				}
-
-				const chartArr = [];
-
-				if (properties && res.data) {
-					Object.keys(res.data).forEach((d, _) => {
-						const property = properties.find(p => p._id === d);
-						const count = res.data[d];
-
-						chartArr.push({
-							name: property?.name,
-							count: count
-						})
-					})
-				}
-
-				setConversationLineChart(chartArr)
-
-			} catch (err) {
-				console.log(err)
-				return showToast({ message: "Something went wrong, Logs not fetch", type: 'error' })
-			}
-		})()
-	}, [properties])
-
-	// Get Popular Quires
-	useEffect(() => {
-		(async () => {
-			try {
-				const URL = `${import.meta.env.VITE_API_URL}/api/v1/report/get-popular-quires`;
-				const req = await fetch(URL, { headers: { "x-crawler": token } })
-				const res = await req.json();
-				if (req.status !== 200 || res.err) {
-					showToast({ message: res.err, type: 'error' });
-					return;
-				}
-
-				setPopularQuires(res.data)
-
-			} catch (err) {
-				return showToast({ message: "Something went wrong, Logs not fetch", type: 'error' })
-			}
-		})()
-	}, [])
-
-	// Get Recent Webhook Logs
-	useEffect(() => {
-		(async () => {
-			try {
-				const URL = `${import.meta.env.VITE_API_URL}/api/v1/web-hook/get-logs`;
-				const req = await fetch(URL, {
-					headers: {
-						"Content-Type": 'application/json',
-						"x-crawler": token
-					}
-				})
-				const res = await req.json();
-				if (req.status !== 200 || res.err) {
-					showToast({ message: res.err, type: 'error' });
-					return;
-				}
-
-				setWebhookLog(res.data);
-
-			} catch (err) {
-				return showToast({ message: "Something went wrong, Logs not fetch", type: 'error' })
-			}
-		})()
-	}, [])
-
-
-	const webhookDeliveryBarChartDataKey = [...new Set(webhooks.map(hook => hook.webhook_name))];
-	const webhookDeliveryBarChartData = webhooks.length ? properties.map(property => ({
-		name: property.name,
-		counts: Object.fromEntries(webhooks
-			.filter(hook => hook.property_id === property._id)
-			.map(hook => [hook.webhook_name, hook.deliveryCount]))
-	})) : [];
+	const countsByProperty = new Map();
+	const webhookNames = new Set();
+	for (const hook of deliveries?.result?.data || []) {
+		const counts = countsByProperty.get(hook.property_id) || new Map();
+		const name = hook.webhook_name;
+		counts.set(name, (counts.get(name) || 0) + hook.deliveryCount);
+		countsByProperty.set(hook.property_id, counts);
+		webhookNames.add(name);
+	}
+	const webhookDeliveryBarChartData = properties.map(p => ({
+		name: p.name,
+		counts: countsByProperty.get(p._id)
+	}));
 
 	const closeBanner = () => {
-		console.log(dataSourceBanner);
 		localStorage.setItem("add_data_source_banner", "hide");
 		setDataSourceBanner(false);
 	};
@@ -270,7 +132,7 @@ const Dashboard = () => {
 			<Sidebar activeTab={'dashboard'} />
 			<div className="content__body">
 				<Navbar />
-				<main>
+				<main >
 					{/* Create Data Source Banner */}
 					{
 						dataSourceBanner && (
@@ -295,52 +157,54 @@ const Dashboard = () => {
 
 					{/* Report Card Section */}
 					<section className='w-full'>
+						<p className="mb-2 text-xs text-gray-600">
+							{cards?.error ? "Property totals unavailable" : selected ? `Reports for ${selected.name} · All time` : "Loading reports…"}
+						</p>
 						<div className='w-full grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-2'>
 							<DashboardReportCard
 								Icon={AiOutlineGlobal}
-								score={report.activeProperty}
+								score={report?.activeProperty ?? (properties.length || "—")}
 								shade={"blue"}
 								title={"Total Properties"}
-								subtitle={"Active Website"}
+								subtitle={"Across your account"}
 							/>
 							<DashboardReportCard
 								Icon={TbSpiderFilled}
-								score={report.totalCrawl}
+								score={report?.totalCrawl ?? "—"}
 								shade={"green"}
 								title={"Total Crawls"}
-								subtitle={`Last Crawl ${report.lastCrawlTime || 0}`}
+								subtitle={report?.lastCrawlTime ? `Last crawl ${report.lastCrawlTime}` : report?.totalCrawl === 0 ? "No crawls yet" : ""}
 							/>
 							<DashboardReportCard
 								Icon={HiOutlineChatBubbleLeftRight}
-								score={report.conversation}
+								score={report?.conversation ?? "—"}
 								shade={"blue"}
 								title={"Total Conversations"}
-							// subtitle={"18% this week"}
 							/>
 							<DashboardReportCard
 								Icon={BsGraphUpArrow}
-								score={`${report.webhookSuccessRate}%`}
+								score={report?.totalWebhookDelivery ? `${report.webhookSuccessRate}%` : "—"}
 								shade={"teal"}
 								title={"Success Rate"}
-								subtitle={"Across all webhook"}
+								subtitle={report?.totalWebhookDelivery === 0 ? "No deliveries yet" : "Webhook deliveries"}
 							/>
 							<DashboardReportCard
 								Icon={MdOutlineWebhook}
-								score={report.totalWebhookDelivery}
+								score={report?.totalWebhookDelivery ?? "—"}
 								shade={"orange"}
 								title={"Webhook Deliveries"}
-								subtitle={`${report.successDelivery} success / ${report.failDelivery} failed`}
+								subtitle={report ? `${report.successDelivery} success / ${report.failDelivery} failed` : ""}
 							/>
 						</div>
 					</section>
 
 					{/* `Conversation Chart` & `Trafic Source` & `Popular Queries` */}
 					<section className='w-full'>
-						<div className='w-[full] flex flex-col md:flex-row items-stretch gap-3'>
-							<div className="content__card flex-2 min-h-62.5">
+						<div className='w-full flex flex-col md:flex-row items-stretch gap-3'>
+							<div className="content__card dashboard__report__card flex-2 min-h-62.5">
 								<h1 className='font-semibold mb-5'>Conversations by Property</h1>
 								{
-									conversationLineChart.length > 0 ? (
+									conversations?.result && conversationLineChart.some(row => row.count > 0) ? (
 										<LineChart
 											style={{
 												width: '100%',
@@ -361,7 +225,7 @@ const Dashboard = () => {
 										>
 											<CartesianGrid strokeDasharray="3 3" />
 											<XAxis dataKey="name" stroke="var(--color-text-3)" />
-											<YAxis width="auto" stroke="var(--color-text-3)" />
+											<YAxis allowDecimals={false} width="auto" stroke="var(--color-text-3)" />
 											<Tooltip
 												cursor={{
 													stroke: 'var(--color-border-2)',
@@ -386,25 +250,25 @@ const Dashboard = () => {
 										<div className='h-full w-full flex flex-col items-center justify-center text-gray-500 gap-1 -mt-10'>
 											<PiChartLine size={30} />
 											<p className='text-xs'>
-												There isn’t enough conversation data to compare properties yet.
+												{!conversations ? "Loading conversations…" : conversations.error ? "Conversations unavailable" : "No conversations yet."}
 											</p>
 										</div>
 									)
 								}
 							</div>
-							<div className="content__card flex-1">
-								<h1 className='font-semibold mb-5'>Popular Quries</h1>
-
+							<div className="content__card flex-1 min-w-0">
+								<h1 className='font-semibold mb-5'>Popular Queries</h1>
+								{queries?.result?.grouping === "exact" && <p className="mb-2 text-xs text-gray-500">Grouped by matching text</p>}
 								<div className='w-full flex flex-col gap-2 text-xs overflow-y-auto max-h-50'>
 									{
-										popularQuires.map((pq, i) => {
+										popularQueries.map((pq, i) => {
 											return (
-												<div className='w-full flex items-center gap-4'>
-													<div className='min-w-7.5 h-7.5 rounded-md bg-gray-100 grid place-items-center'>
+												<div key={pq.question} className='w-full flex items-center gap-4'>
+													<div className='min-w-7.5 h-7.5 rounded-md bg-[#2B7FFF] text-white border border-blue-800 grid place-items-center'>
 														{i + 1}
 													</div>
-													<p className='w-full border-b pb-2 max-w-150 truncate'>{pq.question}</p>
-													<div className='w-7.5 h-7.5 '>
+													<p title={pq.question} className='flex-1 min-w-0 border-b pb-2 truncate'>{pq.question}</p>
+													<div className='shrink-0 font-medium'>
 														{pq.count}
 													</div>
 												</div>
@@ -413,10 +277,10 @@ const Dashboard = () => {
 									}
 								</div>
 								{
-									popularQuires.length === 0 && (
+									popularQueries.length === 0 && (
 										<div className='h-full w-full flex flex-col items-center justify-center text-gray-500 gap-1 -mt-10'>
 											<TbMessageReport size={30} />
-											<p className='text-xs'>Query processing has not started yet.</p>
+											<p className='text-xs'>{!queries ? "Loading queries…" : queries.error ? "Queries unavailable" : "No queries yet."}</p>
 										</div>
 									)
 								}
@@ -424,45 +288,31 @@ const Dashboard = () => {
 						</div>
 					</section>
 
-					{/* `Crawl Status` & `Webhook Delivery overview` & `Recent webhook activity` */}
+					{/* Crawl status and webhook reports */}
 					<section className='w-full'>
-						<div className='w-[full] flex flex-col md:flex-row items-stretch gap-3'>
+						<div className='w-full flex flex-col md:flex-row items-stretch gap-3'>
 							<div className="content__card">
 								<h1 className='font-semibold mb-5'>Crawl Status</h1>
 								<div className='max-h-62.5 overflow-y-auto'>
-									{
-										properties?.map((p, _) => {
-											return (
-												<div className='w-full flex items-start gap-4 mt-3'>
-													<div className={`bg-blue-100 w-8.5 h-7.5 rounded p-1 grid place-items-center`}>
-														<AiOutlineGlobal
-															className={`text-blue-600`}
-															size={21}
-														/>
-													</div>
-													<div className='w-full flex items-center justify-between'>
-														<div>
-															<p className='text-xs font-semibold'>{p.name}</p>
-															{
-																(() => {
-																	if (['crawled', 'failed'].includes(p.is_crawled)) {
-																		const lastCrawl = propertiesLastCrawlLog.find(l => l._id === p._id);
-																		const lastCrawlDate = moment(
-																			lastCrawl?.lastCrawl.createdAt
-																		).format('DD MMM YYYY hh:mm A');
-																		const txt = p.is_crawled === 'crawled' ? 'Complete' : "Failed";
-
-																		return <p className='text-[11px] text-gray-500'>{txt} on {lastCrawlDate}</p>
-																	}
-																})()
-															}
-														</div>
-														<span className='badge badge-green capitalize'>{p.is_crawled}</span>
-													</div>
+									{properties.map(p => {
+										const last = p.last_crawl?.lastCrawl;
+										const status = last?.crawl_status;
+										const badge = status === 'crawled' ? 'badge-green' : status === 'failed' ? 'badge-red' : 'badge-yellow';
+										return (
+											<div key={p._id} className='w-full flex items-start gap-4 mt-3'>
+												<div className='bg-blue-100 w-8.5 h-7.5 rounded p-1 grid place-items-center'>
+													<AiOutlineGlobal className='text-blue-600' size={21} />
 												</div>
-											)
-										})
-									}
+												<div className='flex-1 min-w-0'>
+													<p className='text-xs font-semibold truncate' title={p.name}>{p.name}</p>
+													{last?.createdAt && (
+														<p className='text-[11px] text-gray-500'>{moment(last.createdAt).format('DD MMM YYYY hh:mm A')}</p>
+													)}
+												</div>
+												<span className={`badge ${badge} capitalize`}>{status || "No crawls yet"}</span>
+											</div>
+										)
+									})}
 								</div>
 							</div>
 
@@ -471,7 +321,7 @@ const Dashboard = () => {
 									Webhook Delivery Overview
 								</h1>
 								{
-									webhookDeliveryBarChartData.length > 0 ? (
+									webhookNames.size > 0 && webhookDeliveryBarChartData.length > 0 ? (
 										<BarChart
 											style={{
 												width: '100%',
@@ -491,20 +341,18 @@ const Dashboard = () => {
 										>
 											<CartesianGrid strokeDasharray="3 3" />
 											<XAxis dataKey="name" />
-											<YAxis width="auto" />
-											<Tooltip />
-											{/* <Legend /> */}
+											<YAxis allowDecimals={false} width="auto" />
+											<Tooltip filterNull />
+											<Legend />
 											{
-												webhookDeliveryBarChartDataKey.map(k => {
+												[...webhookNames].sort().map((k, index) => {
 													return <Bar
 														key={k}
 														name={k}
-														dataKey={row => row.counts[k]}
-														fill="#0088FE"
-														barSize={5}
-														style={{ maxWidth: '4px' }}
-														activeBar={{ fill: 'pink', stroke: 'blue' }}
-														radius={[10, 10, 0, 0]}
+														dataKey={row => row.counts?.get(k)}
+														fill={chartColors[index % chartColors.length]}
+														maxBarSize={28}
+														stackId="deliveries"
 													/>
 												})
 											}
@@ -513,7 +361,7 @@ const Dashboard = () => {
 										<div className='h-full w-full flex flex-col items-center justify-center text-gray-500 gap-1 -mt-10'>
 											<FaChartBar size={30} />
 											<p className='text-xs'>
-												No webhook delivery data available yet.
+												{!deliveries ? "Loading deliveries…" : deliveries.error ? "Deliveries unavailable" : "No webhook deliveries yet."}
 											</p>
 										</div>
 									)
@@ -523,9 +371,9 @@ const Dashboard = () => {
 								<h1 className='font-semibold mb-5'>
 									Recent Webhook Activity
 								</h1>
-								<div className='w-full overflow-y-auto'>
+								<div className='w-full max-h-62.5 overflow-y-auto'>
 									{
-										webhookLog.length > 0 && webhookLog.map((w, _) => {
+										webhookLog.map(w => {
 											return (
 												<div className='w-full flex items-start justify-between mt-2' key={w._id}>
 													<div className='w-full flex items-start gap-4'>
@@ -549,8 +397,8 @@ const Dashboard = () => {
 															</p>
 														</div>
 													</div>
-													<p className='text-xs w-20'>
-														{moment(w.createdAt).format('hh:mm A')}
+													<p className='text-xs text-right shrink-0'>
+														{w.createdAt ? moment(w.createdAt).format('DD MMM YYYY, hh:mm A') : "—"}
 													</p>
 												</div>
 											)
@@ -561,7 +409,7 @@ const Dashboard = () => {
 									webhookLog.length === 0 && (
 										<div className='w-full h-full flex flex-col items-center justify-center gap-2 text-gray-400 -mt-10'>
 											<TbWebhookOff size={30} />
-											<p className='text-xs'>No webhook activity yet</p>
+											<p className='text-xs'>{!activity ? "Loading activity…" : activity.error ? "Activity unavailable" : "No webhook activity yet"}</p>
 										</div>
 									)
 								}

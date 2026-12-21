@@ -1,4 +1,4 @@
-import React from 'react'
+import React from 'react';
 
 const shades = {
     blue: {
@@ -18,10 +18,10 @@ const shades = {
         iconBg: 'bg-orange-100'
     }
 }
-const DashboardReportCard = ({ shade, title, subtitle, score, Icon }) => {
 
+const DashboardReportCard = ({ shade, title, subtitle, score, Icon }) => {
     return (
-        <div className='flex items-center bg-white border rounded-md p-3 gap-5'>
+        <div className='flex items-center border rounded-md p-3 gap-5 dashboard__num__card'>
             <div className={`${shades[shade].iconBg} w-11.25 h-11.25 rounded-md p-1 grid place-items-center`}>
                 <Icon
                     className={`${shades[shade].iconColor}`}

@@ -8,7 +8,7 @@ import useToast from '../hooks/useToast';
 import Toast from './Toast';
 import Cookies from 'js-cookie';
 import gemini from '../assets/img/gemini.svg';
-import ReactMarkdown from "react-markdown";
+import BotMarkdown from "./BotMarkdown";
 import { useSelector } from 'react-redux';
 import DynamicForm from './DynamicForm';
 import DynamicInfoTable from './DynamicInfoTable';
@@ -872,14 +872,11 @@ const Chat = () => {
                                                     (chats.length - 1 === index && loading) ? (
                                                         <img src={gemini} className='h-12.5' />
                                                     ) : (
-                                                        // <SiGooglegemini className='gemini__icon' size={20} />
                                                         null
                                                     )
                                                 }
-                                                <div style={systemChatContent}>
-                                                    <ReactMarkdown>
-                                                        {c.chat}
-                                                    </ReactMarkdown>
+                                                <div style={systemChatContent} className="min-w-0">
+                                                    <BotMarkdown>{c.chat}</BotMarkdown>
                                                 </div>
                                             </div>
                                         ) : c.type === "notice" ? (

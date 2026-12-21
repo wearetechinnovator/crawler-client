@@ -66,6 +66,7 @@ const ConsoleStreamView = () => {
 	const startCrawl = useEffectEvent(() => {
 		if (!state.watching) crawl();
 	});
+	
 	const started = useRef(null);
 	useEffect(() => {
 		if (!sourceId || !currentPropertyId || !token) {

@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import Chat from './Chat';
 import Cookies from 'js-cookie';
 import { ImEmbed } from "react-icons/im";
 import { MdOutlineSupportAgent, MdSpaceDashboard } from "react-icons/md";
@@ -8,7 +7,6 @@ import { TbWorld } from "react-icons/tb";
 import { LuLink } from "react-icons/lu";
 import { HiOutlineChatBubbleLeftRight } from "react-icons/hi2";
 import { BsDatabaseUp } from "react-icons/bs";
-import { BRAND_NAME } from '@/helper/constants';
 import { FaSignOutAlt } from 'react-icons/fa';
 
 
@@ -51,7 +49,7 @@ const Sidebar = ({ activeTab }) => {
 
 	return (
 		<aside className={`bg-[#0B1C30] border-r border-outline-variant
-			flex flex-col shrink-0 transition-all duration-300 ease-in-out ${isCollapsed ? 'w-16' : 'w-45'
+			flex flex-col shrink-0 transition-all duration-300 ease-in-out ${isCollapsed ? 'w-16' : 'w-50'
 			}`}>
 			{/* Sidebar Header */}
 			{isCollapsed ? (
@@ -125,11 +123,6 @@ const Sidebar = ({ activeTab }) => {
 					</button>
 				</div>
 			)}
-
-			{/* ================== */}
-			{/* ChaBox */}
-			{/* =================== */}
-			{/* <Chat /> */}
 		</aside>
 	);
 };

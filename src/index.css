@@ -563,12 +563,12 @@ main::-webkit-scrollbar-thumb {
 
 .chat__icon .icon.active {
   transform: rotate(20deg);
-  background-color: rgb(13, 13, 102);
+  /* background-color: rgb(13, 13, 102); */
   color: white;
 }
 
 .chat__icon.active {
-  background-color: rgb(13, 13, 102);
+  /* background-color: rgb(13, 13, 102); */
   color: white;
 }
 

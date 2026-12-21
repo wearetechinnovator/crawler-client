@@ -1,7 +1,6 @@
 import { useSelector } from 'react-redux';
 import { useState } from 'react'
 import { motion } from "motion/react";
-
 import { AiOutlineGlobal } from "react-icons/ai";
 import { TfiPencilAlt } from "react-icons/tfi";
 import { BsFiletypePdf } from "react-icons/bs";
@@ -13,19 +12,18 @@ import { IoShieldCheckmarkOutline } from "react-icons/io5";
 import { FaRegSave } from "react-icons/fa";
 import { MdOutlineWatchLater } from "react-icons/md";
 import { PiMicrosoftExcelLogoFill } from "react-icons/pi";
-
-
-
 import useToast from '@/hooks/useToast';
 import Toast from './Toast';
 import Cookies from 'js-cookie';
-import { isValidUrl } from '@/helper/validators';
+import { isNumber, isValidUrl } from '@/helper/validators';
 import { addKnowledge } from '@/api/knowledgebase';
 import Loader from './Loading';
 import { VERIFICATION_FILE } from '@/helper/constants';
 import { checkVerification } from '@/api/property';
 
 
+
+const initialWebsiteData = { verify: false, name: '', max_page: '500' };
 
 const KnowledgeDialog = ({ open, setOpen, getData }) => {
     const token = Cookies.get('crawlid');
@@ -38,7 +36,7 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
     const [manualContent, setManualContent] = useState('');
 
     // veriry: When user click on verify button then open verify options;
-    const [websiteData, setWebsiteData] = useState({ verify: false, name: '' });
+    const [websiteData, setWebsiteData] = useState(initialWebsiteData);
     // Newly created webiste data store here;
     const [website, setWebsite] = useState(null);
     //'waiting', 'success', 'failed'
@@ -161,6 +159,11 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
             showToast({ message: 'Please enter a valid URL (e.g. https://example.com)', type: 'error' });
             return;
         }
+        const maxPages = Number(websiteData.max_page);
+        if (!isNumber(websiteData.max_page) || !Number.isSafeInteger(maxPages) || maxPages < 1) {
+            showToast({ message: 'Max pages must be a whole number of at least 1.', type: 'error' });
+            return;
+        }
 
         try {
             setLoading(true);
@@ -168,6 +171,7 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
                 propertyId,
                 type: uploadKnowledge,
                 name: websiteData.name,
+                max_page: maxPages
             });
 
             if (status !== 201) {
@@ -212,14 +216,13 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
         setFileData({ data: '', filename: '' });
         setManualContent('');
         setWebsite(null);
-        setWebsiteData({ verify: false, name: '' });
+        setWebsiteData(initialWebsiteData);
         setVerificationState(null);
         setShowVerificationDownloadSection(true);
 
         if (!back) setOpen(false);
         setUploadKnowledge(null);
     }
-
 
 
 
@@ -323,15 +326,24 @@ const KnowledgeDialog = ({ open, setOpen, getData }) => {
                                 {
                                     websiteData.verify === false ? (
                                         <>
-                                            <div className='mt-6 flex flex-col items-center justify-center'>
-                                                <input type="text"
-                                                    placeholder='Enter URL here'
-                                                    className='border rounded w-full outline-none p-2 focus:border-blue-400 text-sm'
-                                                    value={websiteData.name}
-                                                    onChange={(e) => {
-                                                        setWebsiteData({ ...websiteData, name: e.target.value })
-                                                    }}
-                                                />
+                                            <div className='mt-6 flex flex-col gap-3 sm:flex-row text-sm'>
+                                                <label className='flex min-w-0 flex-1 flex-col gap-1'>
+                                                    Website URL
+                                                    <input type="text"
+                                                        placeholder='Enter URL here'
+                                                        className='border rounded w-full outline-none p-2 focus:border-blue-400'
+                                                        value={websiteData.name}
+                                                        onChange={e => setWebsiteData({ ...websiteData, name: e.target.value })}
+                                                    />
+                                                </label>
+                                                <label className='flex flex-col gap-1 sm:w-35'>
+                                                    Max pages
+                                                    <input type="number" min="1" step="1" required
+                                                        className='border rounded w-full outline-none p-2 focus:border-blue-400'
+                                                        value={websiteData.max_page}
+                                                        onChange={e => setWebsiteData({ ...websiteData, max_page: e.target.value })}
+                                                    />
+                                                </label>
                                             </div>
                                             <button
                                                 onClick={saveWebsite}

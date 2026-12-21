@@ -268,7 +268,7 @@ const Dashboard = () => {
 														{i + 1}
 													</div>
 													<p title={pq.question} className='flex-1 min-w-0 border-b pb-2 truncate'>{pq.question}</p>
-													<div className='shrink-0 font-medium'>
+													<div className='shrink-0 font-medium mr-5'>
 														{pq.count}
 													</div>
 												</div>

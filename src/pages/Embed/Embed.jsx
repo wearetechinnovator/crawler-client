@@ -84,11 +84,7 @@ const TABS = [
     //     icon: HiSpeakerWave
     // }
 ]
-const bar = [10, 13, 6, 19, 10, 3, 25, 11, 27, 15, 10, 13, 6, 19, 10, 3, 25, 11, 27, 15,
-    10, 13, 6, 19, 10, 3, 25, 11, 27, 15, 10, 13, 6, 19, 10, 3, 25, 11, 27, 15,
-    25, 11, 27, 15, 10, 13, 10, 13, 6, 19, 10, 3, 25, 11, 27, 15, 10, 13, 6, 19, 10,
-    6, 19, 10, 27, 15, 10
-]
+
 const Embed = () => {
     const token = Cookies.get("crawlid");
     const { toast, showToast, hideToast } = useToast();
@@ -101,7 +97,7 @@ const Embed = () => {
         (p) => p._id.toString() === String(propertyId)
     ));
     const jsSnippet = `<script src="${import.meta.env.VITE_WIDGET_DOMAIN}/widget.js" data-key="${publicKey}"></script>`;
-    const [activeTab, setActiveTab] = useState('launcher');
+    const [activeTab, setActiveTab] = useState('general');
 
 
     const [widgetSettings, setWidgetSettings] = useState({
@@ -109,7 +105,7 @@ const Embed = () => {
         launcher_button_offset: [20, 20], launcher_button_size: '', launcher_button_shadow: true,
         launcher_icon_color: '', launcher_border_radius: 10,
 
-        initial_message: "Hello, i'm Quanto Bot", suggested_questions: [],
+        initial_message: "Hello, i'm Echo", suggested_questions: [],
 
         message_font_size: null, message_font_family: '', message_line_height: '',
         place_holder_text: 'Ask a question', send_button_icon: '', input_area_bg: '', header_logo: '',
@@ -835,7 +831,7 @@ const Embed = () => {
                                                                 </button>
                                                             </div>
                                                         </div>
-                                                        <p className='text-[10px] text-gray-400'>
+                                                        <p className='text-[9px] text-gray-500'>
                                                             Recommended Size: 52x52px (PNG, JPG)
                                                         </p>
 
@@ -935,7 +931,7 @@ const Embed = () => {
                                                             </div>
                                                         </div>
 
-                                                        <div className='w-full mt-8'>
+                                                        <div className='w-full mt-4'>
                                                             <p className='embed__intput__label'>Header Text Background</p>
                                                             <div className='border rounded px-1 mt-1 flex items-center text-xs gap-4'>
                                                                 <input
@@ -1033,7 +1029,7 @@ const Embed = () => {
                                                         </div>
                                                     </div>
                                                     <div className='w-full'>
-                                                        <p className='embed__intput__label'>Bot Text Color</p>
+                                                        <p className='embed__intput__label'>Bot Bubble Text Color</p>
                                                         <div className='border rounded px-1 mt-1 flex items-center text-xs gap-4'>
                                                             <input
                                                                 type="color"

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { ArrowLeft, Bot, Check, CircleCheck, Inbox, MessagesSquare, Send, UserRound } from "lucide-react";
 import WaitingQueue from "@/components/agent/WaitingQueue";
+import BotMarkdown from "@/components/BotMarkdown";
 import { elapsed, time, visitor } from "@/components/agent/format";
 
 function Thread({ active, now, busy, perform, showQueue, connected }) {
@@ -58,7 +59,9 @@ function Thread({ active, now, busy, perform, showQueue, connected }) {
                         {!mine && <span className="desk-avatar">{bot ? <Bot size={17} /> : <UserRound size={16} />}</span>}
                         <div>
                             <small>{mine ? "You" : bot ? "AI assistant" : "Visitor"} <time>{time(m.createdAt, new Date(m.createdAt).toDateString() !== new Date(now).toDateString())}</time></small>
-                            <p>{m.content}</p>
+                            {bot ? (
+                                <div className="desk-bot-reply"><BotMarkdown>{m.content}</BotMarkdown></div>
+                            ) : <p>{m.content}</p>}
                         </div>
                     </div>
                 </div>;

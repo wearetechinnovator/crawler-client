@@ -643,7 +643,7 @@ const ChatPreview = ({ settings }) => {
                                 <div style={chatFooterCls}>
                                     <div
                                         style={{ backgroundColor: inputBg }}
-                                        className='w-full flex items-center justify-between border rounded-xl p-2 border-gray-200 focus-within:border-blue-500'>
+                                        className='chat__composer w-full flex items-center justify-between rounded-xl p-2'>
                                         <input type="text"
                                             placeholder={settings?.place_holder_text ? settings?.place_holder_text : 'Ask a question...'}
                                             className='border-none outline-none text-xs w-[90%]'

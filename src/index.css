@@ -472,7 +472,7 @@
 }
 
 .content__card {
-  @apply w-full bg-white rounded-lg mt-3 p-4 border border-gray-200;
+  @apply w-full bg-white rounded-lg mt-3 p-4 border border-blue-200;
   box-shadow: 0px 1px 4px rgb(223, 222, 222);
 }
 
@@ -1338,6 +1338,14 @@ progress::-webkit-progress-value {
   padding: 12px 14px 7px;
 }
 
+.chat__composer {
+  border: 1px solid #b8c6dc;
+}
+
+.chat__composer:focus-within {
+  border-color: #295ae8;
+}
+
 .support-chat .chat__poweredby {
   color: #717f92;
   font: 10px system-ui, sans-serif;
@@ -1417,7 +1425,7 @@ progress::-webkit-progress-value {
   backdrop-filter: blur(10px);
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(211, 211, 211, 0.637);
+  border: 1px solid rgba(157, 182, 252, 0.37);
 }
 
 .dashboard__num__card::before {

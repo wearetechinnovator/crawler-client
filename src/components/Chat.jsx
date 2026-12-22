@@ -255,24 +255,6 @@ const Chat = () => {
     }
 
 
-    // SetFull Screen;
-    useEffect(() => {
-        if (fullScreen) {
-            setChatMainCls({
-                ...chatMainCls,
-                width: "70%",
-                height: "520px",
-            })
-        } else {
-            setChatMainCls({
-                ...chatMainCls,
-                width: "380px",
-                height: "450px",
-            })
-        }
-    }, [fullScreen]);
-
-
     // Get Settings;
     useEffect(() => {
         if (!propertyId) return;
@@ -760,7 +742,7 @@ const Chat = () => {
                         initial={animateData.initial}
                         animate={animateData.animate}
                         transition={animateData.transition}
-                        style={chatMainCls}
+                        style={fullScreen ? { ...chatMainCls, width: "70%", height: "520px" } : chatMainCls}
                     >
                         {/* Chat Header */}
                         <div style={chatHeaderCls}>
@@ -839,12 +821,10 @@ const Chat = () => {
                                 {
                                     <button
                                         className='text-white cursor-pointer p-2'
-                                        onClick={() => setFullScreen(!fullScreen)}
+                                        aria-label={fullScreen ? 'Restore chat' : 'Maximize chat'}
+                                        onClick={() => setFullScreen(prev => !prev)}
                                     >
-                                        {
-                                            fullScreen ? <LuMaximize2 /> :
-                                                <MdOutlineCloseFullscreen />
-                                        }
+                                        {fullScreen ? <MdOutlineCloseFullscreen /> : <LuMaximize2 />}
                                     </button>
                                 }
 
@@ -939,7 +919,7 @@ const Chat = () => {
                             {live.error && <div role="alert" className="support-error">{live.error}</div>}
                             <div
                                 style={{ backgroundColor: inputBg }}
-                                className='w-full flex items-center justify-between border rounded-xl p-2 border-gray-200 focus-within:border-blue-500'>
+                                className='chat__composer w-full flex items-center justify-between rounded-xl p-2'>
                                 <input type="text"
                                     disabled={live.waiting} maxLength={5000} aria-label="Message"
                                     placeholder={live.waiting ? live.label : live.active ? 'Message the agent...' : settings?.place_holder_text || 'Ask a question...'}

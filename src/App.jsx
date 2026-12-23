@@ -18,13 +18,16 @@ const Conversation = React.lazy(() => import("./pages/Conversation/Conversation"
 const DataSource = React.lazy(() => import("./pages/DataSource/DataSource"));
 const NotFound = React.lazy(() => import("./pages/Notfound"));
 const Agent = React.lazy(() => import("./pages/Agents/Agent"));
+const ForgotPassword = React.lazy(() => import("./pages/Auth/ForgotPassword"));
+const VerifyOtp = React.lazy(() => import("./pages/Auth/Otp"));
+const ChangePassword = React.lazy(() => import("./pages/Auth/ChangePassword"));
 
 // Agent Pages;
 const AgentDashboard = React.lazy(() => import("./pages/Agents/Dashboard/Dashboard"));
 const AgentLogin = React.lazy(() => import("./pages/Agents/Auth/Login"));
 const AgentProfile = React.lazy(() => import("./pages/Agents/Auth/Profile"));
 const Workspace = React.lazy(() => import("./components/agent/Workspace"));
-const AgentChat = React.lazy(()=>import("./pages/Agents/Chat/AgentChat"));
+const AgentChat = React.lazy(() => import("./pages/Agents/Chat/AgentChat"));
 
 
 function App() {
@@ -41,6 +44,9 @@ function App() {
 					<Route path="/" element={<SignIn />} />
 					<Route path="/signin" element={<SignIn />} />
 					<Route path="/signup" element={<SignUp />} />
+					<Route path="/forgot-password" element={<ForgotPassword />} />
+					<Route path="/verify-otp" element={<VerifyOtp />} />
+					<Route path="/change-password" element={<ChangePassword />} />
 				</Route>
 
 				<Route element={<ProtectedRoute />}>
@@ -62,12 +68,12 @@ function App() {
 					<Route path="/agents" element={<Agent />} />
 				</Route>
 
-                {/* <Route path="/agent/login" element={<AgentLogin />} /> */}
-                <Route path="/agent" element={<Workspace />}>
-                    <Route index element={<AgentDashboard />} />
-                    <Route path="profile" element={<AgentProfile />} />
-                    <Route path="chat" element={<AgentChat />} />
-                </Route>
+				{/* <Route path="/agent/login" element={<AgentLogin />} /> */}
+				<Route path="/agent" element={<Workspace />}>
+					<Route index element={<AgentDashboard />} />
+					<Route path="profile" element={<AgentProfile />} />
+					<Route path="chat" element={<AgentChat />} />
+				</Route>
 
 				<Route path="*" element={<NotFound />} />
 			</Routes>

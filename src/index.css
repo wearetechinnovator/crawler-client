@@ -509,6 +509,20 @@ main::-webkit-scrollbar-thumb {
   @apply flex items-center gap-4 px-6 shrink-0;
 }
 
+@media (width < 40rem) {
+  .create-property .navbar {
+    @apply px-2 gap-2;
+  }
+
+  .create-property .nav__actions {
+    @apply px-0;
+  }
+
+  .create-property .nav__actions p {
+    @apply max-w-16 truncate;
+  }
+}
+
 .theme__btn {
   @apply text-on-surface-variant hover:text-on-surface p-1.5 rounded-lg hover:bg-surface-container-high/60 transition-all cursor-pointer flex items-center justify-center border border-outline-variant/35 bg-surface-container/50 shadow-sm;
 }
@@ -1113,18 +1127,19 @@ progress::-webkit-progress-value {
 .export {
   min-width: 80px;
   border-radius: 3px;
-  border: 1px solid rgb(230, 230, 230);
+  border: 1px solid rgb(123, 167, 248);
   padding: 5px;
   cursor: pointer;
 
   &:hover {
-    background-color: rgb(224, 224, 224);
+    background-color: rgb(123, 167, 248);
+    color:white;
   }
 }
 
 .add__know__card {
   @apply border border-gray-300 hover:border-gray-400 p-4 rounded-md cursor-pointer;
-  @apply hover:bg-gray-100
+  @apply hover:bg-gray-100;
 }
 
 

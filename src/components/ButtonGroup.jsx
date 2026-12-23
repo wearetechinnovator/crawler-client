@@ -9,11 +9,9 @@ import React, { useEffect, useState } from 'react'
 const ButtonGroup = ({ className, data = [], onChange, value }) => {
     const [selected, setSelected] = useState("");
 
-
     useEffect(() => {
         setSelected(value)
     }, [value])
-
 
 
     if(data.length <1) return;

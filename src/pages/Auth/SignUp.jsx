@@ -1,18 +1,22 @@
 import React, { useState } from 'react';
 import Toast from '../../components/Toast';
 import useToast from '../../hooks/useToast';
-import { isNumber } from '../../helper/validators';
+import { isNumber, isValidEmail } from '../../helper/validators';
 import { Link, useNavigate } from 'react-router-dom';
 import Loader from '../../components/Loading';
 import { signUp } from '@/api/auth';
 import { BRAND_NAME } from '@/helper/constants';
+import { MdMail, MdMailOutline } from 'react-icons/md';
+import { BsPerson } from 'react-icons/bs';
+import { BiLock, BiPhone } from 'react-icons/bi';
+import { LuEye, LuEyeClosed } from 'react-icons/lu';
 
 
 
 const SignUp = () => {
 	const navigate = useNavigate();
 	const [data, setData] = useState({
-		name: '', phone: '', password: '', confirm_password: ''
+		name: '', phone: '', password: '', confirm_password: '', email: ''
 	})
 	const [showPassword, setShowPassword] = useState(false);
 	const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -29,7 +33,8 @@ const SignUp = () => {
 			{ field: data.name, err: "FullName can't be blank." },
 			{ field: data.phone, err: "Phone Number can't be blank." },
 			{ field: data.password, err: "Password can't be blank." },
-			{ field: data.confirm_password, err: "Please confirm your password." }
+			{ field: data.confirm_password, err: "Please confirm your password." },
+			{ field: data.email, err: "Email can't be blank." }
 		]
 
 		for (let f of validate) {
@@ -49,6 +54,10 @@ const SignUp = () => {
 		}
 		if (data.password !== data.confirm_password) {
 			showToast({ message: 'Passwords do not match', type: 'error' });
+			return;
+		}
+		if (!isValidEmail(data.email)) {
+			showToast({ message: 'Invalid email.', type: 'error' });
 			return;
 		}
 
@@ -110,27 +119,52 @@ const SignUp = () => {
 
 				{/* Card Block */}
 				<div className="w-full bg-surface-container border border-outline-variant rounded-xl shadow-2xl relative overflow-hidden">
+					<h1 className='text-center mt-2 text-2xl font-bold'>Sign Up</h1>
 					<form onSubmit={handleSubmit} className="p-8 flex flex-col gap-4">
 						{/* Full Name Field */}
 						<div className="flex flex-col gap-1">
-							<label className="text-[11px] font-semibold text-on-surface uppercase tracking-wider font-mono">Full Name</label>
+							<label className="text-[11px] font-semibold text-on-surface uppercase tracking-wider font-mono">
+								Full Name
+							</label>
 							<div className="relative">
-								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]">person</span>
+								<BsPerson className="absolute left-3 top-1/2 -translate-y-1/2 text-[18px]" />
 								<input
 									type="text"
 									placeholder="Ada Lovelace"
 									value={data.name}
 									onChange={(e) => setData({ ...data, name: e.target.value })}
-									className="w-full pl-10 pr-4 py-2 bg-surface border border-outline-variant rounded focus:outline-none focus:border-secondary text-sm font-mono text-on-surface transition-colors"
+									className="w-full pl-10 pr-4 py-2 bg-surface border border-outline-variant
+									rounded focus:outline-none focus:border-secondary text-sm font-mono
+									text-on-surface transition-colors"
+								/>
+							</div>
+						</div>
+
+						<div className="flex flex-col gap-1">
+							<label className="text-[11px] font-semibold text-on-surface uppercase tracking-wider font-mono">
+								Email
+							</label>
+							<div className="relative">
+								<MdMailOutline className="absolute left-3 top-1/2 -translate-y-1/2 text-[18px]" />
+								<input
+									type="email"
+									placeholder="email@domain.com"
+									value={data.email}
+									onChange={(e) => setData({ ...data, email: e.target.value })}
+									className="w-full pl-10 pr-4 py-2 bg-surface border border-outline-variant 
+									rounded focus:outline-none focus:border-secondary text-sm font-mono 
+									text-on-surface transition-colors"
 								/>
 							</div>
 						</div>
 
 						{/* Phone Number Field */}
 						<div className="flex flex-col gap-1">
-							<label className="text-[11px] font-semibold text-on-surface uppercase tracking-wider font-mono">Phone Number</label>
+							<label className="text-[11px] font-semibold text-on-surface uppercase tracking-wider font-mono">
+								Phone Number
+							</label>
 							<div className="relative">
-								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]  ">phone</span>
+								<BiPhone className="absolute left-3 top-1/2 -translate-y-1/2 text-[18px]"/>
 								<input
 									type="text"
 									placeholder="Number"
@@ -144,7 +178,9 @@ const SignUp = () => {
 										if (val.length > 10 || !isNumber(val)) return;
 										setData({ ...data, phone: val });
 									}}
-									className="w-full pl-10 pr-4 py-2 bg-surface border border-outline-variant rounded focus:outline-none focus:border-secondary text-sm font-mono text-on-surface transition-colors"
+									className="w-full pl-10 pr-4 py-2 bg-surface border border-outline-variant
+									rounded focus:outline-none focus:border-secondary text-sm font-mono 
+									text-on-surface transition-colors"
 								/>
 							</div>
 						</div>
@@ -153,21 +189,24 @@ const SignUp = () => {
 						<div className="flex flex-col gap-1">
 							<label className="text-[11px] font-semibold text-on-surface uppercase tracking-wider font-mono">Password</label>
 							<div className="relative">
-								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]  ">lock</span>
+								<BiLock className='absolute left-3 top-1/2 -translate-y-1/2 text-[18px]'/>
 								<input
 									type={showPassword ? "text" : "password"}
 									placeholder="••••••••"
 									value={data.password}
 									onChange={(e) => setData({ ...data, password: e.target.value })}
-									className="w-full pl-10 pr-10 py-2 bg-surface border border-outline-variant rounded focus:outline-none focus:border-secondary text-sm font-mono text-on-surface transition-colors"
+									className="w-full pl-10 pr-10 py-2 bg-surface border border-outline-variant
+									 rounded focus:outline-none focus:border-secondary text-sm font-mono 
+									 text-on-surface transition-colors"
 								/>
 								<button
 									type="button"
 									onClick={() => setShowPassword(!showPassword)}
-									className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface cursor-pointer flex items-center justify-center"
+									className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant
+									hover:text-on-surface cursor-pointer flex items-center justify-center"
 								>
-									<span className="material-symbols-outlined text-[18px]  ">
-										{showPassword ? 'visibility_off' : 'visibility'}
+									<span className="text-[18px]">
+										{showConfirmPassword ? <LuEyeClosed/> : <LuEye/>}
 									</span>
 								</button>
 							</div>
@@ -177,7 +216,7 @@ const SignUp = () => {
 						<div className="flex flex-col gap-1">
 							<label className="text-[11px] font-semibold text-on-surface uppercase tracking-wider font-mono">Confirm Password</label>
 							<div className="relative">
-								<span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant text-[18px]  ">lock</span>
+								<BiLock className='absolute left-3 top-1/2 -translate-y-1/2 text-[18px]'/>
 								<input
 									type={showConfirmPassword ? "text" : "password"}
 									placeholder="••••••••"
@@ -190,8 +229,8 @@ const SignUp = () => {
 									onClick={() => setShowConfirmPassword(!showConfirmPassword)}
 									className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface cursor-pointer flex items-center justify-center"
 								>
-									<span className="material-symbols-outlined text-[18px]  ">
-										{showConfirmPassword ? 'visibility_off' : 'visibility'}
+									<span className="text-[18px]">
+										{showConfirmPassword ? <LuEyeClosed/> : <LuEye/>}
 									</span>
 								</button>
 							</div>

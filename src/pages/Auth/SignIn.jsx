@@ -1,13 +1,12 @@
 import { useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import {
 	ArrowRight, Eye, EyeOff, Headset, LockKeyhole,
-	Mail, Phone, ShieldCheck,
+	Mail, ShieldCheck,
 } from 'lucide-react';
 import Loader from '@/components/Loading';
 import Toast from '@/components/Toast';
 import { BRAND_NAME } from '@/helper/constants';
-import { isNumber } from '@/helper/validators';
 import useSignIn from '@/hooks/useSignIn';
 import SignInBot from './SignInBot';
 import './signin.css';
@@ -18,20 +17,14 @@ const roles = [
 ];
 
 export default function SignIn() {
+	const { state } = useLocation();
 	const { role, changeRole, data, setData,
 		loading, handleSubmit, toast, hideToast, signedIn
-	} = useSignIn('admin');
+	} = useSignIn(state?.userType === 'agent' ? 'agent' : 'admin');
 	const [showPassword, setShowPassword] = useState(false);
 	const isAgent = role === 'agent';
-	const IdentifierIcon = isAgent ? Mail : Phone;
 
 	if (signedIn) return <Navigate to="/agent" replace />;
-
-	function updateIdentifier(event) {
-		const value = event.target.value;
-		if (!isAgent && value && (value.length > 10 || !isNumber(value))) return;
-		setData({ ...data, [isAgent ? 'email' : 'phone']: value });
-	}
 
 	return (
 		<main className="signin-page">
@@ -49,6 +42,11 @@ export default function SignIn() {
 					<div className="w-full max-w-105 border border-gray-300 bg-white p-8 rounded-2xl">
 						<h1 className="signin-title">Welcome <span>back</span></h1>
 						<p className="mt-2 text-[15px] text-slate-500">Sign in to your workspace.</p>
+						{state?.passwordReset && (
+							<p role="status" className="mt-3 text-sm text-emerald-700">
+								Password changed. Sign in with your new password.
+							</p>
+						)}
 
 						<form onSubmit={handleSubmit} className="signin-form">
 							<fieldset disabled={loading}>
@@ -74,19 +72,18 @@ export default function SignIn() {
 							</fieldset>
 
 							<div>
-								<label htmlFor="signin-identifier">{isAgent ? 'Email address' : 'Phone number'}</label>
+								<label htmlFor="signin-identifier">Email address</label>
 								<div className="signin-field">
-									<IdentifierIcon size={18} aria-hidden="true" />
+									<Mail size={18} aria-hidden="true" />
 									<input
 										key={role}
 										id="signin-identifier"
-										name={isAgent ? 'email' : 'phone'}
-										type={isAgent ? 'email' : 'tel'}
-										inputMode={isAgent ? 'email' : 'numeric'}
+										name="email"
+										type="email"
 										autoComplete="username"
-										placeholder={isAgent ? 'Enter your email address' : 'Enter your phone number'}
-										value={isAgent ? data.email : data.phone}
-										onChange={updateIdentifier}
+										placeholder="Enter your email address"
+										value={data.email}
+										onChange={e => setData({ ...data, email: e.target.value })}
 									/>
 								</div>
 							</div>
@@ -113,6 +110,9 @@ export default function SignIn() {
 										{showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
 									</button>
 								</div>
+								<Link to="/forgot-password" state={{ userType: role, email: data.email }} className='text-right text-xs text-blue-600 float-end mt-2 hover:underline'>
+									Forgot Password
+								</Link>
 							</div>
 
 							<button type="submit" className="signin-submit" disabled={loading}>
@@ -132,7 +132,7 @@ export default function SignIn() {
 
 				<aside className="signin-art w-full">
 					<SignInBot />
-					<p>AI chatbots powered by<br />your content.</p>
+					<p>Your AI Agent for Conversations <br /> That Convert</p>
 				</aside>
 			</div>
 

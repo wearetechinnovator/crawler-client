@@ -18,12 +18,12 @@ import Cookies from 'js-cookie';
 import { isNumber, isValidUrl } from '@/helper/validators';
 import { addKnowledge } from '@/api/knowledgebase';
 import Loader from './Loading';
-import { VERIFICATION_FILE } from '@/helper/constants';
+import { MAX_CRAWL_PAGE, VERIFICATION_FILE } from '@/helper/constants';
 import { checkVerification } from '@/api/property';
 
 
 
-const initialWebsiteData = { verify: false, name: '', max_page: '500' };
+const initialWebsiteData = { verify: false, name: '', max_page: MAX_CRAWL_PAGE };
 
 const KnowledgeDialog = ({ open, setOpen, getData }) => {
     const token = Cookies.get('crawlid');

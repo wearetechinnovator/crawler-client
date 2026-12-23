@@ -36,7 +36,10 @@ const PropertySetting = () => {
     const property = useSelector((state) => state.property.properties.find(
         (p) => p._id.toString() === id.toString()
     ));
-    const [propertyData, setPropertyData] = useState({ name: '', business_type: '', custom_type: '' });
+    const [propertyData, setPropertyData] = useState({
+        name: '', business_type: '', custom_type: '',
+        property_phone: '', property_whatsapp: '', property_email: ''
+    });
     const [propertySetting, setPropertySetting] = useState({
         behaves_with_human: 'helpful_assistant', response_creativity: 'balanced', response_length: 'detailed',
         language: 'auto', knowledge_strictness: true, custom_system_prompt: '',
@@ -57,6 +60,9 @@ const PropertySetting = () => {
                 name: property.name,
                 business_type: property.business_type,
                 custom_type: property.custom_type,
+                property_phone: property.property_phone,
+                property_whatsapp: property.property_whatsapp,
+                property_email: property.property_email
             })
         }
 
@@ -89,7 +95,6 @@ const PropertySetting = () => {
                 if (status !== 200) {
                     return showToast({ message: res.err, type: 'error' });
                 }
-
                 setPropertySetting(res.data);
             } catch (err) {
                 return showToast({ message: 'Something went wrong', type: 'error' })
@@ -238,7 +243,7 @@ const PropertySetting = () => {
 
     }
 
-    
+
     return (
         <>
             <div className="h-screen w-full bg-background text-on-background flex fixed">
@@ -254,7 +259,7 @@ const PropertySetting = () => {
                         </section>
 
                         {/* General Setting */}
-                        <section className='mt-4 w-full rounded-md border-gray-100 bg-white shadow'>
+                        <section className='mt-4 w-full rounded-md border border-gray-100 bg-white shadow'>
                             <p className='p-4 font-semibold'>General Settings</p>
                             <hr className='text-gray-200' />
                             <div className='w-full flex flex-col md:flex-row'>
@@ -309,6 +314,52 @@ const PropertySetting = () => {
                                         </div>
                                     )
                                 }
+                            </div>
+
+                            <div className='w-full flex flex-col md:flex-row'>
+                                <div className='p-4 w-full'>
+                                    <label htmlFor="propertyPhone" className='uppercase text-xs text-gray-500'>
+                                        BUSINESS Phone
+                                    </label>
+                                    <input
+                                        id='propertyPhone'
+                                        type="text"
+                                        className='border border-gray-300 rounded w-full outline-none p-2 text-xs'
+                                        value={propertyData.property_phone}
+                                        onChange={(e) => {
+                                            setPropertyData({ ...propertyData, property_phone: e.target.value })
+                                        }}
+                                    />
+                                </div>
+
+                                <div className='p-4 w-full'>
+                                    <label htmlFor="propertyWhatsapp" className='uppercase text-xs text-gray-500'>
+                                        BUSINESS Whatsapp Number
+                                    </label>
+                                    <input
+                                        id='propertyWhatsapp'
+                                        type="text"
+                                        className='border border-gray-300 rounded w-full outline-none p-2 text-xs'
+                                        value={propertyData.property_whatsapp}
+                                        onChange={(e) => {
+                                            setPropertyData({ ...propertyData, property_whatsapp: e.target.value })
+                                        }}
+                                    />
+                                </div>
+                                <div className='p-4 w-full'>
+                                    <label htmlFor="propertyEmail" className='uppercase text-xs text-gray-500'>
+                                        BUSINESS Email
+                                    </label>
+                                    <input
+                                        id='propertyEmail'
+                                        type="text"
+                                        className='border border-gray-300 rounded w-full outline-none p-2 text-xs'
+                                        value={propertyData.property_email}
+                                        onChange={(e) => {
+                                            setPropertyData({ ...propertyData, property_email: e.target.value })
+                                        }}
+                                    />
+                                </div>
                             </div>
 
                             <div className='w-full px-4 pb-3 text-right'>

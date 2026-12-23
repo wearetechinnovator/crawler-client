@@ -1,4 +1,4 @@
-import { useState, useEffect, useEffectEvent, useRef } from 'react';
+import { useState, useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 import Sidebar from '../../components/Sidebar';
 import Navbar from '../../components/Navbar';
 import Cookies from 'js-cookie';
@@ -15,7 +15,7 @@ const ConsoleStreamView = () => {
 	const token = Cookies.get('crawlid');
 	const navigate = useNavigate();
 	const { state } = useLocation();
-	const terminalEndRef = useRef(null);
+	const terminalRef = useRef(null);
 	const [loading, setLoading] = useState(false);
 	const { toast, showToast, hideToast } = useToast();
 	const [logs, setLogs] = useState([]);
@@ -28,8 +28,10 @@ const ConsoleStreamView = () => {
 	const dialogRef = useRef(null)
 	const [siteInfo, setSiteInfo] = useState(null); //Data from Socket;
 
-
-
+	useLayoutEffect(() => {
+		const terminal = terminalRef.current;
+		terminal.scrollTop = terminal.scrollHeight;
+	}, [logs.length]);
 
 	const crawl = async () => {
 		const controller = new AbortController();
@@ -218,7 +220,7 @@ const ConsoleStreamView = () => {
 							}
 
 							{/* Terminal Box Body */}
-							<div className="grow p-5 font-mono text-[11px] leading-relaxed text-slate-200 overflow-y-auto max-h-105 terminal-scroll relative">
+							<div ref={terminalRef} className="grow p-5 font-mono text-[11px] leading-relaxed text-slate-200 overflow-y-auto max-h-105 terminal-scroll relative">
 								<div className="flex flex-col gap-2.5">
 									{/* Ingress blinker pointer */}
 									{
@@ -239,7 +241,6 @@ const ConsoleStreamView = () => {
 											);
 										})
 									}
-									<div ref={terminalEndRef} />
 								</div>
 							</div>
 						</div>

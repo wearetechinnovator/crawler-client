@@ -3,10 +3,14 @@
 	padding-block: 20px;
 }
 
-.signin {
+.signin,
+.recovery-page {
 	--accent-blue: #3158ed;
 	--brand-gradient: linear-gradient(108deg, #205bed, #5841e9);
 	font-family: "Inter Variable", sans-serif;
+}
+
+.signin {
 	display: flex;
 	justify-content: center;
 	gap: 30px;

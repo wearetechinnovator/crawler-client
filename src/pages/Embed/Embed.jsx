@@ -247,7 +247,7 @@ const Embed = () => {
             launcher_button_offset: [20, 20], launcher_button_size: '', launcher_button_shadow: true,
             launcher_icon_color: '', launcher_border_radius: 10,
 
-            initial_message: "Hello, i'm CrawlBot Ai", suggested_questions: [''],
+            initial_message: "Hello, i'm Echo", suggested_questions: [''],
 
             message_font_size: null, message_font_family: '', message_line_height: '',
             place_holder_text: 'Ask a question', send_button_icon: '', input_area_bg: '', header_logo: '', bot_name: '',

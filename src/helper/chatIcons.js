@@ -1,6 +1,6 @@
 // Chat Icons
 import { CiChat1 } from "react-icons/ci";
-import { IoChatboxEllipsesOutline } from "react-icons/io5";
+import { IoChatboxEllipsesOutline, IoSendSharp } from "react-icons/io5";
 import { VscRobot } from "react-icons/vsc";
 import { BsChatDots, BsChatText } from "react-icons/bs";
 import { RiChatVoiceAiLine, RiSendPlaneLine } from "react-icons/ri";
@@ -49,10 +49,10 @@ const chatIcons = [
 ];
 
 const sendIcons = [
-    {
-        icon: BsSend,
-        value: 'send-icon-1',
-    },
+    // {
+    //     icon: BsSend,
+    //     value: 'send-icon-1',
+    // },
     {
         icon: BsSendFill,
         value: 'send-icon-2',
@@ -72,6 +72,10 @@ const sendIcons = [
     {
         icon: MdSubdirectoryArrowLeft,
         value: 'send-icon-6',
+    },
+    {
+        icon: IoSendSharp,
+        value: 'send-icon-7',
     },
 ]
 

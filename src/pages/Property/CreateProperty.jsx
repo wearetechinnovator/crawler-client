@@ -1,23 +1,34 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import Navbar from '@/components/Navbar';
+import Sidebar from '@/components/Sidebar';
 import Toast from '../../components/Toast';
 import useToast from '../../hooks/useToast';
-import Cookies from 'js-cookie';
 import { useNavigate } from 'react-router-dom';
 import Loader from '../../components/Loading';
 import { addProperty } from '@/api/property';
-import { businessTypes } from '../../helper/constants'
+import { businessTypes } from '../../helper/constants';
 
+const CreateProperty = () => (
+	<div className="fixed inset-0 flex bg-background text-on-background">
+		<div className="flex shrink-0 max-sm:w-16 max-sm:z-60">
+			<Sidebar activeTab="properties" startCollapsed={window.matchMedia('(width < 40rem)').matches} />
+		</div>
+		<div className="content__body min-w-0 create-property">
+			<Navbar />
+			<main className="min-h-0! flex-1 p-0!">
+				<CreatePropertyForm />
+			</main>
+		</div>
+	</div>
+);
 
-
-const CreateProperty = () => {
+const CreatePropertyForm = () => {
 	const navigate = useNavigate();
-	const token = Cookies.get("crawlid");
 	const [data, setData] = useState({
 		name: '', website_url: '', business_type: '', custom_type: ''
 	});
 	const { toast, showToast, hideToast } = useToast();
 	const [loading, setLoading] = useState(false);
-
 
 
 
@@ -38,14 +49,8 @@ const CreateProperty = () => {
 
 			setData({ name: "", website_url: '' });
 			navigate("/dashboard");
-			// navigate("/verification-method", {
-			// 	state: {
-			// 		id: res.data._id,
-			// 		name: res.data.name
-			// 	}
-			// });
 			return;
-		} catch (err) {
+		} catch {
 			return showToast({ message: 'Something went wrong', type: 'error' })
 		} finally {
 			setLoading(false);
@@ -55,21 +60,12 @@ const CreateProperty = () => {
 
 
 	return (
-		<div className="min-h-screen bg-background text-on-background flex flex-col justify-center items-center px-gutter py-12 relative overflow-hidden cyber-grid">
-			{/* Dynamic background glow */}
-			<div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-200 h-200 bg-secondary-container/5 rounded-full blur-[120px] pointer-events-none"></div>
+		<div className="min-h-full shrink-0 bg-background flex flex-col justify-center items-center py-4 relative overflow-hidden">
 
 			{/* Main split-column card container */}
-			<div className="w-full max-w-5xl bg-surface-container-low border border-outline-variant rounded-xl shadow-2xl overflow-hidden relative z-10 grid grid-cols-1 md:grid-cols-2">
-
-				{/* Left Column: Information & Visual Graphic */}
-				<div className="p-8 md:p-12 flex flex-col justify-between border-b md:border-b-0 md:border-r border-outline-variant bg-surface-container-lowest/30 backdrop-blur-md">
+			<div className="bg-white w-full max-w-5xl border border-blue-200 rounded overflow-hidden relative z-10 grid grid-cols-1 lg:grid-cols-2">
+				<div className="p-5 sm:p-8 xl:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-blue-200">
 					<div>
-						{/* Header chip icon */}
-						<div className="w-12 h-12 bg-surface-container border border-outline-variant rounded-xl flex items-center justify-center mb-6 text-blue-500 shadow-[0_0_15px_rgba(0,68,235,0.15)]">
-							<span className="material-symbols-outlined text-[24px]">memory</span>
-						</div>
-
 						<h2 className="font-headline-xl text-headline-xl text-on-surface mb-4">Create a Property</h2>
 						<p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
 							Connect your website, verify ownership, and enable comprehensive crawling & monitoring. Establish your secure perimeter in seconds.
@@ -77,7 +73,7 @@ const CreateProperty = () => {
 					</div>
 
 					{/* High-Tech Circuit visual card container */}
-					<div className="mt-8 md:mt-12 h-44 rounded-lg border border-outline-variant bg-surface relative overflow-hidden flex items-center justify-center group  ">
+					<div className="hidden lg:flex mt-12 h-44 rounded-lg border border-outline-variant bg-surface relative overflow-hidden items-center justify-center group">
 						{/* Glowing cyan circuit background graphic */}
 						<div className="absolute inset-0 bg-cover bg-center opacity-25 group-hover:opacity-40 transition-opacity duration-300" style={{ backgroundImage: `url('https://lh3.googleusercontent.com/aida-public/AB6AXuAsn_5t7BUGpo_uiYpbzA5J-axMp9GxcrTYhxDHYYy1OQ8jCXeob5_DapYd5hR6cnfDEF_4V_ca_0j9NhS9sWM8omjVNcNJ49EebCtkHCwDxbPPo1VwTuckmqQeYpuotCGaEcBdTo833Glm-SPm3vPhqUvvXj78nh_PMmjUkmJvXO2avvRFonfmYGQ3SuOrSMQmvUnUZSf0_bDkBzu8qtFzQgVm_2LjDKIcq_iog2u918eNEsY-j-sdQlKRoM_tH6zPxG3lMx7iYjpE')` }}></div>
 
@@ -86,7 +82,7 @@ const CreateProperty = () => {
 							<div className="flex justify-between items-center bg-surface-container-high/85 border border-outline-variant rounded p-3 backdrop-blur-md">
 								<div className="flex gap-2.5 items-center">
 									<span className="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse"></span>
-									<span className="font-mono text-[12px] text-on-surface uppercase tracking-wider">Securing Gateway #4</span>
+									<span className=" text-[12px] text-on-surface uppercase tracking-wider">Securing Gateway #4</span>
 								</div>
 								<span className="material-symbols-outlined text-tertiary text-[18px]">verified</span>
 							</div>
@@ -95,10 +91,10 @@ const CreateProperty = () => {
 				</div>
 
 				{/* Right Column: Interactive Form */}
-				<div className="p-8 md:p-12 flex flex-col justify-center">
+				<div className="min-w-0 p-5 sm:p-8 xl:p-12 flex flex-col justify-center">
 					<form onSubmit={handleSubmit} className="flex flex-col gap-6">
 						<div className="flex flex-col gap-1.5">
-							<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider font-mono">
+							<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider ">
 								Property Name*
 							</label>
 							<input
@@ -106,17 +102,19 @@ const CreateProperty = () => {
 								placeholder="e.g. Techinnovator"
 								value={data.name}
 								onChange={(e) => setData({ ...data, name: e.target.value })}
-								className="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded focus:outline-none focus:border-secondary text-sm font-mono text-on-surface transition-colors"
+								className="w-full px-4 py-2.5 bg-surface border border-blue-300 focus:border-blue-500
+								rounded text-sm outline-none"
 							/>
 						</div>
 						<div className="flex flex-col gap-1.5">
-							<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider font-mono">
+							<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider ">
 								BUSINESS TYPE*
 							</label>
 							<select
 								value={data.business_type}
 								onChange={(e) => setData({ ...data, business_type: e.target.value })}
-								className="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded focus:outline-none focus:border-secondary text-sm font-mono text-on-surface transition-colors"
+								className="w-full px-4 py-2.5 bg-surface border border-blue-300 focus:border-blue-500
+								rounded text-sm outline-none"
 							>
 								<option value="">Select</option>
 								{
@@ -131,21 +129,63 @@ const CreateProperty = () => {
 						{
 							data.business_type === "Other" && (
 								<div className="flex flex-col gap-1.5">
-									<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider font-mono">
+									<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider ">
 										Enter BUSINESS TYPE
 									</label>
 									<input
 										type="text"
 										value={data.custom_type}
 										onChange={(e) => setData({ ...data, custom_type: e.target.value })}
-										className="w-full px-4 py-2.5 bg-surface border border-outline-variant rounded focus:outline-none focus:border-secondary text-sm font-mono text-on-surface transition-colors"
+										className="w-full px-4 py-2.5 bg-surface border border-blue-300 focus:border-blue-500
+										rounded text-sm outline-none"
 									/>
 								</div>
 							)
 						}
-						<button
-							type="submit"
-							className="w-full mt-4 bg-secondary-container text-on-secondary-container transition-all py-3 rounded-lg font-label-md text-label-md cursor-pointer glow-accent font-semibold flex items-center justify-center gap-2 transform hover:-translate-y-0.5 active:translate-y-0"
+
+						<div className="flex flex-col gap-1.5">
+							<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider ">
+								BUSINESS Phone
+							</label>
+							<input
+								type="text"
+								placeholder="e.g. Techinnovator"
+								value={data.name}
+								onChange={(e) => setData({ ...data, name: e.target.value })}
+								className="w-full px-4 py-2.5 bg-surface border border-blue-300 focus:border-blue-500
+								rounded text-sm outline-none"
+							/>
+						</div>
+
+						<div className="flex flex-col gap-1.5">
+							<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider ">
+								BUSINESS Whatsapp number
+							</label>
+							<input
+								type="text"
+								placeholder="e.g. Techinnovator"
+								value={data.name}
+								onChange={(e) => setData({ ...data, name: e.target.value })}
+								className="w-full px-4 py-2.5 bg-surface border border-blue-300 focus:border-blue-500
+								rounded text-sm outline-none"
+							/>
+						</div>
+
+						<div className="flex flex-col gap-1.5">
+							<label className="text-[12px] font-semibold text-on-surface uppercase tracking-wider ">
+								BUSINESS email
+							</label>
+							<input
+								type="text"
+								placeholder="e.g. Techinnovator"
+								value={data.name}
+								onChange={(e) => setData({ ...data, name: e.target.value })}
+								className="w-full px-4 py-2.5 bg-surface border border-blue-300 focus:border-blue-500
+								rounded text-sm outline-none"
+							/>
+						</div>
+						<button type="submit"
+							className="w-full mt-4 bg-secondary-container text-on-secondary-container transition-all py-3 rounded-lg font-label-md text-label-md cursor-pointer glow-accent font-semibold flex items-center justify-center gap-2"
 						>
 							<span className="material-symbols-outlined text-[18px]">public</span>
 							<span>{loading && <Loader />} Create Property</span>

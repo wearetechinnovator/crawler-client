@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Cookies from 'js-cookie';
 import { ImEmbed } from "react-icons/im";
 import { MdOutlineSupportAgent, MdSpaceDashboard } from "react-icons/md";
 import { TbWorld } from "react-icons/tb";
-import { LuLink } from "react-icons/lu";
+import { LuLink, LuPanelLeftClose, LuPanelLeftOpen } from "react-icons/lu";
 import { HiOutlineChatBubbleLeftRight } from "react-icons/hi2";
 import { BsDatabaseUp } from "react-icons/bs";
 import { FaSignOutAlt } from 'react-icons/fa';
@@ -12,9 +12,9 @@ import { FaSignOutAlt } from 'react-icons/fa';
 
 
 
-const Sidebar = ({ activeTab }) => {
+const Sidebar = ({ activeTab, startCollapsed = false }) => {
 	const [isCollapsed, setIsCollapsed] = useState(() => {
-		return localStorage.getItem("crawl-sidebar") === "true";
+		return startCollapsed || localStorage.getItem("crawl-sidebar") === "true";
 	});
 
 
@@ -58,7 +58,7 @@ const Sidebar = ({ activeTab }) => {
 						className="text-on-surface-variant hover:text-on-surface p-1 rounded bg-white transition-colors cursor-pointer flex items-center justify-center"
 						title="Expand Sidebar"
 					>
-						<span className="material-symbols-outlined text-[20px]">right_panel_close</span>
+						<LuPanelLeftOpen size={20} />
 					</button>
 				</div>
 			) : (
@@ -74,7 +74,7 @@ const Sidebar = ({ activeTab }) => {
 							className="text-on-surface-variant hover:text-on-surface p-1 rounded hover:bg-surface-container-high/60 transition-colors cursor-pointer flex items-center justify-center"
 							title="Collapse Sidebar"
 						>
-							<span className="material-symbols-outlined text-[20px]">right_panel_open</span>
+							<LuPanelLeftClose size={20} />
 						</button>
 					</div>
 				</div>
@@ -109,7 +109,7 @@ const Sidebar = ({ activeTab }) => {
 						className="text-on-surface-variant hover:text-error transition-colors p-1.5 rounded hover:bg-surface-container-high/60 flex items-center justify-center cursor-pointer"
 						title="Sign Out"
 					>
-						<span className="material-symbols-outlined text-[18px]">logout</span>
+						<FaSignOutAlt size={18} />
 					</button>
 				</div>
 			) : (

@@ -24,6 +24,8 @@ import { TfiReload } from "react-icons/tfi";
 import { useNavigate } from 'react-router-dom';
 import { FaRegEye } from 'react-icons/fa6';
 import ViewCrawlLogDialog from '@/components/ViewCrawlLogDialog';
+import { BiEdit } from 'react-icons/bi';
+import KnowledgeEditDialog from '@/components/KnowledgeEditDialog';
 
 
 
@@ -39,6 +41,7 @@ const DataSource = () => {
         page: 1, limit: 5, total: null
     })
     const [knowledgeDialog, setKnowledgeDialog] = useState(false);
+    const [knowledgeEditDialog, setKnowledgeEditDialog] = useState(false);
     const [confirmDialog, setConfirmDialog] = useState(false);
     const [selectedSource, setSelectedSource] = useState(null);
     const [table, setTable] = useState(null);
@@ -266,6 +269,8 @@ const DataSource = () => {
                                                                         ) : ("--")
                                                                     }
                                                                 </td>
+
+                                                                {/* Action td */}
                                                                 <td align='right'>
                                                                     <div className='w-full flex items-center justify-end gap-2'>
                                                                         {
@@ -291,7 +296,8 @@ const DataSource = () => {
                                                                             ((d.type === "website" && d.is_verified)) && (
                                                                                 <button
                                                                                     title='Crawl'
-                                                                                    className='cursor-pointer w-6.25 h-6.25 rounded bg-indigo-500 hover:bg-indigo-400 text-white flex items-center justify-center'
+                                                                                    className='cursor-pointer w-auto px-1 h-6.25 rounded bg-indigo-500
+                                                                                    hover:bg-indigo-400 text-white flex items-center justify-center'
                                                                                     onClick={() => navigate("/crawl", {
                                                                                         state: {
                                                                                             propertyId: propertyId,
@@ -301,22 +307,38 @@ const DataSource = () => {
                                                                                         }
                                                                                     })}
                                                                                 >
-                                                                                    <TfiReload size={15} className={`${d.is_crawled === "crawling" && "spin-icon"} `} />
+                                                                                    <span>{d.is_crawled ? "Crawl" : "Crawling"}</span>
+                                                                                    <TfiReload
+                                                                                        size={14}
+                                                                                        className={`${d.is_crawled === "crawling" && "spin-icon"} ml-1`}
+                                                                                    />
                                                                                 </button>
                                                                             )
                                                                         }
 
-
                                                                         <button
                                                                             title='Delete Source'
                                                                             disabled={d.is_crawled === 'crawling'}
-                                                                            className='cursor-pointer w-6.25 h-6.25 rounded bg-red-500 hover:bg-red-400 text-white flex items-center justify-center'
+                                                                            className='cursor-pointer w-6.25 h-6.25 rounded
+                                                                            bg-red-500 hover:bg-red-400 text-white flex items-center justify-center'
                                                                             onClick={() => {
                                                                                 setConfirmDialog(true);
                                                                                 setSelectedSource(d)
                                                                             }}
                                                                         >
                                                                             <FaRegTrashAlt size={15} />
+                                                                        </button>
+
+                                                                        <button
+                                                                            title='Edit Source'
+                                                                            className='cursor-pointer w-6.25 h-6.25 rounded
+                                                                            bg-blue-500 hover:bg-blue-400 text-white flex items-center justify-center'
+                                                                            onClick={() => {
+                                                                                setKnowledgeEditDialog(true);
+                                                                                setSelectedSource(d)
+                                                                            }}
+                                                                        >
+                                                                            <BiEdit size={15} />
                                                                         </button>
                                                                     </div>
                                                                 </td>
@@ -376,6 +398,14 @@ const DataSource = () => {
                     setPaginateInfo(prev => ({ ...prev, page: 1 }));
                     setRevision(value => value + 1);
                 }}
+            />
+            <KnowledgeEditDialog
+                open={knowledgeEditDialog}
+                setOpen={(v) => {
+                    setKnowledgeEditDialog(v)
+                    setSelectedSource(null);
+                }}
+                defaultData={selectedSource}
             />
             <ViewCrawlLogDialog
                 open={crawlLogDialog}

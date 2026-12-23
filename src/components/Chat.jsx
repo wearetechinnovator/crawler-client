@@ -118,18 +118,17 @@ const Chat = () => {
     })
 
 
-    const [chatHeaderCls, setChatHeaderCls] = useState({
+    const chatHeaderCls = {
         width: "100%",
         padding: "15px",
-        backgroundColor: "#0B1C30",
+        backgroundColor: settings?.header_bg || "#0B1C30",
+        color: settings?.header_text_bg || "white",
         borderTopLeftRadius: "7px",
         borderTopRightRadius: "7px",
         display: "flex",
         alignItems: "center",
-        justifyContent: "space-between",
-        // fontSize: '13px',
-        color: 'white'
-    })
+        justifyContent: "space-between"
+    };
 
 
     const [chatBody, setChatBody] = useState({
@@ -530,22 +529,6 @@ const Chat = () => {
             setInputBg(settings.input_area_bg)
         }
 
-
-
-        if (settings?.header_bg) {
-            setChatHeaderCls({
-                ...chatHeaderCls,
-                backgroundColor: settings?.header_bg
-            })
-        }
-
-        if (settings?.header_text_bg) {
-            setChatHeaderCls({
-                ...chatHeaderCls,
-                color: settings?.header_text_bg
-            })
-        }
-
         if (settings?.bot_bubble_bg) {
             setSystemChatContent({
                 ...systemChatContent,
@@ -760,7 +743,7 @@ const Chat = () => {
                                     }
                                 </div>
 
-                                <div className='text-white'>
+                                <div>
                                     <h1>
                                         {settings?.bot_name ? settings?.bot_name : BRAND_NAME}
                                     </h1>

@@ -1133,7 +1133,7 @@ progress::-webkit-progress-value {
 
   &:hover {
     background-color: rgb(123, 167, 248);
-    color:white;
+    color: white;
   }
 }
 
@@ -1326,6 +1326,14 @@ progress::-webkit-progress-value {
   font-family: system-ui, sans-serif;
 }
 
+.support-chat .support-log a[href^="tel:"],
+.support-chat .support-log a[href^="mailto:"] {
+  color: #2563eb;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .support-chat>div:first-child {
   flex: none;
 }
@@ -1460,6 +1468,7 @@ progress::-webkit-progress-value {
   background: rgba(255, 255, 255, 0.377) !important;
   backdrop-filter: blur(10px);
 }
-.side__bar__menu__item{
+
+.side__bar__menu__item {
   @apply rounded-full w-full py-2.5 text-[14px] font-mono flex items-center gap-3 transition-all cursor-pointer hover:scale-[0.95] active:scale-[0.9]
 }

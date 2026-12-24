@@ -11,7 +11,10 @@ import { businessTypes } from '../../helper/constants';
 const CreateProperty = () => (
 	<div className="fixed inset-0 flex bg-background text-on-background">
 		<div className="flex shrink-0 max-sm:w-16 max-sm:z-60">
-			<Sidebar activeTab="properties" startCollapsed={window.matchMedia('(width < 40rem)').matches} />
+			<Sidebar
+				activeTab="properties"
+				startCollapsed={window.matchMedia('(width < 40rem)').matches}
+			/>
 		</div>
 		<div className="content__body min-w-0 create-property">
 			<Navbar />
@@ -26,7 +29,7 @@ const CreatePropertyForm = () => {
 	const navigate = useNavigate();
 	const [data, setData] = useState({
 		name: '', website_url: '', business_type: '', custom_type: '',
-		property_phone:'', property_whatsapp:'', property_email:''
+		property_phone: '', property_whatsapp: '', property_email: ''
 	});
 	const { toast, showToast, hideToast } = useToast();
 	const [loading, setLoading] = useState(false);

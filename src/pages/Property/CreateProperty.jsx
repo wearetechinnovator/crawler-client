@@ -25,7 +25,8 @@ const CreateProperty = () => (
 const CreatePropertyForm = () => {
 	const navigate = useNavigate();
 	const [data, setData] = useState({
-		name: '', website_url: '', business_type: '', custom_type: ''
+		name: '', website_url: '', business_type: '', custom_type: '',
+		property_phone:'', property_whatsapp:'', property_email:''
 	});
 	const { toast, showToast, hideToast } = useToast();
 	const [loading, setLoading] = useState(false);
@@ -150,8 +151,8 @@ const CreatePropertyForm = () => {
 							<input
 								type="text"
 								placeholder="e.g. Techinnovator"
-								value={data.name}
-								onChange={(e) => setData({ ...data, name: e.target.value })}
+								value={data.property_phone}
+								onChange={(e) => setData({ ...data, property_phone: e.target.value })}
 								className="w-full px-4 py-2.5 bg-surface border border-blue-300 focus:border-blue-500
 								rounded text-sm outline-none"
 							/>
@@ -164,8 +165,8 @@ const CreatePropertyForm = () => {
 							<input
 								type="text"
 								placeholder="e.g. Techinnovator"
-								value={data.name}
-								onChange={(e) => setData({ ...data, name: e.target.value })}
+								value={data.property_whatsapp}
+								onChange={(e) => setData({ ...data, property_whatsapp: e.target.value })}
 								className="w-full px-4 py-2.5 bg-surface border border-blue-300 focus:border-blue-500
 								rounded text-sm outline-none"
 							/>
@@ -178,8 +179,8 @@ const CreatePropertyForm = () => {
 							<input
 								type="text"
 								placeholder="e.g. Techinnovator"
-								value={data.name}
-								onChange={(e) => setData({ ...data, name: e.target.value })}
+								value={data.property_email}
+								onChange={(e) => setData({ ...data, property_email: e.target.value })}
 								className="w-full px-4 py-2.5 bg-surface border border-blue-300 focus:border-blue-500
 								rounded text-sm outline-none"
 							/>

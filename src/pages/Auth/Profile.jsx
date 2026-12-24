@@ -22,7 +22,7 @@ const Profile = () => {
     const profileData = useSelector(state => state.profile);
     const [base64Data, setBase64Data] = useState('');
     const [generalData, setGenarelData] = useState({
-        fullName: '', profile: '', phoneNumber: '', removeImg: false
+        fullName: '', profile: '', phoneNumber: '', removeImg: false, email: ""
     })
     const [securityData, setSecurityData] = useState({
         currentPass: '', newPass: '', confirmPass: ''
@@ -35,7 +35,8 @@ const Profile = () => {
         setGenarelData({
             fullName: profileData.name,
             phoneNumber: profileData.phone,
-            profile: profileData.profile_img
+            profile: profileData.profile_img,
+            email: profileData.email
         })
     }, [profileData])
 
@@ -105,20 +106,26 @@ const Profile = () => {
     const updateProfile = async () => {
         if (!generalData.fullName)
             return showToast({ message: "FullName can't be blank", type: 'error' });
+        if (!generalData.phoneNumber)
+            return showToast({ message: "phone number can't be blank", type: 'error' });
 
         try {
             setLoading(true);
-            const {res, status} = await updateUser(generalData, base64Data);
+            const { res, status } = await updateUser(generalData, base64Data);
             if (status !== 200) {
                 return showToast({ message: res.err, type: 'error' });
             }
 
             setBase64Data("");
-            setGenarelData(prev => ({ ...prev, profile: res.data.profile_img, removeImg: false }));
+            setGenarelData(prev => ({
+                ...prev, profile: res.data.profile_img, removeImg: false,
+                phone: res.data.phone
+            }));
             dispatch(add({
                 ...profileData,
                 name: res.data.name,
-                profile_img: res.data.profile_img
+                profile_img: res.data.profile_img,
+                phone: res.data.phone
             }));
 
             return showToast({ message: res.msg, type: 'success' });
@@ -205,8 +212,18 @@ const Profile = () => {
                                                 Phone Number
                                             </label>
                                             <input type="text"
-                                                className='mt-1 w-full border border-gray-300 outline-none rounded-md px-3 py-2 text-xs bg-gray-100'
+                                                className='mt-1 w-full border border-gray-300 outline-none rounded-md px-3 py-2 text-xs'
                                                 value={generalData.phoneNumber}
+                                                onChange={(e) => setGenarelData({ ...generalData, phoneNumber: e.target.value })}
+                                            />
+                                        </div>
+                                        <div className='w-full'>
+                                            <label className='text-xs block text-gray-600 font-semibold'>
+                                                Email
+                                            </label>
+                                            <input type="text"
+                                                className='mt-1 w-full border border-gray-300 outline-none rounded-md px-3 py-2 text-xs bg-gray-100'
+                                                value={generalData.email}
                                                 disabled
                                             />
                                         </div>

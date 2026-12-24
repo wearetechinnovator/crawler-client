@@ -47,7 +47,7 @@ const PropertiesList = () => {
     useEffect(() => {
         (async () => {
             try {
-                const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/get-all-properties`;
+                const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties`;
                 const req = await fetch(URL, { headers: { "x-crawler": token } })
                 const res = await req.json();
                 if (req.status !== 200) {
@@ -63,6 +63,7 @@ const PropertiesList = () => {
                 const selected = res.data.find(p => p._id === selectedId) || res.data[0];
                 setCurrentProperties(selected || null);
                 dispatch(addCurrentPropertyId(selected?._id || ""));
+                
                 if (selected) localStorage.setItem("current-prop", selected._id);
                 else localStorage.removeItem("current-prop");
 

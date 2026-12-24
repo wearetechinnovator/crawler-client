@@ -2,7 +2,7 @@ import Cookies from 'js-cookie';
 
 export const addProperty = async (data) => {
     const token = Cookies.get("crawlid");
-    const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/add-properties`;
+    const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties`;
     const req = await fetch(URL, {
         method: 'POST',
         headers: {
@@ -20,7 +20,7 @@ export const addProperty = async (data) => {
 
 export const updateProperty = async (settingData, id) => {
     const token = Cookies.get("crawlid");
-    const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/update-property`;
+    const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties`;
     const req = await fetch(URL, {
         method: 'PATCH',
         headers: {
@@ -38,7 +38,7 @@ export const updateProperty = async (settingData, id) => {
 
 export const delProperty = async (id) => {
     const token = Cookies.get("crawlid");
-    const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/delete-property/${id}`;
+    const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/${id}`;
     const req = await fetch(URL, {
         method: 'DELETE',
         headers: {
@@ -149,6 +149,55 @@ export const getConstantPrompt = async () => {
         headers: {
             "x-crawler": token
         }
+    })
+    const res = await req.json();
+
+    return {
+        status: req.status,
+        res: res
+    }
+}
+
+
+export const saveCustomEqualizer = async (data) => {
+    const token = Cookies.get("crawlid");
+    const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/custom-equalizer`;
+    const req = await fetch(URL, {
+        method: "POST",
+        headers: {
+            "Content-Type": 'application/json'
+        },
+        body: JSON.stringify({ token, ...data })
+    })
+    const res = await req.json();
+
+    return {
+        status: req.status,
+        res: res
+    }
+}
+
+export const getCustomEqualizer = async (propertyId) => {
+    const token = Cookies.get("crawlid");
+    const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/custom-equalizer/${propertyId}`;
+    const req = await fetch(URL, { headers: { "x-crawler": token } })
+    const res = await req.json();
+
+    return {
+        status: req.status,
+        res: res
+    }
+}
+
+export const deleteCustomEqualizer = async (data) => {
+    const token = Cookies.get("crawlid");
+    const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/custom-equalizer`;
+    const req = await fetch(URL, {
+        method: "DELETE",
+        headers: {
+            "Content-Type": 'application/json'
+        },
+        body: JSON.stringify({ token, ...data })
     })
     const res = await req.json();
 

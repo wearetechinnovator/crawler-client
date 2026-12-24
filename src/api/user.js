@@ -12,7 +12,8 @@ export const updateUser = async (generalData, base64Data) => {
             token,
             name: generalData.fullName,
             profile_img: base64Data,
-            removeImg: generalData.removeImg
+            removeImg: generalData.removeImg,
+            phoneNumber: generalData.phoneNumber
         })
     })
     const res = await req.json();

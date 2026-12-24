@@ -9,10 +9,10 @@ import Toast from '../../components/Toast';
 import Cookies from 'js-cookie';
 import { useDispatch } from 'react-redux';
 import { clearAll, add, addCurrentPropertyId } from '../../store/propertySlice';
-import { delProperty, getPropertySetting, updateProperty, updatePropertySetting } from '@/api/property';
+import { deleteCustomEqualizer, delProperty, getCustomEqualizer, getPropertySetting, saveCustomEqualizer, updateProperty, updatePropertySetting } from '@/api/property';
 import { motion } from "motion/react"
 import { businessTypes } from '@/helper/constants';
-import { FaUser } from "react-icons/fa6";
+import { FaTrash, FaUser } from "react-icons/fa6";
 import { PiStarFour } from "react-icons/pi";
 import { CiViewTimeline } from "react-icons/ci";
 import { MdLanguage } from "react-icons/md";
@@ -24,6 +24,16 @@ import MySwitch from '@/components/MySwitch';
 import EditPromptDialog from '@/components/EditPromptDialog';
 
 
+const PRESERVE_EQUALIZER = [
+    { "balance_assistant": "Balanced Assistant" },
+    { "friendly_guide": "Friendly Guide" },
+    { "professional_expart": "Professional Expert" },
+    { "customer_support": "Customer Support" },
+    { "deep_expert": "Deep Expert" },
+    { "sales_assitant": "Sales Assistant" },
+    { "knowledge_base_assistant": "Knowledge Base Assistant" },
+    { "custom": "Custom" }
+]
 
 const PropertySetting = () => {
     const token = Cookies.get("crawlid");
@@ -50,8 +60,19 @@ const PropertySetting = () => {
     const [isDelete, setIsDelete] = useState(false);
     const [editPromptDialog, setEditPromptDialog] = useState(false);
     const saves = useRef(Promise.resolve());
+    const [customEqualizerName, setCustomEqualizerName] = useState('');
+    const [customEqualizers, setCustomEqualizers] = useState(null);
+    const [savingEqualizer, setSavingEqualizer] = useState(false);
+    const propertyId = property?._id;
+    const customEqualizerList = customEqualizers?.propertyId === propertyId ? customEqualizers?.list : null;
+    const latestSettings = useRef(null);
+    const [isCustomEqualizer, setIsCustomEqualizer] = useState(false);
 
 
+
+    useEffect(() => {
+        latestSettings.current = { propertyId, propertySetting };
+    }, [propertyId, propertySetting]);
 
     // Set Property Data (LIKE: name, type etc.)
     useEffect(() => {
@@ -103,6 +124,28 @@ const PropertySetting = () => {
         return () => { active = false; };
     }, [property, showToast])
 
+    // Get custom equalizers for the current property.
+    useEffect(() => {
+        if (!propertyId) return;
+        let active = true;
+
+        (async () => {
+            try {
+                const { res, status } = await getCustomEqualizer(propertyId);
+                if (!active) return;
+                if (status !== 200) throw new Error(res.err);
+
+                setCustomEqualizers({ propertyId, list: res.data });
+            } catch (error) {
+                if (!active) return;
+                setCustomEqualizers({ propertyId, list: [] });
+                showToast({ message: error.message || 'Could not load equalizers', type: 'error' });
+            }
+        })();
+
+        return () => { active = false; };
+    }, [propertyId, showToast]);
+
     const updateSetting = async () => {
         try {
             setLoading(true);
@@ -152,6 +195,10 @@ const PropertySetting = () => {
 
     const aiBehaviorEqualizer = (e) => {
         const value = e.target.value;
+
+        setIsCustomEqualizer(pv => {
+            return customEqualizerList.find(e => e._id === value);
+        })
 
         switch (value) {
             case "balance_assistant":
@@ -230,19 +277,86 @@ const PropertySetting = () => {
                     behavior_equalizer: value
                 });
                 break;
-            default:
+            default: {
+                const equalizer = customEqualizerList?.find(item => item._id === value);
+                if (!equalizer) return;
                 savePropertySetting({
                     ...propertySetting,
-                    behaves_with_human: "professional_consultant",
-                    response_creativity: "precise",
-                    response_length: "detailed",
-
-                    behavior_equalizer: "custom"
+                    behaves_with_human: equalizer.behaves_with_human,
+                    response_creativity: equalizer.response_creativity,
+                    response_length: equalizer.response_length,
+                    behavior_equalizer: equalizer._id
                 });
+            }
         }
-
     }
 
+    const handleSaveCustomEqualizer = async () => {
+        if (!customEqualizerList || savingEqualizer) return;
+        const name = customEqualizerName.trim();
+        if (!name) {
+            return showToast({ message: 'Please enter your custom equalizer name', type: 'error' });
+        }
+
+        try {
+            setSavingEqualizer(true);
+            const { res, status } = await saveCustomEqualizer({
+                propertyId,
+                equalizer_name: name,
+                behaves_with_human: propertySetting.behaves_with_human,
+                response_creativity: propertySetting.response_creativity,
+                response_length: propertySetting.response_length
+            });
+            if (status !== 200) {
+                return showToast({ message: res.err, type: 'error' });
+            }
+
+            setCustomEqualizers(current => current?.propertyId === propertyId
+                ? { propertyId, list: [...current.list, res.data] }
+                : current);
+            if (latestSettings.current.propertyId !== propertyId) return;
+            setCustomEqualizerName('');
+
+            // Keep any edits made while the preset was being saved.
+            const current = latestSettings.current.propertySetting;
+            if (current.behavior_equalizer !== 'custom'
+                || current.behaves_with_human !== res.data.behaves_with_human
+                || current.response_creativity !== res.data.response_creativity
+                || current.response_length !== res.data.response_length) {
+                return showToast({ message: res.msg, type: 'success' });
+            }
+
+            const applied = await savePropertySetting({ ...current, behavior_equalizer: res.data._id });
+
+            if (!applied) {
+                setPropertySetting(prev => prev.behavior_equalizer === res.data._id ? current : prev);
+                showToast({ message: 'Equalizer saved, but could not be applied.', type: 'error' });
+            }
+
+        } catch {
+            showToast({ message: 'Could not save equalizer', type: 'error' });
+        } finally {
+            setSavingEqualizer(false);
+        }
+    }
+
+    const handleDeleteCustomEqualizer = async () => {
+        try {
+            const { res, status } = await deleteCustomEqualizer({
+                propertyId,
+                id: isCustomEqualizer?._id
+            });
+
+            if (status !== 200) {
+                return showToast({ message: res.err, type: 'error' });
+            }
+            
+            document.location.reload();
+
+        } catch (err) {
+            showToast({ message: 'Could not save equalizer', type: 'error' });
+        }
+    }
 
     return (
         <>
@@ -393,8 +507,42 @@ const PropertySetting = () => {
                                         <option value="sales_assitant">Sales Assistant</option>
                                         <option value="knowledge_base_assistant">Knowledge Base Assistant</option>
                                         <option value="custom">Custom</option>
+                                        {customEqualizerList?.map(item => (
+                                            <option value={item._id} key={item._id}>
+                                                {item.equalizer_name}
+                                            </option>
+                                        ))}
                                     </select>
+
+                                    {isCustomEqualizer && (
+                                        <button
+                                            onClick={handleDeleteCustomEqualizer}
+                                            className='w-6.25 h-6.25 grid place-items-center text-red-500
+                                            cursor-pointer text-xs bg-red-200 rounded '>
+                                            <FaTrash />
+                                        </button>
+                                    )}
                                 </div>
+                                {
+                                    propertySetting.behavior_equalizer === "custom" && (
+                                        <div className='w-full flex justify-end gap-1 text-xs'>
+                                            <input type="text"
+                                                placeholder='Custom name...'
+                                                className='w-37 border rounded outline-none p-1 border-blue-400 bg-blue-50'
+                                                value={customEqualizerName}
+                                                disabled={savingEqualizer}
+                                                onChange={(e) => setCustomEqualizerName(e.target.value)}
+                                            />
+                                            <button
+                                                onClick={handleSaveCustomEqualizer}
+                                                disabled={!customEqualizerList || savingEqualizer}
+                                                className='bg-blue-50 border border-blue-200 font-semibold text-blue-600 rounded px-2 py-1 cursor-pointer'
+                                            >
+                                                {savingEqualizer ? 'Saving...' : 'Save'}
+                                            </button>
+                                        </div>
+                                    )
+                                }
 
                                 <div className='mt-4'>
                                     <div className='behavior__rows'>

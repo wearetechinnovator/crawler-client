@@ -106,6 +106,7 @@ const Profile = () => {
     const updateProfile = async () => {
         if (!generalData.fullName)
             return showToast({ message: "FullName can't be blank", type: 'error' });
+
         if (!generalData.phoneNumber)
             return showToast({ message: "phone number can't be blank", type: 'error' });
 
@@ -117,10 +118,12 @@ const Profile = () => {
             }
 
             setBase64Data("");
+            
             setGenarelData(prev => ({
                 ...prev, profile: res.data.profile_img, removeImg: false,
                 phone: res.data.phone
             }));
+
             dispatch(add({
                 ...profileData,
                 name: res.data.name,

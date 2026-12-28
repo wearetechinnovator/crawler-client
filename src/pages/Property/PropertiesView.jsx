@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import { FaWhatsapp } from 'react-icons/fa6';
+import { LuArrowRight, LuClock3, LuMail, LuPhone, LuPlus, LuSettings } from 'react-icons/lu';
 import Sidebar from '../../components/Sidebar';
 import Navbar from '../../components/Navbar';
 import { useNavigate } from 'react-router-dom';
@@ -16,7 +17,7 @@ const PropertiesView = () => {
 	const token = Cookies.get('crawlid');
 	const navigate = useNavigate();
 	const { toast, showToast, hideToast } = useToast();
-	const properties = useSelector((state) => state.property.properties);
+	const { properties, currentPropertyId } = useSelector(state => state.property);
 
 
 
@@ -45,79 +46,100 @@ const PropertiesView = () => {
 
 	return (
 		<div className="h-screen w-full bg-background text-on-background flex fixed">
-			<Sidebar activeTab={'properties'} />
+			<div className="flex shrink-0 max-sm:w-16 max-sm:z-60">
+				<Sidebar activeTab="properties" startCollapsed={window.matchMedia('(width < 40rem)').matches} />
+			</div>
 
-			<div className="content__body">
+			<div className="content__body min-w-0 create-property">
 				<Navbar />
-				<main>
-					<div className="flex flex-col gap-6 w-full animate-in fade-in duration-300">
-						{/* Header Panel Grid */}
+				<main className="min-h-0! flex-1 p-0!">
+					<div className="flex min-h-full shrink-0 flex-col gap-6 bg-slate-50 p-3 sm:p-6 motion-safe:animate-in motion-safe:fade-in duration-300">
 						<div className="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 							<div>
 								<h1 className="text-xl font-bold text-on-surface tracking-tight">Properties</h1>
 								<p className="text-[12px] text-on-surface-variant mt-0.5 opacity-80">
-									Manage and monitor your digital assets across environments.
+									Manage your properties, contacts and crawl activity.
 								</p>
 							</div>
 							<button
 								onClick={() => navigate("/create-property")}
-								className="bg-blue-600 text-white hover:bg-secondary-container hover:text-on-secondary-container transition-all px-4 py-2 rounded text-[12px] font-semibold flex items-center gap-1.5 cursor-pointer shadow-md shadow-secondary/15 transform hover:-translate-y-0.5 active:translate-y-0 shrink-0 w-fit"
+								className="flex w-fit shrink-0 cursor-pointer items-center gap-1.5 rounded bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
 							>
-								<span className="material-symbols-outlined text-[15px]">add</span>
+								<LuPlus size={16} aria-hidden="true" />
 								<span>Create Property</span>
 							</button>
 						</div>
 
-						{/* Properties Bento Grid */}
-						<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+						<div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-4">
 							{properties?.map((prop) => {
-								return <div
-									key={prop._id}
-									className={`content__card`}
-								>
-									<div>
-										{/* Card Title Block */}
-										<div className="flex justify-between items-start mb-1  ">
-											<h3 className="text-sm font-bold text-on-surface truncate pr-2" title={prop.name}>
-												{prop.name}
-											</h3>
+								const current = prop._id === currentPropertyId;
+								const businessType = prop.business_type === 'Other' && prop.custom_type
+									? prop.custom_type : prop.business_type;
+								const lastCrawl = prop.last_crawl?.lastCrawl?.createdAt;
+								const phone = prop.property_phone?.trim();
+								const whatsapp = prop.property_whatsapp?.trim();
+								const email = prop.property_email?.trim();
+
+								return (
+									<article key={prop._id} className={`flex min-w-0 flex-col gap-4 rounded-lg border bg-white p-4 shadow-xs transition-shadow hover:shadow-md sm:p-5
+										${current ? 'border-blue-300 ring-1 ring-blue-100' : 'border-slate-200'}`}>
+										<header className="flex items-center gap-3">
+											<div className="min-w-0 flex-1">
+												<h2 className="text-[15px] leading-5 font-semibold tracking-tight text-slate-900 wrap-anywhere">{prop.name}</h2>
+												<div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+													<span className="wrap-anywhere">{businessType}</span>
+													{current && <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">Current</span>}
+												</div>
+											</div>
 											<button
 												onClick={() => navigate(`/property-setting/${prop._id}`)}
-												className="text-on-surface-variant hover:text-on-surface p-1 rounded hover:bg-surface-container-high/50 cursor-pointer flex items-center justify-center">
-												<span className="material-symbols-outlined text-[16px]">settings</span>
-											</button>
-										</div>
-
-										{/* Domain Label Pill */}
-										<div className="inline-flex items-center gap-1 px-2 py-0.5 bg-surface-container-high border border-outline-variant/60 rounded-md text-[10px] font-mono text-on-surface-variant mb-4">
-											<span>{prop.business_type}</span>
-										</div>
-
-										{/* Grid Metrics Rows */}
-										<div className="flex flex-col gap-2.5 text-[12px] border-t border-outline-variant/30 pt-3.5 mb-4  ">
-											{/* Status Row */}
-											<div className="flex justify-between items-center">
-												<span className="text-on-surface-variant opacity-75">Last Crawl</span>
-												<span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${prop.is_verified === true ? 'bg-green-500/10 border border-green-500/20 text-green-400' :
-													'bg-red-500/10 border border-red-500/20 text-red-400'}`}>
-													{moment(prop?.last_crawl?.lastCrawl?.createdAt).format('D/MM/YY hh:mm A')}
-												</span>
-											</div>
-										</div>
-									</div>
-
-									{/* Bottom Card Actions */}
-									<div className="w-full shrink-0  ">
-										<div className="w-full">
-											<button
-												onClick={() => switchProperty(prop)}
-												className="w-full bg-white border border-blue-200 text-blue-400 hover:text-blue-600 hover:border-blue-600 transition-all py-1.5 rounded font-mono text-[12px] font-semibold cursor-pointer text-center block"
+												aria-label={`Settings for ${prop.name}`}
+												className="shrink-0 cursor-pointer rounded p-2 text-slate-500 border border-slate-50 hover:border-slate-200 transition-colors bg-slate-100 hover:text-slate-900"
 											>
-												View Dashboard
+												<LuSettings size={17} />
 											</button>
+										</header>
+
+										{(phone || whatsapp || email) && (
+											<div className="flex flex-col items-start gap-2.5 text-[13px] text-slate-700 wrap-anywhere">
+												{phone && (
+													<a href={`tel:${phone.replace(/[^\d+]/g, '')}`} aria-label={`Call ${phone}`}
+														className="flex items-center gap-2.5 hover:text-blue-700">
+														<LuPhone className="shrink-0 text-blue-600" size={15} aria-hidden="true" />
+														{phone}
+													</a>
+												)}
+												{whatsapp && (
+													<a href={`https://wa.me/${whatsapp.replace(/\D/g, '')}`} aria-label={`WhatsApp ${whatsapp}`}
+														target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 hover:text-emerald-700">
+														<FaWhatsapp className="shrink-0 text-emerald-600" size={17} aria-hidden="true" />
+														{whatsapp}
+													</a>
+												)}
+												{email && (
+													<a href={`mailto:${email}`} className="flex items-center gap-2.5 hover:text-violet-700">
+														<LuMail className="shrink-0 text-violet-600" size={15} aria-hidden="true" />
+														{email}
+													</a>
+												)}
+											</div>
+										)}
+
+										<div className="mt-auto flex flex-wrap items-center justify-between gap-1 border-t border-slate-100 pt-3.5 text-xs text-slate-500">
+											<span className="flex items-center gap-1.5"><LuClock3 aria-hidden="true" />Last crawl</span>
+											<span className="font-medium text-slate-700">
+												{lastCrawl ? moment(lastCrawl).format('D MMM YYYY, h:mm A') : 'Not crawled yet'}
+											</span>
 										</div>
-									</div>
-								</div>
+										<button
+											onClick={() => switchProperty(prop)}
+											className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg py-2.5 text-xs font-semibold transition-colors
+												${current ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-blue-50 text-blue-700 hover:bg-blue-100'}`}
+										>
+											View Dashboard <LuArrowRight size={15} aria-hidden="true" />
+										</button>
+									</article>
+								);
 							})}
 						</div>
 					</div>

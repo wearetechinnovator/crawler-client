@@ -1145,12 +1145,6 @@ const AddWebhook = ({ mode }) => {
                         {/* Save section */}
                         <section className='section__card flex items-center justify-end'>
                             <div className='flex items-center gap-4'>
-                                {/* <button
-                                    className='text-xs px-3 py-2 rounded bg-blue-500 hover:bg-blue-400 text-white cursor-pointer'
-                                >
-                                    <AiOutlineReload className='inline mr-1' size={16} />
-                                    Test Webhook
-                                </button> */}
                                 <button
                                     className='text-xs px-3 py-2 rounded bg-teal-400 hover:bg-teal-300 text-white cursor-pointer'
                                     onClick={() => navigate(-1)}

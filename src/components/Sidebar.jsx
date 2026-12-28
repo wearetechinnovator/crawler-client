@@ -8,6 +8,7 @@ import { LuLink, LuPanelLeftClose, LuPanelLeftOpen } from "react-icons/lu";
 import { HiOutlineChatBubbleLeftRight } from "react-icons/hi2";
 import { BsDatabaseUp } from "react-icons/bs";
 import { FaSignOutAlt } from 'react-icons/fa';
+import { VscSearchSparkle } from 'react-icons/vsc';
 
 
 
@@ -27,6 +28,7 @@ const Sidebar = ({ activeTab, startCollapsed = false }) => {
 		{ id: 'conversation', label: 'Conversation', icon: HiOutlineChatBubbleLeftRight, link: '/conversation' },
 		{ id: 'webhooks', label: 'Webhooks', icon: LuLink, link: '/webhooks' },
 		{ id: 'agent', label: 'Agent', icon: MdOutlineSupportAgent, link: '/agents' },
+		{ id: 'aiMasterSearch', label: 'AI Master Search', icon: VscSearchSparkle, link: '/master-search' },
 	];
 
 

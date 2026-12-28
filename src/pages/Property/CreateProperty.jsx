@@ -153,7 +153,7 @@ const CreatePropertyForm = () => {
 							</label>
 							<input
 								type="text"
-								placeholder="e.g. Techinnovator"
+								placeholder="Enter Phone"
 								value={data.property_phone}
 								onChange={(e) => setData({ ...data, property_phone: e.target.value })}
 								className="w-full px-4 py-2.5 bg-surface border border-blue-300 focus:border-blue-500
@@ -167,7 +167,7 @@ const CreatePropertyForm = () => {
 							</label>
 							<input
 								type="text"
-								placeholder="e.g. Techinnovator"
+								placeholder="Enter Whatsapp number"
 								value={data.property_whatsapp}
 								onChange={(e) => setData({ ...data, property_whatsapp: e.target.value })}
 								className="w-full px-4 py-2.5 bg-surface border border-blue-300 focus:border-blue-500
@@ -181,7 +181,7 @@ const CreatePropertyForm = () => {
 							</label>
 							<input
 								type="text"
-								placeholder="e.g. Techinnovator"
+								placeholder="Enter Email"
 								value={data.property_email}
 								onChange={(e) => setData({ ...data, property_email: e.target.value })}
 								className="w-full px-4 py-2.5 bg-surface border border-blue-300 focus:border-blue-500

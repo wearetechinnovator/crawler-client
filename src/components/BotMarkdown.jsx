@@ -1,7 +1,6 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { visit } from "unist-util-visit";
-// import "./BotMarkdown.css";
 import "../assets/css/BotMarkdown.css";
 
 // Only interpret plain line breaks. Leave all other HTML escaped by ReactMarkdown.

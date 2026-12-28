@@ -21,6 +21,7 @@ import { IoIosMail } from 'react-icons/io';
 import { LuMaximize2 } from "react-icons/lu";
 import { MdOutlineCloseFullscreen } from "react-icons/md";
 import useLiveChat from '@/hooks/useLiveChat';
+import ContantInfoBubble from './ContantInfoBubble';
 
 
 
@@ -62,7 +63,7 @@ const Chat = () => {
     const [inputBg, setInputBg] = useState('transparent');
     const [animateData, setAnimateData] = useState({});
     const [fullScreen, setFullScreen] = useState(false);
-    const [chatType, setChatType] = useState(null) // `chat ` | `voice`;
+    const [chatType, setChatType] = useState(null) // `chat` | `voice`;
     const [isListen, setIsListen] = useState(false);
     const [listenContinuous, setListenContinuous] = useState(false);
     const recognitionRef = useRef(null);
@@ -646,7 +647,7 @@ const Chat = () => {
     }, [chatType]);
 
 
-    const typeMessage = async (message) => {
+    const typeMessage = async (message, contactInfo) => {
         const typingId = Symbol();
 
         stopTypingRef.current = false;
@@ -666,6 +667,11 @@ const Chat = () => {
 
             await new Promise(resolve => setTimeout(resolve, 20));
         }
+
+        if (contactInfo && !stopTypingRef.current) {
+            setChats(rows => rows.map(row => row.typingId === typingId
+                ? { ...row, contactInfo } : row));
+        }
     };
 
     const sendQuery = async (q) => {
@@ -674,6 +680,7 @@ const Chat = () => {
         setLoading(true);
         live.setError("");
         setQuery("");
+
         try {
             if (live.active) {
                 await live.send(text);
@@ -690,13 +697,17 @@ const Chat = () => {
                 })
             });
             const result = await response.json();
+
             if (!response.ok) throw new Error(result.err || "Could not send your message.");
+
             if (result.handoff) {
-                setChats(prev => [...prev, { type: "system", chat: result.data }]);
+                setChats(prev => [...prev, { type: "system", chat: result.data, contactInfo: result.contactInfo }]);
                 live.start(result.handoff);
                 return;
             }
-            await typeMessage(result.data);
+
+            await typeMessage(result.data, result.contactInfo);
+
             if (result.type === "form") {
                 setChats(prev => [...prev, { type: "form", chat: result.hook, payload: null }]);
             }
@@ -828,50 +839,55 @@ const Chat = () => {
                         <div className="support-log" style={chatBody} ref={chatBodyRef} role="log">
                             {
                                 chats?.map((c, index) => {
-                                    return (<React.Fragment key={c.id || index}>{
-                                        c.type === "system" ? (
-                                            <div className='system__chat'>
-                                                {
-                                                    (chats.length - 1 === index && loading) ? (
-                                                        <img src={gemini} className='h-12.5' />
-                                                    ) : (
-                                                        null
-                                                    )
-                                                }
-                                                <div style={systemChatContent} className="min-w-0">
-                                                    <BotMarkdown>{c.chat}</BotMarkdown>
-                                                </div>
-                                            </div>
-                                        ) : c.type === "notice" ? (
-                                            <div className="support-notice" role="status">{c.chat}</div>
-                                        ) : c.type === "agent" ? (
-                                            <div className="support-reply">
-                                                <small>Support agent &middot; {new Date(c.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</small>
-                                                <div style={systemChatContent}>{c.chat}</div>
-                                            </div>
-                                        ) : c.type === "form" ? (
-                                            (() => {
-                                                if (c.payload) {
-                                                    return <DynamicInfoTable payload={c.payload} />
-                                                } else {
-                                                    return <DynamicForm
-                                                        data={c.chat || []}
-                                                        apiKey={property?.public_key}
-                                                        onSubmit={(data) => {
-                                                            const { msg, payload } = data;
-                                                            typeMessage(msg);
-                                                            setChats(rows => rows.map(row => row === c ? { ...row, payload } : row));
-                                                        }}
-                                                    />
-                                                }
-                                            })()
-                                        ) : (
-                                            <div className='user__chat'>
-                                                <div style={userChatContent}>{c.chat}</div>
-                                                {/* <FaUser className='user__icon' size={18} /> */}
-                                            </div>
-                                        )}</React.Fragment>
+                                    return (
+                                        <React.Fragment key={c.id || index}>{
+                                            c.type === "system" ? (
+                                                <div className='system__chat'>
+                                                    {
+                                                        (chats.length - 1 === index && loading) ? (
+                                                            <img src={gemini} className='h-12.5' />
+                                                        ) : (
+                                                            null
+                                                        )
+                                                    }
+                                                    <div className="min-w-0">
+                                                        <div style={systemChatContent} className="min-w-0">
+                                                            <BotMarkdown>{c.chat}</BotMarkdown>
+                                                        </div>
+                                                        {c.contactInfo && <ContantInfoBubble contact={c.contactInfo} />}
+                                                    </div>
 
+                                                </div>
+                                            ) : c.type === "notice" ? (
+                                                <div className="support-notice" role="status">{c.chat}</div>
+                                            ) : c.type === "agent" ? (
+                                                <div className="support-reply">
+                                                    <small>Support agent &middot; {new Date(c.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</small>
+                                                    <div style={systemChatContent}>{c.chat}</div>
+                                                </div>
+                                            ) : c.type === "form" ? (
+                                                (() => {
+                                                    if (c.payload) {
+                                                        return <DynamicInfoTable payload={c.payload} />
+                                                    } else {
+                                                        return <DynamicForm
+                                                            data={c.chat || []}
+                                                            apiKey={property?.public_key}
+                                                            onSubmit={(data) => {
+                                                                const { msg, payload } = data;
+                                                                typeMessage(msg);
+                                                                setChats(rows => rows.map(row => row === c ? { ...row, payload } : row));
+                                                            }}
+                                                        />
+                                                    }
+                                                })()
+                                            ) : (
+                                                <div className='user__chat'>
+                                                    <div style={userChatContent}>{c.chat}</div>
+                                                    {/* <FaUser className='user__icon' size={18} /> */}
+                                                </div>
+                                            )}
+                                        </React.Fragment>
                                     )
                                 })
                             }

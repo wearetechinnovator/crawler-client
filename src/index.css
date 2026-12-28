@@ -483,6 +483,10 @@ main {
   padding-bottom: 60px;
 }
 
+.content__body > main {
+  @apply min-h-0;
+}
+
 main::-webkit-scrollbar {
   background-color: transparent;
   width: 10px;
@@ -500,7 +504,7 @@ main::-webkit-scrollbar-thumb {
 }
 
 .navbar {
-  @apply h-14 border-b border-gray-100 flex items-center justify-between shadow w-full z-50;
+  @apply h-12 shrink-0 border-b border-gray-100 flex items-center justify-between shadow w-full z-50;
   @apply gap-4 pl-6 bg-white sticky top-0 left-0 right-0;
 }
 

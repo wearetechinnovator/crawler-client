@@ -11,6 +11,9 @@ import { IoArrowBackOutline } from "react-icons/io5";
 import { FaRegSave } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import Loading from '../../components/Loading'
+import { LuTrash } from "react-icons/lu";
+import { IoMdAdd } from "react-icons/io";
+import { GoQuestion } from "react-icons/go";
 
 
 const MasterSearch = () => {
@@ -21,32 +24,38 @@ const MasterSearch = () => {
     const [loading, setLoading] = useState(false)
     const [searchConfig, setSearchConfig] = useState({
         is_master_search_enable: null, trigger_id: '', default_search_field_id: '',
-        is_floating_searach: '', window_type: 'full'
+        is_floating_searach: '', window_type: 'full',
     })
+    const [suggestQuestionArr, setSuggestQuestionArr] = useState([]);
 
 
     // Get configuration;
     useEffect(() => {
         if (!propertyId) return;
+        let cancelled = false;
 
         (async () => {
             try {
                 const URL = `${import.meta.env.VITE_API_URL}/api/v1/master-search/${propertyId}`;
                 const req = await fetch(URL, { headers: { "x-crawler": token } })
                 const res = await req.json();
+                if (cancelled) return;
 
                 if (req.status !== 200 && req.status !== 404) {
                     return showToast({ message: res.err, type: 'error' });
                 }
 
-                if (req.status === 200) {
+                if (req.status === 404) {
+                    setSuggestQuestionArr([]);
+                } else {
                     const data = res.data;
+                    setSuggestQuestionArr(Array.isArray(data.suggest_questions) ? data.suggest_questions : []);
                     setSearchConfig({
                         is_master_search_enable: data.is_master_search_enable,
                         trigger_id: data.trigger_id,
                         default_search_field_id: data.default_search_field_id,
                         is_floating_searach: data.is_floating_searach,
-                        window_type: data.window_type,
+                        window_type: data.window_type
                     })
                 }
             } catch (err) {
@@ -57,7 +66,8 @@ const MasterSearch = () => {
                 });
             }
         })()
-    }, [propertyId])
+        return () => { cancelled = true; };
+    }, [propertyId, token, showToast])
 
 
     // Handle master search enable or disable;
@@ -95,6 +105,7 @@ const MasterSearch = () => {
 
     const handleSaveConfig = async () => {
         try {
+            setLoading(true);
             const URL = `${import.meta.env.VITE_API_URL}/api/v1/master-search`;
             const req = await fetch(URL, {
                 method: 'PATCH',
@@ -106,7 +117,8 @@ const MasterSearch = () => {
                     trigger_id: searchConfig.trigger_id,
                     default_search_field_id: searchConfig.default_search_field_id,
                     is_floating_searach: searchConfig.is_floating_searach,
-                    window_type: searchConfig.window
+                    window_type: searchConfig.window,
+                    suggest_questions: suggestQuestionArr.map(q => q.trim()).filter(Boolean)
                 })
             })
             const res = await req.json();
@@ -115,10 +127,12 @@ const MasterSearch = () => {
                 return showToast({ message: res.err, type: 'error' });
             }
 
-            return showToast({ message: res.msg, type: 'error' });
+            return showToast({ message: res.msg, type: 'success' });
 
         } catch (err) {
             return showToast({ message: "Something went wrong", type: 'error' });
+        } finally {
+            setLoading(false);
         }
     }
 
@@ -144,9 +158,8 @@ const MasterSearch = () => {
                             </div>
                         </div>
 
-
                         <section className="content__card">
-                            <div className="w-full flex items-center justify-between">
+                            <div className="w-full flex items-center justify-between border-b pb-2">
                                 <div className='flex items-center gap-2'>
                                     <div className='w-7 h-7 bg-blue-50 p-1 flex items-center justify-center rounded'>
                                         <RiInformation2Fill className='text-blue-500' size={16} />
@@ -165,7 +178,7 @@ const MasterSearch = () => {
                             {/* Configuration form */}
                             {
                                 searchConfig.is_master_search_enable && (
-                                    <div className="w-full mt-4 text-sm">
+                                    <div className="w-full mt-6 text-sm">
                                         <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                                             <div>
                                                 <p className="text-[13px]">Trigger element ID</p>
@@ -199,7 +212,7 @@ const MasterSearch = () => {
                                                 </div>
                                             </div>
 
-                                            <div>
+                                            <div className="w-full flex-1">
                                                 <p className="text-[13px]">Window Type</p>
                                                 <select className="p-2 w-full border rounded 
                                                     flex items-center justify-between outline-none"
@@ -212,15 +225,60 @@ const MasterSearch = () => {
                                             </div>
                                         </div>
 
-                                        <div className="w-full flex items-center justify-end gap-2 mt-4">
+                                        <div className="bg-gray-50 p-4 px-8 border border-gray-100 rounded mt-3">
+                                            <div className="w-full flex justify-between">
+                                                <p className="text-[13px] font-semibold ">
+                                                    <GoQuestion className="inline text-blue-600 mr-1" size={18} />
+                                                    Suggested questions
+                                                </p>
+                                                <button
+                                                    onClick={() => setSuggestQuestionArr(prev => [...prev, ""])}
+                                                    className="bg-blue-500 hover:bg-blue-600
+                                                    text-white rounded px-2 py-1 cursor-pointer"
+                                                >
+                                                    <IoMdAdd className="inline" size={18} />
+                                                    Add More
+                                                </button>
+                                            </div>
+
+                                            <div className="mt-4 flex flex-col gap-3">
+                                                {
+                                                    suggestQuestionArr.map((question, i) => {
+                                                        return (
+                                                            <div className="flex items-center gap-4" key={i}>
+                                                                <input type="text"
+                                                                    placeholder="Enter your question"
+                                                                    value={question}
+                                                                    onChange={e => {
+                                                                        const text = e.target.value;
+                                                                        setSuggestQuestionArr(prev => prev.map((q, idx) => idx === i ? text : q));
+                                                                    }}
+                                                                    className="bg-white p-2 w-full border rounded flex items-center justify-between outline-none"
+                                                                />
+                                                                <button
+                                                                    aria-label={`Delete question ${i + 1}`}
+                                                                    onClick={() => setSuggestQuestionArr(prev => prev.filter((_, idx) => idx !== i))}
+                                                                    className="w-[32px] h-[32px] border border-red-500 text-red-500 
+                                                                    grid place-items-center rounded cursor-pointer">
+                                                                    <LuTrash size={18} />
+                                                                </button>
+                                                            </div>
+                                                        )
+                                                    })
+                                                }
+                                            </div>
+                                        </div>
+
+
+                                        <div className="w-full flex items-center justify-end gap-2 mt-6">
                                             <button
-                                                className='text-xs px-3 py-2 rounded bg-teal-400 hover:bg-teal-300 text-white cursor-pointer'
+                                                className='text-xs px-3 py-2 rounded bg-teal-400 hover:bg-teal-500 text-white cursor-pointer'
                                                 onClick={() => navigate(-1)}
                                             >
-                                                <IoArrowBackOutline className='inline mr-1' size={16} /> Back
+                                                <IoArrowBackOutline className='inline' size={16} /> Back
                                             </button>
                                             <button
-                                                className='flex items-center gap-1 text-xs px-3 py-2 rounded bg-blue-500 hover:bg-blue-400 text-white cursor-pointer'
+                                                className='flex items-center gap-1 text-xs px-3 py-2 rounded bg-blue-500 hover:bg-blue-600 text-white cursor-pointer'
                                                 onClick={handleSaveConfig}
                                                 disabled={loading}
                                             >
@@ -231,7 +289,6 @@ const MasterSearch = () => {
                                     </div>
                                 )
                             }
-
                         </section>
 
                     </div>

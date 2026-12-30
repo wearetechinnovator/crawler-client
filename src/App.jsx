@@ -21,7 +21,9 @@ const Agent = React.lazy(() => import("./pages/Agents/Agent"));
 const ForgotPassword = React.lazy(() => import("./pages/Auth/ForgotPassword"));
 const VerifyOtp = React.lazy(() => import("./pages/Auth/Otp"));
 const ChangePassword = React.lazy(() => import("./pages/Auth/ChangePassword"));
-const MasterSearch = React.lazy(()=>import("./pages/MasterSearch/MasterSearch"))
+const MasterSearch = React.lazy(()=>import("./pages/MasterSearch/MasterSearch"));
+const Integration = React.lazy(()=>import("./pages/Integration/Integration"));
+
 
 // Agent Pages;
 const AgentDashboard = React.lazy(() => import("./pages/Agents/Dashboard/Dashboard"));
@@ -68,6 +70,7 @@ function App() {
 					<Route path="/data-source/verification" element={<VerificationMethod />} />
 					<Route path="/agents" element={<Agent />} />
 					<Route path="/master-search" element={<MasterSearch />} />
+					<Route path="/integration" element={<Integration />} />
 				</Route>
 
 				{/* <Route path="/agent/login" element={<AgentLogin />} /> */}

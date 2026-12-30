@@ -17,10 +17,10 @@ const ProtectedRoute = () => {
                 if (!token) return;
                 const { res } = await checkToken();
 
-                if (res.valid) {
-                    if (location.pathname !== "/create-property" && res.property_count === 0) {
-                        navigate("/create-property", { replace: true });
-                    }
+                // A new user can receive an invitation before owning a property.
+                const canOpenWithoutProperty = ["/create-property", "/properties"].includes(location.pathname);
+                if (res.valid && res.property_count === 0 && !canOpenWithoutProperty) {
+                    navigate("/create-property", { replace: true });
                 }
 
                 setIsAuthenticated(res.valid);

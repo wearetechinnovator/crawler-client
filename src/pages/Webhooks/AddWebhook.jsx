@@ -1,10 +1,11 @@
 import Navbar from '@/components/Navbar'
 import Sidebar from '@/components/Sidebar'
 import { Switch } from '@/components/ui/switch';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, lazy, Suspense } from 'react';
 import { useSelector } from 'react-redux';
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import { coldarkDark } from "react-syntax-highlighter/dist/esm/styles/prism";
+import SyntaxHighlighter from "react-syntax-highlighter/dist/esm/prism-light";
+import json from "react-syntax-highlighter/dist/esm/languages/prism/json";
+import coldarkDark from "react-syntax-highlighter/dist/esm/styles/prism/coldark-dark";
 import {
     Drawer,
     DrawerClose,
@@ -18,7 +19,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 import useToast from '@/hooks/useToast';
 import Toast from '@/components/Toast';
 import Loading from '../../components/Loading'
-
 
 import { FaLink } from 'react-icons/fa6';
 import { RiBracesFill, RiInformation2Fill, RiMindMap } from "react-icons/ri";
@@ -36,17 +36,13 @@ import { IoArrowBackOutline } from "react-icons/io5";
 import { TiFlowMerge } from "react-icons/ti";
 import { RxDragHandleDots2 } from "react-icons/rx";
 import { RiAiGenerate2 } from "react-icons/ri";
-
 import { getHook, saveHook, updateHook, generateDes } from '@/api/webhook';
 import { BsFiletypeJson } from 'react-icons/bs';
-import ExportPayloadDialog from '@/components/ExportPayloadDialog';
-import AceEditor from "react-ace";
 
-import "ace-builds/src-noconflict/mode-json";
-import "ace-builds/src-noconflict/theme-github";
-import "ace-builds/src-noconflict/theme-monokai";
-import "ace-builds/src-noconflict/ext-language_tools";
+const AceEditor = lazy(() => import("@/components/JsonEditor"));
 import { getUserPayloadStructure } from '@/helper/getUserPayloadStructure';
+
+
 
 const INPUT_FIELDS = [
     "text", "number", "date", "time", "date-time", "file",
@@ -84,6 +80,8 @@ function editField(field, index) {
     };
 }
 
+SyntaxHighlighter.registerLanguage("json", json);
+
 const AddWebhook = ({ mode }) => {
     const { id } = useParams();
     const editing = mode === 'edit';
@@ -103,7 +101,6 @@ const AddWebhook = ({ mode }) => {
     const [payloadDrawer, setPayloadDrawer] = useState(false);
     const [headerDrawer, setHeaderDrawer] = useState(false);
     const [dragIndex, setDragIndex] = useState(null);
-    const [payloadDialog, setPayloadDialog] = useState(false);
     const [userRawPayload, setUserRawPayload] = useState("");
     const [userStructurePayload, setUserStructurePayload] = useState(null);
 
@@ -801,11 +798,6 @@ const AddWebhook = ({ mode }) => {
                                 </p>
                             </div>
                             <div className='flex items-center justify-end  mt-3 gap-4'>
-                                {/* <button onClick={() => setPayloadDialog(true)}
-                                    className='bg-blue-50 border-blue-500 rounded text-xs border px-1.5 py-1 text-blue-500 font-semibold cursor-pointer'>
-                                    <FaCode className='inline-block mr-1 -mt-0.5' />
-                                    Generate Data Capture Code
-                                </button> */}
                                 {
                                     data.payload_format === "json" && (
                                         <label
@@ -869,17 +861,25 @@ const AddWebhook = ({ mode }) => {
                                                     Load JSON
                                                 </button>
                                             </div>
-                                            <AceEditor
-                                                mode="json"
-                                                setOptions={{ useWorker: false }}
-                                                theme="monokai"
-                                                onChange={setUserRawPayload}
-                                                value={userRawPayload}
-                                                name="userPayload"
-                                                editorProps={{ $blockScrolling: true }}
-                                                height='350px'
-                                                width="100%"
-                                            />
+                                            <Suspense
+                                                fallback={
+                                                    <div className="h-87.5 flex items-center justify-center bg-gray-100">
+                                                        <p className="text-sm text-gray-500">Loading editor...</p>
+                                                    </div>
+                                                }
+                                            >
+                                                <AceEditor
+                                                    mode="json"
+                                                    setOptions={{ useWorker: false }}
+                                                    theme="monokai"
+                                                    onChange={setUserRawPayload}
+                                                    value={userRawPayload}
+                                                    name="userPayload"
+                                                    editorProps={{ $blockScrolling: true }}
+                                                    height="350px"
+                                                    width="100%"
+                                                />
+                                            </Suspense>
                                         </div>
 
                                         {/* Mapped JSON */}
@@ -1542,16 +1542,6 @@ const AddWebhook = ({ mode }) => {
                 isVisible={toast.isVisible}
                 onClose={hideToast}
             />
-
-            <ExportPayloadDialog
-                open={payloadDialog}
-                setOpen={(v) => {
-                    setPayloadDialog(v)
-                }}
-                payload={payloadPreview}
-
-            />
-
         </>
     )
 }

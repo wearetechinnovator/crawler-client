@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Cookies from 'js-cookie';
 import { ImEmbed } from "react-icons/im";
-import { MdOutlineSupportAgent, MdSpaceDashboard } from "react-icons/md";
+import { MdOutlineSupportAgent, MdSpaceDashboard, MdOutlineSettingsSuggest } from "react-icons/md";
 import { TbWorld } from "react-icons/tb";
-import { LuLink, LuPanelLeftClose, LuPanelLeftOpen } from "react-icons/lu";
+import { LuCopyright, LuLink, LuPanelLeftClose, LuPanelLeftOpen, LuUserRound } from "react-icons/lu";
 import { HiOutlineChatBubbleLeftRight } from "react-icons/hi2";
 import { BsDatabaseUp } from "react-icons/bs";
 import { FaSignOutAlt } from 'react-icons/fa';
 import { VscSearchSparkle } from 'react-icons/vsc';
+
 
 
 
@@ -24,13 +25,13 @@ const Sidebar = ({ activeTab, startCollapsed = false }) => {
 		{ id: 'dashboard', label: 'Dashboard', icon: MdSpaceDashboard, link: '/' },
 		{ id: 'properties', label: 'Properties', icon: TbWorld, link: '/properties' },
 		{ id: 'datasource', label: 'Data Source', icon: BsDatabaseUp, link: '/data-source' },
-		{ id: 'embed', label: 'Widgets', icon: ImEmbed, link: '/embed-bot' },
+		{ id: 'embed', label: 'Widget Settings', icon: MdOutlineSettingsSuggest, link: '/embed-bot' },
+		{ id: 'aiMasterSearch', label: 'AI Master Search', icon: VscSearchSparkle, link: '/master-search' },
 		{ id: 'conversation', label: 'Conversation', icon: HiOutlineChatBubbleLeftRight, link: '/conversation' },
 		{ id: 'webhooks', label: 'Webhooks', icon: LuLink, link: '/webhooks' },
+		{ id: 'integration', label: 'Integration', icon: ImEmbed, link: '/integration' },
 		{ id: 'agent', label: 'Agent', icon: MdOutlineSupportAgent, link: '/agents' },
-		{ id: 'aiMasterSearch', label: 'AI Master Search', icon: VscSearchSparkle, link: '/master-search' },
 	];
-
 
 
 	const logout = () => {
@@ -104,27 +105,40 @@ const Sidebar = ({ activeTab, startCollapsed = false }) => {
 			</div>
 
 			{/* Sidebar Footer */}
-			{isCollapsed ? (
-				<div className="p-3 border-t border-outline-variant/50 flex flex-col items-center gap-2 shrink-0">
-					<button
-						onClick={logout}
-						className="text-on-surface-variant hover:text-error transition-colors p-1.5 rounded hover:bg-surface-container-high/60 flex items-center justify-center cursor-pointer"
-						title="Sign Out"
-					>
-						<FaSignOutAlt size={18} />
-					</button>
+			<footer className={`flex shrink-0 items-center border-t border-outline-variant/50 py-3 text-[11px]
+				${isCollapsed ? 'flex-col gap-2' : 'justify-between px-3'}`}>
+				<div>
+					{!isCollapsed && (
+						<p className="flex items-center gap-1.5 font-medium text-gray-200">
+							<LuUserRound
+								aria-hidden="true"
+								className="size-5 rounded-full bg-blue-500/20 p-0.5 text-blue-300"
+							/>
+							Administrator
+						</p>
+					)}
+					<div className={`flex items-center ${isCollapsed ? 'flex-col gap-1' : 'mt-1 gap-2'}`}>
+						<span className="text-slate-400">v0.0.1</span>
+						<span
+							className={`flex items-center gap-1 text-slate-300 ${isCollapsed ? '' : 'border-l border-slate-600 pl-2'}`}
+							title={isCollapsed ? '© Techinnovator' : undefined}
+						>
+							<LuCopyright size={13} aria-hidden="true" />
+							<span className="sr-only">Copyright </span>
+							<span className={isCollapsed ? 'sr-only' : undefined}>Techinnovator</span>
+						</span>
+					</div>
 				</div>
-			) : (
-				<div className="px-3 py-3 border-t border-outline-variant/50 text-[11px] flex items-center justify-between">
-					<span className="text-gray-200">Administrator</span>
-					<button
-						onClick={logout}
-						className="text-blue-500 hover:underline cursor-pointer block mt-1 text-[11px] font-semibold"
-					>
-						<FaSignOutAlt size={20}/>
-					</button>
-				</div>
-			)}
+				<button
+					type="button"
+					onClick={logout}
+					className="cursor-pointer rounded p-1 text-blue-500 transition-colors hover:text-blue-300"
+					title="Sign Out"
+					aria-label="Sign Out"
+				>
+					<FaSignOutAlt size={isCollapsed ? 18 : 20} />
+				</button>
+			</footer>
 		</aside>
 	);
 };

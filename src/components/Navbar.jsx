@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Cookies from 'js-cookie';
 import PropertiesList from './PropertiesList';
+import ThemeSelect from './ThemeSelect';
 import { FaCircleUser } from "react-icons/fa6";
 import Toast from './Toast';
 import useToast from '../hooks/useToast';
@@ -33,7 +34,7 @@ const Navbar = () => {
                 const data = res.data;
                 dispatch(add(data));
 
-            } catch (err) {
+            } catch {
                 return showToast({ message: 'Something went wrong', type: 'error' });
             }
         })()
@@ -52,15 +53,17 @@ const Navbar = () => {
 
 
     return (
-        <nav className="navbar">
+        <nav className="navbar @container">
             <PropertiesList />
             <div className='nav__actions'>
+                <ThemeSelect />
+
                 {/* Profile Dropdown Container */}
-                <div className="relative group py-2">
+                <div className="relative group py-2 border-l px-2">
                     {/* Circular Profile Avatar */}
-                    <div className='flex items-center gap-3 cursor-pointer bg-whtie'>
-                        <div>
-                            <p className='text-xs font-semibold'>{userData?.name}</p>
+                    <div className='flex items-center gap-3 cursor-pointer'>
+                        <div className="hidden @min-[32rem]:block">
+                            <p className='max-w-36 truncate text-xs font-semibold'>{userData?.name}</p>
                             <p className='text-[9px] text-gray-500 text-end'>Admin</p>
                         </div>
                         {
@@ -75,12 +78,16 @@ const Navbar = () => {
                         }
                     </div>
 
-
                     {/* Dropdown Menu */}
-                    <div className="absolute right-0 top-full w-36 bg-surface-container border border-outline-variant rounded-lg shadow-xl py-1 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 z-50 transform origin-top-right scale-95 group-hover:scale-100">
-                        <button
-                            onClick={() => navigate("/profile")}
-                            className="w-full px-3 py-2 text-left text-xs font-semibold text-on-surface hover:bg-surface-container-high hover:text-blue-500 flex items-center gap-2 cursor-pointer transition-colors"
+                    <div className="absolute right-0 top-full w-36 bg-white border 
+                        border-outline-variant rounded-lg shadow-xl py-1 opacity-0 pointer-events-none 
+                        group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 
+                        z-50 transform origin-top-right scale-95 group-hover:scale-100"
+                    >
+                        <button onClick={() => navigate("/profile")}
+                            className="w-full px-3 py-2 text-left text-xs font-semibold text-on-surface 
+                            hover:bg-surface-container-high hover:text-blue-500 flex items-center 
+                            gap-2 cursor-pointer transition-colors"
                         >
                             <span className="material-symbols-outlined text-[15px]">person</span>
                             Profile

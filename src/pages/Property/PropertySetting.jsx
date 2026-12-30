@@ -22,6 +22,7 @@ import { AiTwotoneNotification } from "react-icons/ai";
 
 import MySwitch from '@/components/MySwitch';
 import EditPromptDialog from '@/components/EditPromptDialog';
+import TransferOwnership from './TransferOwnership.jsx';
 
 
 const PRESERVE_EQUALIZER = [
@@ -350,7 +351,7 @@ const PropertySetting = () => {
             if (status !== 200) {
                 return showToast({ message: res.err, type: 'error' });
             }
-            
+
             document.location.reload();
 
         } catch (err) {
@@ -488,219 +489,219 @@ const PropertySetting = () => {
 
                         {/* AI Behavior Settings & Custome Prompt & Danger Zone */}
                         <section className='w-full flex flex-col md:flex-row md:items-start gap-3'>
-                            <div className='w-full section__card'>
-                                <div className='w-full flex items-center justify-between'>
-                                    <div>
-                                        <p className='font-semibold'>AI Behavior Settings</p>
-                                        <p className='text-xs text-gray-600'>Control how AI intetacts and work with human user.</p>
-                                    </div>
-                                    <select
-                                        className='border rounded outline-none text-sm p-1 border-blue-400 bg-blue-50'
-                                        onChange={aiBehaviorEqualizer}
-                                        value={propertySetting.behavior_equalizer}
-                                    >
-                                        <option value="balance_assistant">Balanced Assistant</option>
-                                        <option value="friendly_guide">Friendly Guide</option>
-                                        <option value="professional_expart">Professional Expert</option>
-                                        <option value="customer_support">Customer Support</option>
-                                        <option value="deep_expert">Deep Expert</option>
-                                        <option value="sales_assitant">Sales Assistant</option>
-                                        <option value="knowledge_base_assistant">Knowledge Base Assistant</option>
-                                        <option value="custom">Custom</option>
-                                        {customEqualizerList?.map(item => (
-                                            <option value={item._id} key={item._id}>
-                                                {item.equalizer_name}
-                                            </option>
-                                        ))}
-                                    </select>
+                            <div className='w-full'>
+                                <div className='w-full section__card'>
+                                    <div className='w-full flex items-center justify-between'>
+                                        <div>
+                                            <p className='font-semibold'>AI Behavior Settings</p>
+                                            <p className='text-xs text-gray-600'>Control how AI intetacts and work with human user.</p>
+                                        </div>
+                                        <select
+                                            className='border rounded outline-none text-sm p-1 border-blue-400 bg-blue-50'
+                                            onChange={aiBehaviorEqualizer}
+                                            value={propertySetting.behavior_equalizer}
+                                        >
+                                            <option value="balance_assistant">Balanced Assistant</option>
+                                            <option value="friendly_guide">Friendly Guide</option>
+                                            <option value="professional_expart">Professional Expert</option>
+                                            <option value="customer_support">Customer Support</option>
+                                            <option value="deep_expert">Deep Expert</option>
+                                            <option value="sales_assitant">Sales Assistant</option>
+                                            <option value="knowledge_base_assistant">Knowledge Base Assistant</option>
+                                            <option value="custom">Custom</option>
+                                            {customEqualizerList?.map(item => (
+                                                <option value={item._id} key={item._id}>
+                                                    {item.equalizer_name}
+                                                </option>
+                                            ))}
+                                        </select>
 
-                                    {isCustomEqualizer && (
-                                        <button
-                                            onClick={handleDeleteCustomEqualizer}
-                                            className='w-6.25 h-6.25 grid place-items-center text-red-500
-                                            cursor-pointer text-xs bg-red-200 rounded '>
-                                            <FaTrash />
-                                        </button>
-                                    )}
-                                </div>
-                                {
-                                    propertySetting.behavior_equalizer === "custom" && (
-                                        <div className='w-full flex justify-end gap-1 text-xs'>
-                                            <input type="text"
-                                                placeholder='Custom name...'
-                                                className='w-37 border rounded outline-none p-1 border-blue-400 bg-blue-50'
-                                                value={customEqualizerName}
-                                                disabled={savingEqualizer}
-                                                onChange={(e) => setCustomEqualizerName(e.target.value)}
-                                            />
+                                        {isCustomEqualizer && (
                                             <button
-                                                onClick={handleSaveCustomEqualizer}
-                                                disabled={!customEqualizerList || savingEqualizer}
-                                                className='bg-blue-50 border border-blue-200 font-semibold text-blue-600 rounded px-2 py-1 cursor-pointer'
-                                            >
-                                                {savingEqualizer ? 'Saving...' : 'Save'}
+                                                onClick={handleDeleteCustomEqualizer}
+                                                className='w-6.25 h-6.25 grid place-items-center text-red-500
+                                            cursor-pointer text-xs bg-red-200 rounded '>
+                                                <FaTrash />
                                             </button>
-                                        </div>
-                                    )
-                                }
-
-                                <div className='mt-4'>
-                                    <div className='behavior__rows'>
-                                        <div className='content__icon'>
-                                            <div className={`bg-blue-100 w-8.5 h-7.5 rounded-sm p-1 grid place-items-center`}>
-                                                <FaUser
-                                                    className={`text-blue-600`}
-                                                    size={16}
+                                        )}
+                                    </div>
+                                    {
+                                        propertySetting.behavior_equalizer === "custom" && (
+                                            <div className='w-full flex justify-end gap-1 text-xs'>
+                                                <input type="text"
+                                                    placeholder='Custom name...'
+                                                    className='w-37 border rounded outline-none p-1 border-blue-400 bg-blue-50'
+                                                    value={customEqualizerName}
+                                                    disabled={savingEqualizer}
+                                                    onChange={(e) => setCustomEqualizerName(e.target.value)}
                                                 />
+                                                <button
+                                                    onClick={handleSaveCustomEqualizer}
+                                                    disabled={!customEqualizerList || savingEqualizer}
+                                                    className='bg-blue-50 border border-blue-200 font-semibold text-blue-600 rounded px-2 py-1 cursor-pointer'
+                                                >
+                                                    {savingEqualizer ? 'Saving...' : 'Save'}
+                                                </button>
                                             </div>
-                                            <div className='content'>
-                                                <p>How AI Behaves with Humans</p>
-                                                <p>Set the AI's role and interaction style.</p>
-                                            </div>
-                                        </div>
-                                        <select
-                                            value={propertySetting.behaves_with_human}
-                                            onChange={(e) => {
-                                                savePropertySetting({
-                                                    ...propertySetting, behaves_with_human: e.target.value
-                                                })
+                                        )
+                                    }
 
-                                            }}
-                                            disabled={propertySetting.behavior_equalizer !== "custom"}
-                                            className={`
+                                    <div className='mt-4'>
+                                        <div className='behavior__rows'>
+                                            <div className='content__icon'>
+                                                <div className={`bg-blue-100 w-8.5 h-7.5 rounded-sm p-1 grid place-items-center`}>
+                                                    <FaUser
+                                                        className={`text-blue-600`}
+                                                        size={16}
+                                                    />
+                                                </div>
+                                                <div className='content'>
+                                                    <p>How AI Behaves with Humans</p>
+                                                    <p>Set the AI's role and interaction style.</p>
+                                                </div>
+                                            </div>
+                                            <select
+                                                value={propertySetting.behaves_with_human}
+                                                onChange={(e) => {
+                                                    savePropertySetting({
+                                                        ...propertySetting, behaves_with_human: e.target.value
+                                                    })
+
+                                                }}
+                                                disabled={propertySetting.behavior_equalizer !== "custom"}
+                                                className={`
                                                 ${propertySetting.behavior_equalizer !== "custom" && 'bg-gray-200'}
                                             `}
-                                        >
-                                            <option value="helpful_assistant">Helpful Assistant</option>
-                                            <option value="friendly_advisor">Friendly Advisor</option>
-                                            <option value="professional_consultant">Professional Consultant</option>
-                                            <option value="customer_support_agent">Customer Support Agent</option>
-                                            <option value="expert_specialist">Expert Specialist</option>
-                                            <option value="sales_assistant">Sales Assistant</option>
-                                            <option value="strict_knowledge_assistant">Strict Knowledge Assistant</option>
-                                        </select>
-                                    </div>
-
-                                    <div className='behavior__rows'>
-                                        <div className='content__icon'>
-                                            <div className={`bg-blue-100 w-8.5 h-7.5 rounded-sm p-1 grid place-items-center`}>
-                                                <PiStarFour
-                                                    className={`text-blue-600`}
-                                                    size={16}
-                                                />
-                                            </div>
-                                            <div className='content'>
-                                                <p>Response Creativity</p>
-                                                <p>Control the creativity level of AI response</p>
-                                            </div>
+                                            >
+                                                <option value="helpful_assistant">Helpful Assistant</option>
+                                                <option value="friendly_advisor">Friendly Advisor</option>
+                                                <option value="professional_consultant">Professional Consultant</option>
+                                                <option value="customer_support_agent">Customer Support Agent</option>
+                                                <option value="expert_specialist">Expert Specialist</option>
+                                                <option value="sales_assistant">Sales Assistant</option>
+                                                <option value="strict_knowledge_assistant">Strict Knowledge Assistant</option>
+                                            </select>
                                         </div>
-                                        <select
-                                            value={propertySetting.response_creativity}
-                                            onChange={(e) => {
-                                                savePropertySetting({
-                                                    ...propertySetting, response_creativity: e.target.value
-                                                })
-                                            }}
-                                            disabled={propertySetting.behavior_equalizer !== "custom"}
-                                            className={`
+
+                                        <div className='behavior__rows'>
+                                            <div className='content__icon'>
+                                                <div className={`bg-blue-100 w-8.5 h-7.5 rounded-sm p-1 grid place-items-center`}>
+                                                    <PiStarFour
+                                                        className={`text-blue-600`}
+                                                        size={16}
+                                                    />
+                                                </div>
+                                                <div className='content'>
+                                                    <p>Response Creativity</p>
+                                                    <p>Control the creativity level of AI response</p>
+                                                </div>
+                                            </div>
+                                            <select
+                                                value={propertySetting.response_creativity}
+                                                onChange={(e) => {
+                                                    savePropertySetting({
+                                                        ...propertySetting, response_creativity: e.target.value
+                                                    })
+                                                }}
+                                                disabled={propertySetting.behavior_equalizer !== "custom"}
+                                                className={`
                                                 ${propertySetting.behavior_equalizer !== "custom" && 'bg-gray-200'}
                                             `}
-                                        >
-                                            <option value="precise">Precise</option>
-                                            <option value="balanced">Balanced</option>
-                                            <option value="creative">Creative</option>
-                                        </select>
-                                    </div>
-
-                                    <div className='behavior__rows'>
-                                        <div className='content__icon'>
-                                            <div className={`bg-blue-100 w-8.5 h-7.5 rounded-sm p-1 grid place-items-center`}>
-                                                <CiViewTimeline
-                                                    className={`text-blue-600`}
-                                                    size={16}
-                                                />
-                                            </div>
-                                            <div className='content'>
-                                                <p>Response Length</p>
-                                                <p>Set the preferred lenght of AI</p>
-                                            </div>
+                                            >
+                                                <option value="precise">Precise</option>
+                                                <option value="balanced">Balanced</option>
+                                                <option value="creative">Creative</option>
+                                            </select>
                                         </div>
-                                        <select
-                                            value={propertySetting.response_length}
-                                            onChange={(e) => {
-                                                savePropertySetting({
-                                                    ...propertySetting, response_length: e.target.value
-                                                })
-                                            }}
-                                            disabled={propertySetting.behavior_equalizer !== "custom"}
-                                            className={`
+
+                                        <div className='behavior__rows'>
+                                            <div className='content__icon'>
+                                                <div className={`bg-blue-100 w-8.5 h-7.5 rounded-sm p-1 grid place-items-center`}>
+                                                    <CiViewTimeline
+                                                        className={`text-blue-600`}
+                                                        size={16}
+                                                    />
+                                                </div>
+                                                <div className='content'>
+                                                    <p>Response Length</p>
+                                                    <p>Set the preferred lenght of AI</p>
+                                                </div>
+                                            </div>
+                                            <select
+                                                value={propertySetting.response_length}
+                                                onChange={(e) => {
+                                                    savePropertySetting({
+                                                        ...propertySetting, response_length: e.target.value
+                                                    })
+                                                }}
+                                                disabled={propertySetting.behavior_equalizer !== "custom"}
+                                                className={`
                                                 ${propertySetting.behavior_equalizer !== "custom" && 'bg-gray-200'}
                                             `}
-                                        >
-                                            <option value="concise">Concise</option>
-                                            <option value="short">Short</option>
-                                            <option value="medium">Medium</option>
-                                            <option value="detailed">Detailed</option>
-                                            <option value="very_detailed">Very Detailed</option>
-                                        </select>
-                                    </div>
-
-                                    <div className='behavior__rows'>
-                                        <div className='content__icon'>
-                                            <div className={`bg-blue-100 w-8.5 h-7.5 rounded-sm p-1 grid place-items-center`}>
-                                                <MdLanguage
-                                                    className={`text-blue-600`}
-                                                    size={16}
-                                                />
-                                            </div>
-                                            <div className='content'>
-                                                <p>Language</p>
-                                                <p>Choose the default language of AI response</p>
-                                            </div>
+                                            >
+                                                <option value="concise">Concise</option>
+                                                <option value="short">Short</option>
+                                                <option value="medium">Medium</option>
+                                                <option value="detailed">Detailed</option>
+                                                <option value="very_detailed">Very Detailed</option>
+                                            </select>
                                         </div>
-                                        <select
-                                            value={propertySetting.language}
-                                            onChange={(e) => {
-                                                savePropertySetting({
-                                                    ...propertySetting, language: e.target.value
-                                                })
 
-                                            }}
-                                        >
-                                            <option value="english">English</option>
-                                            <option value="hindi">Hindi</option>
-                                            <option value="auto">Auto Detect</option>
-                                        </select>
-                                    </div>
+                                        <div className='behavior__rows'>
+                                            <div className='content__icon'>
+                                                <div className={`bg-blue-100 w-8.5 h-7.5 rounded-sm p-1 grid place-items-center`}>
+                                                    <MdLanguage
+                                                        className={`text-blue-600`}
+                                                        size={16}
+                                                    />
+                                                </div>
+                                                <div className='content'>
+                                                    <p>Language</p>
+                                                    <p>Choose the default language of AI response</p>
+                                                </div>
+                                            </div>
+                                            <select
+                                                value={propertySetting.language}
+                                                onChange={(e) => {
+                                                    savePropertySetting({
+                                                        ...propertySetting, language: e.target.value
+                                                    })
 
-                                    <div className='behavior__rows'>
-                                        <div className='content__icon'>
-                                            <div className={`bg-blue-100 w-8.5 h-7.5 rounded-sm p-1 grid place-items-center`}>
-                                                <IoShieldCheckmarkOutline
-                                                    className={`text-blue-600`}
-                                                    size={16}
-                                                />
-                                            </div>
-                                            <div className='content'>
-                                                <p>Knowledge Strictness</p>
-                                                <p>Limit AI to your data source only.</p>
-                                            </div>
+                                                }}
+                                            >
+                                                <option value="english">English</option>
+                                                <option value="hindi">Hindi</option>
+                                                <option value="auto">Auto Detect</option>
+                                            </select>
                                         </div>
-                                        <MySwitch
-                                            value={propertySetting.knowledge_strictness}
-                                            onChange={(v) => {
-                                                savePropertySetting({
-                                                    ...propertySetting,
-                                                    knowledge_strictness: v
-                                                })
-                                            }}
-                                        />
+
+                                        <div className='behavior__rows'>
+                                            <div className='content__icon'>
+                                                <div className={`bg-blue-100 w-8.5 h-7.5 rounded-sm p-1 grid place-items-center`}>
+                                                    <IoShieldCheckmarkOutline
+                                                        className={`text-blue-600`}
+                                                        size={16}
+                                                    />
+                                                </div>
+                                                <div className='content'>
+                                                    <p>Knowledge Strictness</p>
+                                                    <p>Limit AI to your data source only.</p>
+                                                </div>
+                                            </div>
+                                            <MySwitch
+                                                value={propertySetting.knowledge_strictness}
+                                                onChange={(v) => {
+                                                    savePropertySetting({
+                                                        ...propertySetting,
+                                                        knowledge_strictness: v
+                                                    })
+                                                }}
+                                            />
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-
-                            <div className=''>
+                                {/* Custom Prompt & Tone */}
                                 <div className='section__card'>
                                     <p className='font-semibold'>Custom Prompt & Tone</p>
                                     <p className='text-xs text-gray-600'>Customize the AI's personality and tone.</p>
@@ -758,6 +759,17 @@ const PropertySetting = () => {
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+
+
+                            <div className=''>
+                                <TransferOwnership
+                                    key={id}
+                                    property={property}
+                                    token={token}
+                                    showToast={showToast}
+                                />
+
                                 {/* Danger Zone */}
                                 <div className='mt-3 rounded-lg flex flex-col-reverse md:flex-row gap-4 overflow-hidden shadow border-gray-100'>
                                     <div className=''>
@@ -788,7 +800,7 @@ const PropertySetting = () => {
             </div>
 
             {/* Delete Dialog */}
-            <dialog ref={dialogRef} className='bg-white rounded-xl max-w-md mx-auto mt-20 shadow-2xl transition'>
+            <dialog ref={dialogRef} className='bg-white rounded-xl max-w-md mx-auto mt-20 shadow-2xl transition backdrop:bg-slate-950/50 backdrop:backdrop-blur-xs'>
                 <div className='p-4 flex items-center justify-between'>
                     <p className='font-semibold'>Are you absolutely sure?</p>
                     <span

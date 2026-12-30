@@ -23,8 +23,8 @@ const MasterSearch = () => {
     const { toast, showToast, hideToast } = useToast();
     const [loading, setLoading] = useState(false)
     const [searchConfig, setSearchConfig] = useState({
-        is_master_search_enable: null, trigger_id: '', default_search_field_id: '',
-        is_floating_searach: '', window_type: 'full',
+        is_master_search_enable: null, trigger_class: '', default_search_field_class: '',
+        is_floating_searach: false, window_type: 'full',
     })
     const [suggestQuestionArr, setSuggestQuestionArr] = useState([]);
 
@@ -52,10 +52,10 @@ const MasterSearch = () => {
                     setSuggestQuestionArr(Array.isArray(data.suggest_questions) ? data.suggest_questions : []);
                     setSearchConfig({
                         is_master_search_enable: data.is_master_search_enable,
-                        trigger_id: data.trigger_id,
-                        default_search_field_id: data.default_search_field_id,
+                        trigger_class: data.trigger_class ?? '',
+                        default_search_field_class: data.default_search_field_class ?? '',
                         is_floating_searach: data.is_floating_searach,
-                        window_type: data.window_type
+                        window_type: data.window_type ?? 'full'
                     })
                 }
             } catch (err) {
@@ -70,40 +70,36 @@ const MasterSearch = () => {
     }, [propertyId, token, showToast])
 
 
-    // Handle master search enable or disable;
-    useEffect(() => {
-        if (
-            searchConfig.is_master_search_enable === null ||
-            searchConfig.is_master_search_enable === undefined
-        ) return;
-
-        (async () => {
-            try {
-                const URL = `${import.meta.env.VITE_API_URL}/api/v1/master-search`;
-                const req = await fetch(URL, {
-                    method: 'POST',
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        token, property_id: propertyId,
-                        is_master_search_enable: searchConfig.is_master_search_enable
-                    })
-                })
-                const res = await req.json();
-
-                if (req.status !== 200) {
-                    return showToast({ message: res.err, type: 'error' });
-                }
-
-            } catch (err) {
-                return showToast({ message: "Something went wrong", type: 'error' });
-            }
-        })()
-    }, [searchConfig.is_master_search_enable])
+    const toggleSearch = async (enabled) => {
+        const previous = searchConfig.is_master_search_enable;
+        setSearchConfig(prev => ({ ...prev, is_master_search_enable: enabled }));
+        setLoading(true);
+        try {
+            const req = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/master-search`, {
+                method: 'POST',
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ token, property_id: propertyId, is_master_search_enable: enabled })
+            });
+            if (!req.ok) throw new Error((await req.json()).err);
+        } catch (error) {
+            setSearchConfig(prev => ({ ...prev, is_master_search_enable: previous }));
+            showToast({ message: error.message || "Could not update search settings", type: 'error' });
+        } finally {
+            setLoading(false);
+        }
+    }
 
 
     const handleSaveConfig = async () => {
+        const triggerClass = searchConfig.trigger_class.trim();
+        const fieldClass = searchConfig.default_search_field_class.trim();
+        if ([triggerClass, fieldClass].some(name => name && !/^\.?[^.#\s]+$/.test(name))) {
+            return showToast({ message: 'Enter one class per field, such as search-button.', type: 'error' });
+        }
+        const classes = {
+            trigger_class: triggerClass.replace(/^\./, ''),
+            default_search_field_class: fieldClass.replace(/^\./, ''),
+        };
         try {
             setLoading(true);
             const URL = `${import.meta.env.VITE_API_URL}/api/v1/master-search`;
@@ -114,10 +110,9 @@ const MasterSearch = () => {
                 },
                 body: JSON.stringify({
                     token, property_id: propertyId,
-                    trigger_id: searchConfig.trigger_id,
-                    default_search_field_id: searchConfig.default_search_field_id,
+                    ...classes,
                     is_floating_searach: searchConfig.is_floating_searach,
-                    window_type: searchConfig.window,
+                    window_type: searchConfig.window_type,
                     suggest_questions: suggestQuestionArr.map(q => q.trim()).filter(Boolean)
                 })
             })
@@ -127,9 +122,10 @@ const MasterSearch = () => {
                 return showToast({ message: res.err, type: 'error' });
             }
 
+            setSearchConfig(prev => ({ ...prev, ...classes }));
             return showToast({ message: res.msg, type: 'success' });
 
-        } catch (err) {
+        } catch {
             return showToast({ message: "Something went wrong", type: 'error' });
         } finally {
             setLoading(false);
@@ -167,12 +163,9 @@ const MasterSearch = () => {
                                     <p className='text-sm font-semibold'>Search Configuration</p>
                                 </div>
 
-                                <MySwitch
-                                    value={searchConfig.is_master_search_enable}
-                                    onChange={(v) => {
-                                        setSearchConfig({ ...searchConfig, is_master_search_enable: v })
-                                    }}
-                                />
+                                <div inert={loading || !propertyId}>
+                                    <MySwitch value={searchConfig.is_master_search_enable} onChange={toggleSearch} />
+                                </div>
                             </div>
 
                             {/* Configuration form */}
@@ -180,25 +173,27 @@ const MasterSearch = () => {
                                 searchConfig.is_master_search_enable && (
                                     <div className="w-full mt-6 text-sm">
                                         <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                                            <div>
-                                                <p className="text-[13px]">Trigger element ID</p>
+                                            <label>
+                                                <span className="text-[13px]">Trigger element class</span>
                                                 <input type="text"
-                                                    placeholder="Enter trigger id"
-                                                    className="outline-none p-2 rounded border w-full"
-                                                    value={searchConfig.trigger_id}
-                                                    onChange={(e) => setSearchConfig({ ...searchConfig, trigger_id: e.target.value })}
+                                                    placeholder="search-button"
+                                                    className="p-2 rounded border w-full focus:outline-blue-500"
+                                                    value={searchConfig.trigger_class}
+                                                    onChange={(e) => setSearchConfig({ ...searchConfig, trigger_class: e.target.value })}
                                                 />
-                                            </div>
+                                                <span className="text-xs text-on-surface-variant">Click any element with this class to open search.</span>
+                                            </label>
 
-                                            <div>
-                                                <p className="text-[13px]">Default Search field ID</p>
+                                            <label>
+                                                <span className="text-[13px]">Default search field class</span>
                                                 <input type="text"
-                                                    placeholder="Enter Serach field id"
-                                                    className="outline-none p-2 rounded border w-full"
-                                                    value={searchConfig.default_search_field_id}
-                                                    onChange={(e) => setSearchConfig({ ...searchConfig, default_search_field_id: e.target.value })}
+                                                    placeholder="search-input"
+                                                    className="p-2 rounded border w-full focus:outline-blue-500"
+                                                    value={searchConfig.default_search_field_class}
+                                                    onChange={(e) => setSearchConfig({ ...searchConfig, default_search_field_class: e.target.value })}
                                                 />
-                                            </div>
+                                                <span className="text-xs text-on-surface-variant">Optional. Group the input and trigger in the same form or container.</span>
+                                            </label>
 
                                             <div>
                                                 <p className="text-[13px]">Floating Search icon</p>
@@ -283,7 +278,7 @@ const MasterSearch = () => {
                                                 disabled={loading}
                                             >
                                                 {loading ? <Loading /> : <FaRegSave size={16} />}
-                                                Save Webhook
+                                                Save Settings
                                             </button>
                                         </div>
                                     </div>

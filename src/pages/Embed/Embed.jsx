@@ -1,24 +1,16 @@
 import React, { useState } from 'react';
 import Sidebar from '../../components/Sidebar';
 import Navbar from '../../components/Navbar';
-import { TiKey } from "react-icons/ti";
-import { MdConnectWithoutContact, MdContentCopy } from "react-icons/md";
-import { FaCheck, FaPlay, FaStop } from "react-icons/fa6";
+import { MdConnectWithoutContact } from "react-icons/md";
 import useToast from '../../hooks/useToast';
 import Cookies from 'js-cookie';
 import Toast from '../../components/Toast';
 import { useSelector } from 'react-redux';
 import { useEffect } from 'react';
-import Loading from '../../components/Loading'
 
-import { ImEmbed } from "react-icons/im";
-import { IoSettingsOutline } from "react-icons/io5";
-import { LuPalette } from "react-icons/lu";
 import { BsStars } from "react-icons/bs";
 import { IoChatbubbleEllipsesOutline } from "react-icons/io5";
 import { RiChatNewFill } from "react-icons/ri";
-import { IoIosDocument } from "react-icons/io";
-import { IoIosRocket } from "react-icons/io";
 import ChatPreview from '@/components/ChatPreview';
 import ButtonGroup from '@/components/ButtonGroup';
 import { RxValueNone } from "react-icons/rx";
@@ -29,19 +21,13 @@ import MySwitch from '@/components/MySwitch';
 import { CirclePicker } from "react-color";
 import MyPicker from '@/components/MyPicker';
 import { RiDeleteBinLine } from "react-icons/ri";
-import { MdOutlineDragIndicator } from "react-icons/md";
-
-
+import { MdOutlineDragIndicator, MdOutlineSettingsSuggest } from "react-icons/md";
 import { TbBoxAlignBottomRight } from "react-icons/tb";
 import { TbBoxAlignBottomLeft } from "react-icons/tb";
 import { TbBoxAlignTopLeft } from "react-icons/tb";
 import { TbBoxAlignTopRight } from "react-icons/tb";
-import { HiSpeakerWave } from "react-icons/hi2";
-
-
 import { chatIcons, sendIcons } from '@/helper/chatIcons';
 import { isBase64 } from '@/helper/validators';
-import { rotateKey } from '@/api/property';
 import { updateSetting } from '@/api/widget';
 
 
@@ -53,11 +39,6 @@ const FONTFAMILY = [
 const FONTSIZE = ['12', '14', '16', '20'];
 const LINEHEIGHT = ['1', '1.5', '2'];
 const TABS = [
-    {
-        key: "general",
-        name: "General",
-        icon: IoSettingsOutline
-    },
     {
         key: "launcher",
         name: "Launcher",
@@ -89,15 +70,8 @@ const Embed = () => {
     const token = Cookies.get("crawlid");
     const { toast, showToast, hideToast } = useToast();
     const [loading, setLoading] = useState(false);
-    const [keyCopy, setKeyCopy] = useState(false);
-    const [copied3, setCopied3] = useState(false);
     const propertyId = useSelector(state => state.property.currentPropertyId);
-    const [publicKey, setPublicKey] = useState(null);
-    const property = useSelector((state) => state.property.properties.find(
-        (p) => p._id.toString() === String(propertyId)
-    ));
-    const jsSnippet = `<script src="${import.meta.env.VITE_WIDGET_DOMAIN}/widget.js" data-key="${publicKey}"></script>`;
-    const [activeTab, setActiveTab] = useState('general');
+    const [activeTab, setActiveTab] = useState('launcher');
 
 
     const [widgetSettings, setWidgetSettings] = useState({
@@ -120,7 +94,6 @@ const Embed = () => {
     })
     const [dragIndex, setDragIndex] = useState(null);
     const [isPaly, setIsPlay] = useState(false); // Speaking test check;
-    const [sampleText, setSampleText] = useState("Customize your chatbot widget and embed it on your website")
 
 
 
@@ -152,39 +125,6 @@ const Embed = () => {
         })()
     }, [propertyId, token, showToast])
 
-
-    useEffect(() => {
-        if (!property) return;
-
-        setPublicKey(property.public_key)
-    }, [property])
-
-
-    const handleCopy = (text, setCopiedState) => {
-        navigator.clipboard.writeText(text);
-        setCopiedState(true);
-        setTimeout(() => setCopiedState(false), 2000);
-    };
-
-
-    const rotateApiKey = async () => {
-        try {
-            setLoading(true);
-            const { res, status } = await rotateKey(propertyId);
-            if (status !== 200) {
-                showToast({ message: res.err, type: 'error' });
-                return
-            }
-
-            setPublicKey(res.key)
-            return showToast({ message: res.msg, type: 'success' });
-
-        } catch (error) {
-            return showToast({ message: 'Something went wrong', type: 'error' });
-        } finally {
-            setLoading(false);
-        }
-    }
 
     const handleDrop = (dropIndex) => {
         if (dragIndex === null || dragIndex === dropIndex) return;
@@ -311,10 +251,10 @@ const Embed = () => {
                             <div>
                                 <div className='flex items-center gap-2'>
                                     <h1 className="text-xl font-bold text-on-surface tracking-tight font-sans">
-                                        Embed & Widget
+                                        Widget Settings
                                     </h1>
                                     <div className=' w-6.5 h-6.5 bg-blue-50 p-1 flex items-center justify-center rounded'>
-                                        <ImEmbed className='text-blue-500' size={20} />
+                                        <MdOutlineSettingsSuggest className='text-blue-500' size={20} />
                                     </div>
                                 </div>
                                 <p className='text-xs text-gray-500 mt-1.5'>
@@ -344,121 +284,7 @@ const Embed = () => {
                         </section>
 
                         {/* Tab Wise Component Section */}
-                        <section className=''>
-                            {
-                                activeTab === "general" && (
-                                    <>
-                                        <div className='w-full flex flex-col md:flex-row items-start gap-5'>
-                                            <div className='w-full md:w-[50%]'>
-                                                {/* Api Key */}
-                                                <section className='w-full'>
-                                                    <div className='content__card'>
-                                                        <div className='w-full flex justify-between items-center'>
-                                                            <h2 className='font-semibold'>Public Key</h2>
-                                                            <button
-                                                                onClick={rotateApiKey}
-                                                                className='border-blue-500 border rounded text-blue-500 px-2 py-1 text-xs font-bold cursor-pointer'>
-                                                                {loading ? <Loading /> : <TiKey className='inline mb-1' size={20} />}
-                                                                Rotate API Key
-                                                            </button>
-                                                        </div>
-                                                        <div
-                                                            className='w-full relative mt-2 border border-blue-100 bg-gray-100 p-2 py-1.5 text-sm text-gray-500 rounded'>
-                                                            {publicKey}
-                                                            <div
-                                                                onClick={() => handleCopy(publicKey, setKeyCopy)}
-                                                                className='absolute right-1 top-0 p-1 px-1.5 cursor-pointer'>
-                                                                {keyCopy ? <FaCheck className='inline' /> : <MdContentCopy className='inline' />}
-                                                                <span className='text-[11px] ml-1 text-gray-600 font-semibold'>
-                                                                    {keyCopy ? 'Copied' : 'Copy'}
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </section>
-
-                                                {/* Embed and Script */}
-                                                <div className="content__card">
-                                                    <div>
-                                                        <h2 className='font-semibold'>Embed Script</h2>
-                                                        <p className='text-[11px] text-gray-400 max-w-87.5'>
-                                                            Copy and paste this script into your website's source code before the closing body tag
-                                                        </p>
-                                                    </div>
-
-                                                    <div className='flex justify-end my-1'>
-                                                        <button
-                                                            onClick={() => handleCopy(jsSnippet, setCopied3)}
-                                                            className="bg-blue-600 rounded py-1.5 px-1.5 text-white cursor-pointer text-xs"
-                                                        >
-                                                            {
-                                                                copied3 ? (
-                                                                    <>
-                                                                        <FaCheck className='inline' />
-                                                                        <span className='text-[11px] ml-1 font-semibold'>Copied</span>
-                                                                    </>
-                                                                ) : (
-                                                                    <>
-                                                                        <MdContentCopy className='inline' />
-                                                                        <span className='text-[11px] ml-1 font-semibold'>Copy</span>
-                                                                    </>
-                                                                )
-                                                            }
-                                                        </button>
-                                                    </div>
-
-                                                    <div className="border border-blue-100 rounded-lg p-4 font-mono text-[12px] text-emerald-400 leading-relaxed select-all overflow-x-auto whitespace-pre">
-                                                        {jsSnippet}
-                                                    </div>
-                                                </div>
-
-                                                {/* How to install */}
-                                                <div className="content__card">
-                                                    <div>
-                                                        <h2 className='font-semibold'>How to install</h2>
-                                                    </div>
-                                                    <div className='w-full flex justify-between mt-3'>
-                                                        <div className='w-full border-r border-gray-300'>
-                                                            <div className=' w-6.5 h-6.5 bg-blue-50 p-1 flex items-center justify-center rounded'>
-                                                                <ImEmbed className='text-blue-500' size={20} />
-                                                            </div>
-                                                            <h2 className='text-xs font-semibold my-1.5'>Copy the script</h2>
-                                                            <p className='text-[11px] text-gray-500'>Click the copy button above</p>
-                                                        </div>
-
-                                                        <div className='w-full border-r border-gray-300 pl-3'>
-                                                            <div className=' w-6.5 h-6.5 bg-blue-50 p-1 flex items-center justify-center rounded'>
-                                                                <IoIosDocument className='text-blue-500' size={20} />
-                                                            </div>
-                                                            <h2 className='text-xs font-semibold my-1.5'>
-                                                                Paste beore {'</body>'}
-                                                            </h2>
-                                                            <p className='text-[11px] text-gray-500'>
-                                                                Add the script just before the closing body tag
-                                                            </p>
-                                                        </div>
-
-                                                        <div className='w-full pl-3'>
-                                                            <div className=' w-6.5 h-6.5 bg-blue-50 p-1 flex items-center justify-center rounded'>
-                                                                <IoIosRocket className='text-blue-500' size={20} />
-                                                            </div>
-                                                            <h2 className='text-xs font-semibold my-1.5'>
-                                                                Publish your website
-                                                            </h2>
-                                                            <p className='text-[11px] text-gray-500'>
-                                                                That's it Your chatbot will be live.
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                            </div>
-                                            <ChatPreview settings={widgetSettings} />
-                                        </div>
-                                    </>
-                                )
-                            }
-
+                        <section>
                             {
                                 activeTab === "launcher" && (
                                     <>

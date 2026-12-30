@@ -12,7 +12,7 @@ const CreateProperty = () => (
 	<div className="fixed inset-0 flex bg-background text-on-background">
 		<div className="flex shrink-0 max-sm:w-16 max-sm:z-60">
 			<Sidebar
-				activeTab="properties"
+				activeTab=""
 				startCollapsed={window.matchMedia('(width < 40rem)').matches}
 			/>
 		</div>

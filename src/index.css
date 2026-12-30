@@ -77,6 +77,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* Dark Mode Custom Overrides */
   --app-background: #031427;
   --app-on-background: #d3e4fe;
@@ -84,7 +85,7 @@
   --app-surface-dim: #031427;
   --app-surface-bright: #2a3a4f;
   --app-surface-container: #102034;
-  --app-surface-container-lowest: #000f21;
+  --app-surface-container-lowest: #102034;
   --app-surface-container-low: #0b1c30;
   --app-surface-container-high: #1b2b3f;
   --app-surface-container-highest: #26364a;
@@ -92,7 +93,8 @@
   --app-on-surface: #d3e4fe;
   --app-on-surface-variant: #c6c6cc;
   --app-outline: #909096;
-  --app-outline-variant: #46464c;
+  --app-outline-variant: #33465e;
+  --color-text-3: #a8b9ce;
   --app-primary: #c2c6da;
   --app-primary-fixed: #dee2f6;
   --app-primary-fixed-dim: #c2c6da;
@@ -468,7 +470,7 @@
 }
 
 .content__body {
-  @apply flex flex-col w-full;
+  @apply flex min-w-0 flex-col w-full;
 }
 
 .content__card {
@@ -478,8 +480,7 @@
 
 main {
   @apply grow flex flex-col min-h-screen overflow-y-auto px-3 py-3;
-  /* background-color: #F0F0F1 !important; */
-  background: white !important;
+  background: var(--app-surface) !important;
   padding-bottom: 60px;
 }
 
@@ -513,22 +514,28 @@ main::-webkit-scrollbar-thumb {
   @apply flex items-center gap-4 px-6 shrink-0;
 }
 
-@media (width < 40rem) {
-  .create-property .navbar {
-    @apply px-2 gap-2;
+@container (width < 32rem) {
+  .navbar > .nav__actions {
+    @apply gap-2 px-2;
   }
 
-  .create-property .nav__actions {
-    @apply px-0;
+  .navbar > :first-child {
+    @apply min-w-0;
   }
 
-  .create-property .nav__actions p {
-    @apply max-w-16 truncate;
+  .navbar > :first-child > p {
+    @apply truncate;
   }
 }
 
-.theme__btn {
-  @apply text-on-surface-variant hover:text-on-surface p-1.5 rounded-lg hover:bg-surface-container-high/60 transition-all cursor-pointer flex items-center justify-center border border-outline-variant/35 bg-surface-container/50 shadow-sm;
+@media (width < 40rem) {
+  .content__body .navbar {
+    @apply px-2 gap-2;
+  }
+
+  .content__body .nav__actions {
+    @apply px-0;
+  }
 }
 
 .content__center__card {
@@ -1469,8 +1476,107 @@ progress::-webkit-progress-value {
 }
 
 .dashboard__report__card {
-  background: rgba(255, 255, 255, 0.377) !important;
+  background: rgba(255, 255, 255, 0.377);
   backdrop-filter: blur(10px);
+}
+
+/* Admin surfaces and controls that use fixed light colors. */
+.dark :is(.navbar, .content__card, .section__card, .content__center__card, .skeleton-card, .webhook__info__card) {
+  background-color: var(--app-surface-container);
+  border-color: var(--app-outline-variant);
+  box-shadow: 0 2px 5px #0002;
+}
+
+.dark :is(.dashboard__num__card, .datasource__banner) {
+  background: linear-gradient(125deg, #102034 50%, #123659);
+  border-color: var(--app-outline-variant);
+}
+
+.dark :is(.webhook__list_item, .webhook__search_input, .webhook__payload__table td, .auto__form-field input) {
+  border-color: var(--app-outline-variant);
+}
+
+.dark :is(.conversation__table table tbody tr:nth-child(odd), .payload-tr:hover, .add__know__card:hover) {
+  background-color: var(--app-surface-container-high);
+}
+
+.dark .conversation__table tr.active {
+  background-color: #1d3962 !important;
+}
+
+.dark .embed__tab svg {
+  color: var(--app-on-surface-variant);
+}
+
+.dark :is(.embed__tab.active, .embed__tab.active svg) {
+  color: #84baff;
+}
+
+.dark .badge {
+  background-color: var(--app-surface-container-high);
+}
+
+.dark .badge-green { color: #6ee7b7; }
+.dark .badge-red { color: #fda4af; }
+.dark .badge-yellow { color: #fcd34d; }
+.dark .badge-blue { color: #93c5fd; }
+.dark .badge-teal { color: #5eead4; }
+
+.dark .window__view {
+  color-scheme: light;
+  color: #0f172a;
+  box-shadow: none;
+}
+
+/* Keep the embedded widget preview independent of the admin theme. */
+@layer utilities {
+  @scope (.dark) to (.window__view) {
+    :is(.bg-white, .bg-slate-50, .bg-gray-50) {
+      background-color: var(--app-surface-container);
+    }
+    :is(.bg-gray-100, .bg-gray-200, .bg-slate-100, .bg-slate-200) {
+      background-color: var(--app-surface-container-high);
+    }
+    :is(.bg-blue-50, .bg-blue-100, .bg-indigo-50, .bg-indigo-100) {
+      background-color: #15345a;
+    }
+    :is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-teal-50, .bg-teal-100) {
+      background-color: #113b39;
+    }
+    :is(.bg-amber-50, .bg-amber-100, .bg-yellow-50, .bg-orange-100) {
+      background-color: #422e1c;
+    }
+    :is(.bg-red-50, .bg-red-100, .hover\:bg-red-50:hover) {
+      background-color: #482433;
+    }
+    :is(.text-black, .text-gray-900, .text-gray-800, .text-gray-700, .text-slate-900, .text-slate-800, .text-slate-700) {
+      color: var(--app-on-surface);
+    }
+    :is(.text-gray-600, .text-gray-500, .text-gray-400, .text-slate-600, .text-slate-500) {
+      color: #adbed3;
+    }
+    :is(.text-blue-800, .text-blue-700, .text-blue-600, .text-blue-500, .text-indigo-500) {
+      color: #84baff;
+    }
+    :is(.text-green-600, .text-green-700, .text-emerald-700, .text-teal-600) {
+      color: #6ee7b7;
+    }
+    :is(.text-amber-600, .text-orange-600, .text-yellow-600) {
+      color: #fcd34d;
+    }
+    :is(.text-red-600, .text-red-700, .text-red-900) {
+      color: #fda4af;
+    }
+    .divide-gray-200 > :not(:last-child) {
+      border-color: var(--app-outline-variant);
+    }
+    :is(.border-gray-100, .border-gray-200, .border-gray-300, .border-slate-200, .border-blue-100, .border-blue-200) {
+      border-color: var(--app-outline-variant);
+    }
+    :is(.hover\:bg-gray-50, .hover\:bg-gray-100, .hover\:bg-gray-300, .hover\:bg-blue-50, .hover\:bg-blue-100):hover {
+      background-color: var(--app-surface-container-highest);
+    }
+  }
 }
 
 .side__bar__menu__item {

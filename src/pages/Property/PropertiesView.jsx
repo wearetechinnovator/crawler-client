@@ -1,5 +1,5 @@
 import { FaWhatsapp } from 'react-icons/fa6';
-import { LuArrowRight, LuClock3, LuMail, LuPhone, LuPlus, LuSettings } from 'react-icons/lu';
+import { LuArrowRight, LuClock3, LuMail, LuMailOpen, LuPhone, LuPlus, LuSettings } from 'react-icons/lu';
 import Sidebar from '../../components/Sidebar';
 import Navbar from '../../components/Navbar';
 import { useNavigate } from 'react-router-dom';
@@ -9,6 +9,7 @@ import Cookies from 'js-cookie';
 import { useDispatch, useSelector } from 'react-redux';
 import moment from 'moment/moment';
 import { addCurrentPropertyId } from '@/store/propertySlice';
+import { useEffect, useState } from 'react';
 
 
 
@@ -17,7 +18,11 @@ const PropertiesView = () => {
 	const token = Cookies.get('crawlid');
 	const navigate = useNavigate();
 	const { toast, showToast, hideToast } = useToast();
-	const { properties, currentPropertyId } = useSelector(state => state.property);
+	const {
+		properties,
+		currentPropertyId,
+	} = useSelector(state => state.property);
+	const [pendingInvitations, setPendingInvitations] = useState([]);
 
 
 
@@ -43,11 +48,62 @@ const PropertiesView = () => {
 		document.location.reload();
 	}
 
+	// Get pending property request;
+	useEffect(() => {
+		(async () => {
+			try {
+				const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/transfer`;
+				const req = await fetch(URL, { headers: { "x-crawler": token } })
+				const res = await req.json();
+
+				if (req.status !== 200) {
+					return showToast({ message: res.err, type: 'error' });
+				}
+
+				setPendingInvitations(res.data);
+
+			} catch (err) {
+				return showToast({ message: 'Pending property request not fetched, Something went wrong', type: 'error' });
+			}
+		})()
+	}, [])
+
+	const handlePropertyRequestAction = async (action, id) => {
+		console.log(action, id)
+		try {
+			const URL = `${import.meta.env.VITE_API_URL}/api/v1/properties/transfer`;
+			const req = await fetch(URL, {
+				method: "PATCH",
+				headers: {
+					"Content-Type": "application/json"
+				},
+				body: JSON.stringify({
+					token,
+					request_id: id,
+					action
+				})
+			})
+			const res = await req.json();
+
+			if (req.status !== 200) {
+				return showToast({ message: res.err, type: 'error' });
+			}
+
+			setPendingInvitations(res.data);
+
+		} catch (err) {
+			return showToast({ message: 'Something went wrong', type: 'error' });
+		}
+	}
+
 
 	return (
 		<div className="h-screen w-full bg-background text-on-background flex fixed">
 			<div className="flex shrink-0 max-sm:w-16 max-sm:z-60">
-				<Sidebar activeTab="properties" startCollapsed={window.matchMedia('(width < 40rem)').matches} />
+				<Sidebar
+					activeTab="properties"
+					startCollapsed={window.matchMedia('(width < 40rem)').matches}
+				/>
 			</div>
 
 			<div className="content__body min-w-0 create-property">
@@ -61,14 +117,59 @@ const PropertiesView = () => {
 									Manage your properties, contacts and crawl activity.
 								</p>
 							</div>
-							<button
-								onClick={() => navigate("/create-property")}
+							<button onClick={() => navigate("/create-property")}
 								className="flex w-fit shrink-0 cursor-pointer items-center gap-1.5 rounded bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
 							>
 								<LuPlus size={16} aria-hidden="true" />
 								<span>Create Property</span>
 							</button>
 						</div>
+
+						{pendingInvitations.length > 0 && (
+							<section aria-labelledby="pending-invitations" className="rounded-lg border border-slate-200 bg-white p-4 shadow-xs sm:px-5">
+								<div className="flex items-center gap-3">
+									<span className="grid size-10 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-600">
+										<LuMailOpen size={19} aria-hidden="true" />
+									</span>
+									<div>
+										<h2 id="pending-invitations" className="flex items-center gap-2 text-[15px] font-semibold tracking-tight text-on-surface">
+											Pending Invitations
+											<span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] text-blue-700">
+												{pendingInvitations.length}
+											</span>
+										</h2>
+										{!pendingInvitations.length && (
+											<p className="mt-0.5 text-xs text-slate-500">Invitations to take ownership of a property will appear here.</p>
+										)}
+									</div>
+								</div>
+
+								<ul className="mt-4">
+									{pendingInvitations.map(invitation => (
+										<li key={invitation._id} className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 py-3 last:pb-0">
+											<div className="min-w-0 wrap-anywhere">
+												<h3 className="text-sm font-semibold">{invitation.propertyName}</h3>
+												<p className="mt-1 text-xs text-slate-500">
+													{invitation.senderEmail} invited you to take ownership.
+												</p>
+											</div>
+											<div className="flex flex-wrap gap-2 text-xs font-semibold">
+												<button type="button"
+													onClick={() => handlePropertyRequestAction("0", invitation._id)}
+													className="rounded-md border border-slate-200 px-3 py-2 disabled:opacity-60">
+													Decline
+												</button>
+												<button type="button"
+													onClick={() => handlePropertyRequestAction("1", invitation._id)}
+													className="rounded-md bg-blue-600 px-3 py-2 text-white disabled:opacity-60">
+													Accept Ownership
+												</button>
+											</div>
+										</li>
+									))}
+								</ul>
+							</section>
+						)}
 
 						<div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-4">
 							{properties?.map((prop) => {

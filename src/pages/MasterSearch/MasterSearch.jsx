@@ -24,7 +24,7 @@ const MasterSearch = () => {
     const [loading, setLoading] = useState(false)
     const [searchConfig, setSearchConfig] = useState({
         is_master_search_enable: null, trigger_class: '', default_search_field_class: '',
-        is_floating_searach: false, window_type: 'full',
+        is_floating_searach: false, window_type: 'small',
     })
     const [suggestQuestionArr, setSuggestQuestionArr] = useState([]);
 
@@ -59,7 +59,6 @@ const MasterSearch = () => {
                     })
                 }
             } catch (err) {
-                console.log(err)
                 return showToast({
                     message: "Something went wrong, Configuration not fetched!",
                     type: 'error'

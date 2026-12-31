@@ -1,5 +1,5 @@
 import Loader from '@/components/Loading';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Sidebar from '../../components/Sidebar';
 import Navbar from '../../components/Navbar';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -9,8 +9,10 @@ import Toast from '../../components/Toast';
 import Cookies from 'js-cookie';
 import { useDispatch } from 'react-redux';
 import { clearAll, add, addCurrentPropertyId } from '../../store/propertySlice';
-import { deleteCustomEqualizer, delProperty, getCustomEqualizer, getPropertySetting, saveCustomEqualizer, updateProperty, updatePropertySetting } from '@/api/property';
-import { motion } from "motion/react"
+import {
+    deleteCustomEqualizer, delProperty, getCustomEqualizer,
+    getPropertySetting, saveCustomEqualizer, updateProperty, updatePropertySetting
+} from '@/api/property';
 import { businessTypes } from '@/helper/constants';
 import { FaTrash, FaUser } from "react-icons/fa6";
 import { PiStarFour } from "react-icons/pi";
@@ -23,18 +25,8 @@ import { AiTwotoneNotification } from "react-icons/ai";
 import MySwitch from '@/components/MySwitch';
 import EditPromptDialog from '@/components/EditPromptDialog';
 import TransferOwnership from './TransferOwnership.jsx';
+import AllowedDomain from './AllowedDomain';
 
-
-const PRESERVE_EQUALIZER = [
-    { "balance_assistant": "Balanced Assistant" },
-    { "friendly_guide": "Friendly Guide" },
-    { "professional_expart": "Professional Expert" },
-    { "customer_support": "Customer Support" },
-    { "deep_expert": "Deep Expert" },
-    { "sales_assitant": "Sales Assistant" },
-    { "knowledge_base_assistant": "Knowledge Base Assistant" },
-    { "custom": "Custom" }
-]
 
 const PropertySetting = () => {
     const token = Cookies.get("crawlid");
@@ -47,10 +39,16 @@ const PropertySetting = () => {
     const property = useSelector((state) => state.property.properties.find(
         (p) => p._id.toString() === id.toString()
     ));
-    const [propertyData, setPropertyData] = useState({
-        name: '', business_type: '', custom_type: '',
-        property_phone: '', property_whatsapp: '', property_email: ''
-    });
+    const [propertyDraft, setPropertyData] = useState(null);
+    const propertyData = propertyDraft && propertyDraft.id === id ? propertyDraft : {
+        id,
+        name: property?.name ?? '',
+        business_type: property?.business_type ?? '',
+        custom_type: property?.custom_type ?? '',
+        property_phone: property?.property_phone ?? '',
+        property_whatsapp: property?.property_whatsapp ?? '',
+        property_email: property?.property_email ?? ''
+    };
     const [propertySetting, setPropertySetting] = useState({
         behaves_with_human: 'helpful_assistant', response_creativity: 'balanced', response_length: 'detailed',
         language: 'auto', knowledge_strictness: true, custom_system_prompt: '',
@@ -75,21 +73,6 @@ const PropertySetting = () => {
         latestSettings.current = { propertyId, propertySetting };
     }, [propertyId, propertySetting]);
 
-    // Set Property Data (LIKE: name, type etc.)
-    useEffect(() => {
-        if (property) {
-            setPropertyData({
-                name: property.name,
-                business_type: property.business_type,
-                custom_type: property.custom_type,
-                property_phone: property.property_phone,
-                property_whatsapp: property.property_whatsapp,
-                property_email: property.property_email
-            })
-        }
-
-    }, [property])
-
     // Serialize edits so slower requests cannot overwrite more recent settings.
     const savePropertySetting = next => {
         if (!property) return;
@@ -108,22 +91,22 @@ const PropertySetting = () => {
 
     // Get Property Setting.
     useEffect(() => {
-        if (!property) return;
+        if (!propertyId) return;
         let active = true;
         (async () => {
             try {
-                const { res, status } = await getPropertySetting(property._id);
+                const { res, status } = await getPropertySetting(propertyId);
                 if (!active) return;
                 if (status !== 200) {
                     return showToast({ message: res.err, type: 'error' });
                 }
                 setPropertySetting(res.data);
-            } catch (err) {
+            } catch {
                 return showToast({ message: 'Something went wrong', type: 'error' })
             }
         })();
         return () => { active = false; };
-    }, [property, showToast])
+    }, [propertyId, showToast])
 
     // Get custom equalizers for the current property.
     useEffect(() => {
@@ -158,7 +141,7 @@ const PropertySetting = () => {
             showToast({ message: res.msg, type: 'success' });
 
             window.location.reload();
-        } catch (error) {
+        } catch {
             return showToast({ message: 'Something went wrong', type: 'error' });
         } finally {
             setLoading(false);
@@ -187,7 +170,7 @@ const PropertySetting = () => {
                 navigate(-1);
             }
 
-        } catch (error) {
+        } catch {
             return showToast({ message: 'Something went wrong', type: 'error' });
         } finally {
             setLoading(false);
@@ -197,9 +180,7 @@ const PropertySetting = () => {
     const aiBehaviorEqualizer = (e) => {
         const value = e.target.value;
 
-        setIsCustomEqualizer(pv => {
-            return customEqualizerList.find(e => e._id === value);
-        })
+        setIsCustomEqualizer(customEqualizerList?.find(item => item._id === value));
 
         switch (value) {
             case "balance_assistant":
@@ -354,7 +335,7 @@ const PropertySetting = () => {
 
             document.location.reload();
 
-        } catch (err) {
+        } catch {
             showToast({ message: 'Could not save equalizer', type: 'error' });
         }
     }
@@ -762,7 +743,13 @@ const PropertySetting = () => {
                             </div>
 
 
-                            <div className=''>
+                            <div className='w-full'>
+                                <AllowedDomain
+                                    key={`domains-${id}`}
+                                    property={property}
+                                    showToast={showToast}
+                                />
+
                                 <TransferOwnership
                                     key={id}
                                     property={property}

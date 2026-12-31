@@ -1,6 +1,6 @@
 import Navbar from '@/components/Navbar'
 import Sidebar from '@/components/Sidebar'
-import { Switch } from '@/components/ui/switch';
+import { Switch } from '@/components/ui/switch_notuse';
 import { useEffect, useState, lazy, Suspense } from 'react';
 import { useSelector } from 'react-redux';
 import SyntaxHighlighter from "react-syntax-highlighter/dist/esm/prism-light";
@@ -41,6 +41,7 @@ import { BsFiletypeJson } from 'react-icons/bs';
 
 const AceEditor = lazy(() => import("@/components/JsonEditor"));
 import { getUserPayloadStructure } from '@/helper/getUserPayloadStructure';
+import MySwitch from '@/components/MySwitch';
 
 
 
@@ -371,25 +372,16 @@ const AddWebhook = ({ mode }) => {
                                         />
                                     </div>
                                     <div className='mt-2'>
-                                        <label htmlFor="webhook-status" className='text-xs font-semibold'>
+                                        <label className='text-xs font-semibold'>
                                             Status
                                         </label>
 
                                         <div className='flex items-center gap-2 mt-1'>
-                                            <Switch
-                                                id="webhook-status"
-                                                checked={data.status === 'true'}
-                                                onCheckedChange={(v) => {
+                                            <MySwitch
+                                                value={data.status === 'true'}
+                                                onChange={(v)=>{
                                                     setData({ ...data, status: v.toString() })
                                                 }}
-                                                className="
-                                                    border-0
-                                                    ring-0
-                                                    focus-visible:ring-0
-                                                    focus-visible:ring-offset-0
-                                                    data-[state=checked]:bg-blue-500
-                                                    data-[state=unchecked]:bg-gray-300
-                                                "
                                             />
                                             <p className='text-xs text-gray-800 font-semibold'>
                                                 Enable or disable this webhook

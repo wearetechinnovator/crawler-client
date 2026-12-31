@@ -17,6 +17,12 @@ const propertySlice = createSlice({
             state.properties = action.payload;
         },
 
+        setAllowedDomains: (state, action) => {
+            const { id, domains } = action.payload;
+            const property = state.properties.find(item => item._id === id);
+            if (property) property.allowed_domains = domains;
+        },
+
         clearAll: (state) => {
             state.properties = [];
             state.currentPropertyId = "";
@@ -29,5 +35,5 @@ const propertySlice = createSlice({
 })
 
 
-export const { add, clearAll, addCurrentPropertyId } = propertySlice.actions;
+export const { add, clearAll, addCurrentPropertyId, setAllowedDomains } = propertySlice.actions;
 export default propertySlice.reducer;

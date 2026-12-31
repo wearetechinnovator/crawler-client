@@ -45,9 +45,9 @@ export default function TransferOwnership({ property, token, showToast }) {
             className="@container mt-3 rounded-lg border border-orange-200 bg-white p-4 shadow-sm dark:border-orange-400/30"
         >
             <div className="flex items-center gap-2.5">
-                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-orange-500/10 text-orange-700 dark:text-orange-300">
+                {/* <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-orange-500/10 text-orange-700 dark:text-orange-300">
                     <LuArrowRightLeft size={17} aria-hidden="true" />
-                </span>
+                </span> */}
                 <h2 id="transfer-title" className="font-semibold">Transfer Ownership</h2>
             </div>
             <p className="mt-2 text-xs leading-5 text-gray-600">
@@ -67,15 +67,15 @@ export default function TransferOwnership({ property, token, showToast }) {
                             placeholder="name@example.com"
                             value={email}
                             onChange={event => setEmail(event.target.value)}
-                            className="h-9 w-full rounded-md border border-gray-300 bg-transparent pl-9 pr-3 text-sm
+                            className="h-9 w-full rounded border border-gray-300 bg-transparent pl-9 pr-3 text-sm
                                 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
                         />
                     </div>
                     <button
                         type="submit"
                         disabled={!property}
-                        className="h-9 shrink-0 cursor-pointer rounded-md bg-orange-700 px-3 text-xs font-semibold
-                            text-white transition-colors hover:bg-orange-800 disabled:cursor-wait disabled:opacity-60"
+                        className="h-9 shrink-0 cursor-pointer rounded bg-orange-400 px-3 text-xs font-semibold
+                            text-white transition-colors hover:bg-orange-500 disabled:cursor-wait disabled:opacity-60"
                     >
                         Transfer Ownership
                     </button>

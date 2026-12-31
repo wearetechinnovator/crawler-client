@@ -20,7 +20,7 @@ const propertySlice = createSlice({
         setAllowedDomains: (state, action) => {
             const { id, domains } = action.payload;
             const property = state.properties.find(item => item._id === id);
-            if (property) property.allowed_domains = domains;
+            if (property) property.allowed_origins = domains;
         },
 
         clearAll: (state) => {

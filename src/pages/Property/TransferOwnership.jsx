@@ -42,7 +42,7 @@ export default function TransferOwnership({ property, token, showToast }) {
     return (
         <section
             aria-labelledby="transfer-title"
-            className="@container mt-3 rounded-lg border border-orange-200 bg-white p-4 shadow-sm dark:border-orange-400/30"
+            className="@container mt-3 rounded-lg border border-orange-200 bg-white p-4 shadow-sm dark:border-gray-400/30"
         >
             <div className="flex items-center gap-2.5">
                 {/* <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-orange-500/10 text-orange-700 dark:text-orange-300">

@@ -8,7 +8,7 @@ const AllowedDomain = ({ property, showToast }) => {
     const dispatch = useDispatch();
     const [draft, setDraft] = useState(null);
     const [saving, setSaving] = useState(false);
-    const domains = draft ?? property?.allowed_domains ?? [];
+    const domains = draft ?? property?.allowed_origins ?? [];
 
     if (!property?._id) return null;
 
@@ -22,7 +22,7 @@ const AllowedDomain = ({ property, showToast }) => {
 
         try {
             setSaving(true);
-            const { res, status } = await updateProperty({ allowed_domains: nextDomains }, property._id);
+            const { res, status } = await updateProperty({ allowed_origins: nextDomains }, property._id);
             if (status !== 200) {
                 return showToast({ message: res.err, type: 'error' });
             }
@@ -38,13 +38,15 @@ const AllowedDomain = ({ property, showToast }) => {
         }
     }
 
+
+    
     return (
-        <section className="@container mt-3 rounded-lg border border-slate-100 bg-white p-4 shadow-sm dark:border-orange-400/30">
+        <section className="@container mt-3 rounded-lg border border-slate-100 bg-white p-4 shadow-sm dark:border-gray-400/30">
             <div className="flex items-center gap-2.5">
-                <h2 className="font-semibold">Allowed Domains</h2>
+                <h2 className="font-semibold">Allowed Origins</h2>
             </div>
             <p className="mt-2 text-xs leading-5 text-gray-600">
-                Manage which websites are authorized to embed and use your chatbot.
+                Manage which websites are authorized to embed and use your chatbot. Make sure to include `https://` in the website URL (e.g., `https://example.com`).
             </p>
 
             <form className="mt-4" onSubmit={handleSaveDomain}>

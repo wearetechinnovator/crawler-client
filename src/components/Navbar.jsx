@@ -8,6 +8,7 @@ import Toast from './Toast';
 import useToast from '../hooks/useToast';
 import { useDispatch, useSelector } from 'react-redux';
 import { add } from '../store/profileSlice'
+import NavbarSearch from './NavbarSearch';
 
 
 
@@ -56,6 +57,7 @@ const Navbar = () => {
         <nav className="navbar @container">
             <PropertiesList />
             <div className='nav__actions'>
+                <NavbarSearch/>
                 <ThemeSelect />
 
                 {/* Profile Dropdown Container */}

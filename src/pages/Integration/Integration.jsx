@@ -12,7 +12,22 @@ import { IoIosDocument, IoIosRocket } from "react-icons/io";
 import { TiKey } from "react-icons/ti";
 import Loading from '../../components/Loading'
 
-const JsonEditor = lazy(() => import('@/components/JsonEditor'));
+import { chatExamples } from './chatExamples';
+
+const CodeEditor = lazy(() => import('./CodeEditor'));
+
+function CodeBlock({ name, code, mode, children }) {
+    return (
+        <div className="min-w-0 overflow-hidden rounded-lg border border-blue-100 bg-[#272822] dark:border-slate-700">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-blue-100 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-800">
+                {children}
+            </div>
+            <Suspense fallback={<pre className="whitespace-pre-wrap p-3 text-xs text-white wrap-anywhere">{code}</pre>}>
+                <CodeEditor name={name} code={code} mode={mode} />
+            </Suspense>
+        </div>
+    );
+}
 
 function CopyButton({ text, label, onError, primary = false, children = 'Copy' }) {
     const [copiedText, setCopiedText] = useState(null);
@@ -49,21 +64,53 @@ function CopyButton({ text, label, onError, primary = false, children = 'Copy' }
     );
 }
 
+const chatFields = [
+    { name: 'query', type: 'string', description: 'The message the user wants the chatbot to answer.' },
+    { name: 'history', type: 'array', optional: true, description: 'Send earlier messages with role and content for context. Use [] for the first message.' },
+    { name: 'apiKey', type: 'string', description: 'Use the Public Key above to select this chatbot.' },
+    { name: 'chatId', type: 'string', description: 'Create a unique ID for each conversation (up to 128 characters). Reuse it for every message in that chat.' },
+];
+
+function ChatApiExample({ endpoint, request, onError }) {
+    const [language, setLanguage] = useState('Node.js');
+    const example = chatExamples[language];
+    const code = example.code(JSON.stringify(endpoint), request);
+
+    return (
+        <section aria-labelledby="chat-example-title" className="mt-4 min-w-0">
+            <CodeBlock name="chat-api-example" code={code} mode={example.mode}>
+                <div>
+                    <h3 id="chat-example-title" className="text-sm font-semibold">API call example</h3>
+                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{example.hint} Use a new chatId for each conversation.</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                    <select
+                        aria-label="Programming language"
+                        value={language}
+                        onChange={event => setLanguage(event.target.value)}
+                        className="cursor-pointer rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm font-medium focus-visible:outline-blue-600 dark:border-slate-600 dark:bg-slate-900"
+                    >
+                        {Object.keys(chatExamples).map(name => <option key={name}>{name}</option>)}
+                    </select>
+                    <CopyButton key={language} primary label={`Copy ${language} example`} text={code} onError={onError}>
+                        Copy code
+                    </CopyButton>
+                </div>
+            </CodeBlock>
+        </section>
+    );
+}
+
 function ChatApi({ publicKey, onError }) {
     const endpoint = `${import.meta.env.VITE_API_URL}/api/v1/web/public-chat`;
     const query = 'What are your opening hours?';
-    const request = JSON.stringify({ 'api-key': publicKey || 'YOUR_API_KEY', query }, null, 2);
+    const request = JSON.stringify({
+        query,
+        history: [],
+        apiKey: publicKey || 'YOUR_API_KEY',
+        chatId: 'chat_7f3a92',
+    }, null, 2);
     const response = JSON.stringify({ data: { query, message: 'We are open from 9 AM to 6 PM.' } }, null, 2);
-    const snippet = `const response = await fetch(${JSON.stringify(endpoint)}, {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(${request.replaceAll('\n', '\n  ')})
-});
-const res = await response.json();
-if (!response.ok) throw new Error(res.err || "Chat request failed");
-console.log(res.data.query, res.data.message);`;
-
-
 
     return (
         <section aria-labelledby="chat-api-title" className="content__card mt-0! min-w-0 @min-[44rem]:col-span-2">
@@ -79,45 +126,35 @@ console.log(res.data.query, res.data.message);`;
                 <code className="hidden text-xs text-gray-500 @min-[24rem]:block">application/json</code>
                 <CopyButton label="Copy API URL" text={endpoint} onError={onError}>Copy URL</CopyButton>
             </div>
-            <div className="grid min-w-0 gap-4 @min-[44rem]:grid-cols-2">
-                {[
-                    // { name: 'chat-api-js', title: 'JavaScript example', code: snippet, primary: true },
-                    { name: 'chat-api-request', title: 'Request body', code: request },
-                    { name: 'chat-api-response', title: 'Example response', code: response },
-                ].map(({ name, title, code, primary }) => (
-                    <div key={name} className={`min-w-0 overflow-hidden rounded-lg border border-blue-100 bg-[#272822] dark:border-slate-700 ${primary ? 'col-span-full' : ''}`}>
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-blue-100 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-800">
-                            <h3 className="text-sm font-semibold">{title}</h3>
-                            {primary ? (
-                                <CopyButton primary label="Copy JavaScript example" text={publicKey && code} onError={onError}>
-                                    Copy JavaScript
-                                </CopyButton>
-                            ) : (
-                                <CopyButton label={`Copy ${title.toLowerCase()}`} text={code} onError={onError} />
-                            )}
-                        </div>
-                        <Suspense fallback={<pre className="whitespace-pre-wrap p-3 text-xs text-white wrap-anywhere">{code}</pre>}>
-                            <JsonEditor
-                                name={name}
-                                className="my-2"
-                                value={code}
-                                mode={primary ? 'javascript' : 'json'}
-                                theme="monokai"
-                                readOnly
-                                wrapEnabled
-                                width="100%"
-                                minLines={6}
-                                maxLines={Infinity}
-                                fontSize={13}
-                                lineHeight={20}
-                                showPrintMargin={false}
-                                highlightActiveLine={false}
-                                setOptions={{ useWorker: false, showFoldWidgets: false, highlightGutterLine: false }}
-                            />
-                        </Suspense>
+            <h3 className="text-sm font-semibold">Request fields</h3>
+            <dl className="mb-4 divide-y divide-gray-100 dark:divide-slate-700">
+                {chatFields.map(({ name, type, optional, description }) => (
+                    <div key={name} className="grid items-baseline gap-x-4 gap-y-1 py-2 text-xs @min-[38rem]:grid-cols-[14rem_1fr]">
+                        <dt className="grid grid-cols-[4rem_3rem_auto] items-center gap-2">
+                            <code className="font-semibold text-blue-700 dark:text-blue-300">{name}</code>
+                            <span className="text-gray-500 dark:text-gray-400">{type}</span>
+                            <span className={`w-fit rounded px-2 py-0.5 font-medium ${optional
+                                ? 'bg-gray-100 text-gray-600 dark:bg-slate-800 dark:text-gray-300'
+                                : 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300'}`}>
+                                {optional ? 'Optional' : 'Required'}
+                            </span>
+                        </dt>
+                        <dd className="leading-5 text-gray-600 dark:text-gray-300">{description}</dd>
                     </div>
                 ))}
+            </dl>
+            <div className="grid min-w-0 gap-4 @min-[44rem]:grid-cols-2">
+                {[
+                    { name: 'chat-api-request', title: 'Request body', code: request },
+                    { name: 'chat-api-response', title: 'Example response', code: response },
+                ].map(({ name, title, code }) => (
+                    <CodeBlock key={name} name={name} code={code}>
+                        <h3 className="text-sm font-semibold">{title}</h3>
+                        <CopyButton label={`Copy ${title.toLowerCase()}`} text={code} onError={onError} />
+                    </CodeBlock>
+                ))}
             </div>
+            <ChatApiExample endpoint={endpoint} request={request} onError={onError} />
         </section>
     );
 }

@@ -1,6 +1,5 @@
 import Navbar from '@/components/Navbar'
 import Sidebar from '@/components/Sidebar'
-import { Switch } from '@/components/ui/switch_notuse';
 import { useEffect, useState, lazy, Suspense } from 'react';
 import { useSelector } from 'react-redux';
 import SyntaxHighlighter from "react-syntax-highlighter/dist/esm/prism-light";
@@ -20,13 +19,13 @@ import useToast from '@/hooks/useToast';
 import Toast from '@/components/Toast';
 import Loading from '../../components/Loading'
 
-import { FaLink } from 'react-icons/fa6';
+import { FaDatabase, FaLink } from 'react-icons/fa6';
 import { RiBracesFill, RiInformation2Fill, RiMindMap } from "react-icons/ri";
 import { LuFileJson } from "react-icons/lu";
 import { FaWpforms } from "react-icons/fa6";
 import { LuShieldEllipsis } from "react-icons/lu";
 import { LuEye } from "react-icons/lu";
-import { MdDataObject, MdOutlineDataArray } from "react-icons/md";
+import { MdDataObject, MdOutlineDataArray, MdOutlineWebhook } from "react-icons/md";
 import { MdEdit, MdOutlineHPlusMobiledata } from "react-icons/md";
 import { FaRegTrashCan } from "react-icons/fa6";
 import { AiOutlineReload } from "react-icons/ai";
@@ -42,6 +41,7 @@ import { BsFiletypeJson } from 'react-icons/bs';
 const AceEditor = lazy(() => import("@/components/JsonEditor"));
 import { getUserPayloadStructure } from '@/helper/getUserPayloadStructure';
 import MySwitch from '@/components/MySwitch';
+import { GrDatabase } from 'react-icons/gr';
 
 
 
@@ -61,10 +61,10 @@ const EMPTY_FIELD = {
 };
 const EMPTY_HEADER = { header_name: '', header_value: '', index: null };
 const EMPTY_WEBHOOK = {
-    webhook_name: '', description: '', status: 'true',
-    webhook_url: '', http_method: 'post', payload_format: 'json',
-    authentication_type: 'signature', secret_token: '', signature_header_name: 'X-CrawlBot',
-    payload: [], header: [], form_flow: '1', is_mapped: false
+    webhook_name: '', description: '', status: 'true', webhook_url: '', http_method: 'post',
+    payload_format: 'json', authentication_type: 'signature', secret_token: '',
+    signature_header_name: 'X-CrawlBot', payload: [], header: [], form_flow: '1',
+    is_mapped: false, data_destination: 'extranal' // 'extranal' | 'inbox'
 };
 
 // Older mappings used the field name alone. Distinguish fields named
@@ -214,13 +214,14 @@ const AddWebhook = ({ mode }) => {
 
         for (const f of validation) {
             if (f.field === 'signature_header_name' && data.authentication_type !== 'signature') continue;
+            if ((f.field === 'webhook_url' || f.field === "signature_header_name") && data.data_destination === 'inbox') continue;
             if (!data[f.field]?.trim()) {
                 showToast({ message: f.msg, type: 'error' });
                 return false;
             }
         }
 
-        if (data.authentication_type !== 'none' && !data.secret_token?.trim()) {
+        if (data.data_destination == "extranal" && data.authentication_type !== 'none' && !data.secret_token?.trim()) {
             showToast({ message: "Please enter your secret token", type: 'error' });
             return false;
         }
@@ -316,6 +317,7 @@ const AddWebhook = ({ mode }) => {
 
     const onJsonMapOptionChange = (idx, val) => {
         const isField = val.startsWith("field:");
+
         setUserStructurePayload(prev => prev.map((field, i) => i !== idx ? field : {
             ...field, map_with: isField ? val.slice(6) : val, is_field: isField, is_empty: val === "",
             default_value: val === "timestamp" ? "date" : ""
@@ -347,307 +349,365 @@ const AddWebhook = ({ mode }) => {
                             </div>
                         </section>
 
-                        {/* Basic Information */}
-                        <section className='w-full mt-4 bg-white border border-gray-100 rounded-lg shadow p-4 '>
-                            <div className='flex items-center gap-2'>
-                                <div className='w-7 h-7 bg-blue-50 p-1 flex items-center justify-center rounded'>
-                                    <RiInformation2Fill className='text-blue-500' size={16} />
-                                </div>
-                                <p className='text-sm font-semibold'>Basic Information</p>
-                            </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
-                                <div className='w-full'>
-                                    <div>
-                                        <label htmlFor="webhook-name" className='text-xs font-semibold'>
-                                            Webhook Name*
-                                        </label>
-                                        <input
-                                            type="text"
-                                            id='webhook-name'
-                                            placeholder='My Webhook'
-                                            className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
-                                            value={data.webhook_name}
-                                            onChange={(e) => setData({ ...data, webhook_name: e.target.value })}
-                                        />
+                        {/* Basic Information  and Data source*/}
+                        <section className='content__card flex flex-col md:flex-row items-start gap-4 w-full mt-4'>
+                            <div className='w-full'>
+                                <div className='flex items-center gap-2'>
+                                    <div className='w-7 h-7 bg-blue-50 p-1 flex items-center justify-center rounded'>
+                                        <RiInformation2Fill className='text-blue-500' size={16} />
                                     </div>
-                                    <div className='mt-2'>
-                                        <label className='text-xs font-semibold'>
-                                            Status
-                                        </label>
+                                    <p className='text-sm font-semibold'>Basic Information</p>
+                                </div>
 
-                                        <div className='flex items-center gap-2 mt-1'>
-                                            <MySwitch
-                                                value={data.status === 'true'}
-                                                onChange={(v)=>{
-                                                    setData({ ...data, status: v.toString() })
-                                                }}
+                                <div className="grid grid-cols-1 md:grid-cols-1 gap-4 mt-3">
+                                    <div className='w-full flex items-center gap-2'>
+                                        <div>
+                                            <label htmlFor="webhook-name" className='text-xs font-semibold'>
+                                                Webhook Name*
+                                            </label>
+                                            <input
+                                                type="text"
+                                                id='webhook-name'
+                                                placeholder='My Webhook'
+                                                className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
+                                                value={data.webhook_name}
+                                                onChange={(e) => setData({ ...data, webhook_name: e.target.value })}
                                             />
-                                            <p className='text-xs text-gray-800 font-semibold'>
-                                                Enable or disable this webhook
+                                        </div>
+                                        <div className='mt-2'>
+                                            <label className='text-xs font-semibold'>
+                                                Status
+                                            </label>
+
+                                            <div className='flex items-center gap-2 mt-1'>
+                                                <MySwitch
+                                                    value={data.status === 'true'}
+                                                    onChange={(v) => {
+                                                        setData({ ...data, status: v.toString() })
+                                                    }}
+                                                />
+                                                <p className='text-xs text-gray-800 font-semibold'>
+                                                    Enable or disable this webhook
+                                                </p>
+                                            </div>
+                                            <p className='text-xs text-gray-500 mt-2'>
+                                                Disable to pause this without deleting it
                                             </p>
                                         </div>
-                                        <p className='text-xs text-gray-500 mt-2'>
-                                            Disable to pause this without deleting it
-                                        </p>
                                     </div>
-                                </div>
-                                <div className='w-full'>
-                                    <div>
-                                        <label htmlFor="webhook-description" className='text-xs font-semibold'>
-                                            Description *
-                                            <button
-                                                disabled={loading || !ready}
-                                                onClick={generateDescription}
-                                                className='ml-2 text-blue-400 cursor-pointer hover:underline'>
-                                                <RiAiGenerate2 className='inline' size={20} /> Improve with AI
-                                                {loading && <div className='loading spin-icon inline-block ml-1 -mb-0.5' />}
-                                            </button>
-                                        </label>
-                                        <textarea
-                                            id='webhook-description'
-                                            placeholder='Describe your webhook'
-                                            className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
-                                            onChange={(e) => setData({ ...data, description: e.target.value })}
-                                            value={data.description}
-                                        ></textarea>
-                                        <p className='text-xs text-gray-500'>
-                                            <RiInformation2Fill className='inline mr-1' />
-                                            Provide a clear description of this webhook so the AI knows when to use it.
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-
-                        </section>
-
-                        {/* Endpoint Configuration */}
-                        <section className='section__card'>
-                            <div className='flex items-center gap-2'>
-                                <div className='w-7 h-7 bg-blue-50 p-1 flex items-center justify-center rounded'>
-                                    <FaLink className='text-blue-500' size={16} />
-                                </div>
-                                <p className='text-sm font-semibold'>Endpoint Configuration</p>
-                            </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
-                                <div className='w-full'>
-                                    <div>
-                                        <label htmlFor="webhook-url" className='text-xs font-semibold'>
-                                            Endpoint URL*
-                                        </label>
-                                        <input
-                                            type="text"
-                                            id='webhook-url'
-                                            placeholder='https://example.com/webhook'
-                                            className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
-                                            value={data.webhook_url}
-                                            onChange={(e) => setData({ ...data, webhook_url: e.target.value })}
-                                        />
-                                    </div>
-                                    <div className='mt-3'>
-                                        <label htmlFor="webhook-name" className='text-xs font-semibold'>
-                                            Payload Format
-                                        </label>
-                                        <div className='w-full flex mt-1 gap-2'>
-                                            <div
-                                                className={`px-3 py-3 text-xs font-semibold border rounded w-full flex items-center gap-2 cursor-pointer transition-colors
-                                                    ${data.payload_format === 'json'
-                                                        ? 'border-blue-500 bg-blue-50'
-                                                        : 'border-gray-200 hover:bg-gray-100'
-                                                    }`}
-                                                onClick={() => setData({ ...data, payload_format: 'json' })}
-                                            >
-                                                <LuFileJson size={20} />
-
-                                                <div>
-                                                    JSON
-                                                    <p className="text-[10px] text-gray-500">
-                                                        application/json
-                                                    </p>
-                                                </div>
-                                            </div>
-
-                                            <div
-                                                className={`px-3 py-3 text-xs font-semibold border rounded w-full flex items-center gap-2 cursor-pointer transition-colors
-                                                    ${data.payload_format === 'form_data'
-                                                        ? 'border-blue-500 bg-blue-50'
-                                                        : 'border-gray-200 hover:bg-gray-100'
-                                                    }`}
-                                                onClick={() => setData({ ...data, payload_format: 'form_data', is_mapped: false })}
-                                            >
-                                                <FaWpforms size={20} />
-
-                                                <div>
-                                                    Form Data
-                                                    <p className="text-[10px] text-gray-500">
-                                                        multipart/form-data
-                                                    </p>
-                                                </div>
-                                            </div>
+                                    <div className='w-full'>
+                                        <div>
+                                            <label htmlFor="webhook-description" className='text-xs font-semibold'>
+                                                Description *
+                                                <button
+                                                    disabled={loading || !ready}
+                                                    onClick={generateDescription}
+                                                    className='ml-2 text-blue-400 cursor-pointer hover:underline'>
+                                                    <RiAiGenerate2 className='inline' size={20} /> Improve with AI
+                                                    {loading && <div className='loading spin-icon inline-block ml-1 -mb-0.5' />}
+                                                </button>
+                                            </label>
+                                            <textarea
+                                                id='webhook-description'
+                                                placeholder='Describe your webhook'
+                                                className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
+                                                onChange={(e) => setData({ ...data, description: e.target.value })}
+                                                value={data.description}
+                                            ></textarea>
+                                            <p className='text-xs text-gray-500'>
+                                                <RiInformation2Fill className='inline mr-1' />
+                                                Provide a clear description of this webhook so the AI knows when to use it.
+                                            </p>
                                         </div>
-                                        <p className='text-xs text-gray-500 mt-2'>
-                                            The format of the data sent in the request body.
-                                        </p>
                                     </div>
                                 </div>
-                                <div className='w-full'>
-                                    <div>
-                                        <label htmlFor="webhook-method" className='text-xs font-semibold'>
-                                            HTTP Method
-                                        </label>
-                                        <span className='text-xs text-gray-500 ml-2'>(Optional)</span>
-                                        <select
-                                            id='webhook-method'
-                                            className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
-                                            value={data.http_method}
-                                            onChange={(e) => setData({ ...data, http_method: e.target.value })}
-                                        >
-                                            {HTTP_METHOD.map(m => <option key={m} value={m}>{m.toUpperCase()}</option>)}
-                                        </select>
+                            </div>
+
+                            <div className='w-full'>
+                                <div className='flex items-center gap-2'>
+                                    <div className='w-7 h-7 bg-blue-50 p-1 flex items-center justify-center rounded'>
+                                        <GrDatabase className='text-blue-500' size={16} />
                                     </div>
+                                    <p className='text-sm font-semibold'>Data Destination</p>
+                                </div>
+                                <p className='text-xs text-gray-500'>Choose where your chatbot collects and sends form submissions.</p>
+
+                                <div className='w-full flex gap-2 flex-col mt-4'>
+                                    <div
+                                        className={`p-4 text-xs font-semibold border rounded w-full flex items-center gap-2 cursor-pointer transition-colors
+                                                    ${data.data_destination === 'inbox'
+                                                ? 'border-blue-500 bg-blue-50'
+                                                : 'border-gray-200 hover:bg-gray-100'
+                                            }`}
+                                        onClick={() => setData({ ...data, data_destination: 'inbox', is_mapped: false })}
+                                    >
+                                        <FaDatabase size={20} className='text-blue-400' />
+
+                                        <div>
+                                            <span className='text-[13px]'>Lead Inbox</span>
+                                            <p className="text-[10px] text-gray-500">
+                                                Store submissions directly within EchoBot AI without an external API.
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        className={`p-4 text-xs font-semibold border rounded w-full flex items-center gap-2 cursor-pointer transition-colors
+                                                    ${data.data_destination === 'extranal'
+                                                ? 'border-blue-500 bg-blue-50'
+                                                : 'border-gray-200 hover:bg-gray-100'
+                                            }`}
+                                        onClick={() => setData({ ...data, data_destination: 'extranal' })}
+                                    >
+                                        <MdOutlineWebhook size={20} className='text-blue-400' />
+
+                                        <div>
+                                            <span className='text-[13px]'>External Webhook</span>
+                                            <p className="text-[10px] text-gray-500">
+                                                Send submissions to your CRM, API, or external service.
+                                            </p>
+                                        </div>
+                                    </div>
+
                                 </div>
                             </div>
                         </section>
 
-                        {/* Authentication */}
-                        <section className='section__card'>
-                            <div className='flex items-center gap-2'>
-                                <div className='w-7 h-7 bg-blue-50 p-1 flex items-center justify-center rounded'>
-                                    <LuShieldEllipsis className='text-blue-500' size={16} />
-                                </div>
-                                <p className='text-sm font-semibold'>Authentication</p>
-                            </div>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
-                                <div className='w-full'>
-                                    <p className='text-xs font-semibold'>Authentication Type *</p>
+                        {
+                            data.data_destination === "extranal" && (
+                                <>
+                                    {/* Endpoint Configuration */}
+                                    < section className='content__card'>
+                                        <div className='flex items-center gap-2'>
+                                            <div className='w-7 h-7 bg-blue-50 p-1 flex items-center justify-center rounded'>
+                                                <FaLink className='text-blue-500' size={16} />
+                                            </div>
+                                            <p className='text-sm font-semibold'>Endpoint Configuration</p>
+                                        </div>
 
-                                    <div className="mt-3 flex items-start gap-2">
-                                        <input
-                                            type="radio"
-                                            name="authType"
-                                            value="signature"
-                                            id='signature'
-                                            checked={data.authentication_type === "signature"}
-                                            onChange={(e) =>
-                                                setData({
-                                                    ...data,
-                                                    authentication_type: e.target.value,
-                                                    secret_token: data.secret_token?.replace(/^Bearer\s+/i, "") || ''
-                                                })
-                                            }
-                                        />
-
-                                        <label htmlFor='signature'>
-                                            <p className="text-xs font-semibold">
-                                                Signature (Recommended)
-                                            </p>
-                                            <p className="text-[10px] text-gray-500">
-                                                Secure your webhook with a signature.
-                                            </p>
-                                        </label>
-                                    </div>
-
-                                    <div className="mt-3 flex items-start gap-2">
-                                        <input
-                                            type="radio"
-                                            name="authType"
-                                            value="bearer_token"
-                                            id='bearer_token'
-                                            checked={data.authentication_type === "bearer_token"}
-                                            onChange={(e) =>
-                                                setData({
-                                                    ...data,
-                                                    authentication_type: e.target.value,
-                                                    secret_token: data.secret_token ? `Bearer ${data.secret_token.replace(/^Bearer\s+/i, "")}` : ''
-                                                })
-                                            }
-                                        />
-
-                                        <label htmlFor='bearer_token'>
-                                            <p className="text-xs font-semibold">Bearer Token</p>
-                                            <p className="text-[10px] text-gray-500">
-                                                Send a secret token in the Authorization header of the request.
-                                            </p>
-                                        </label>
-                                    </div>
-
-                                    <div className="mt-3 flex items-start gap-2">
-                                        <input
-                                            type="radio"
-                                            name="authType"
-                                            value="none"
-                                            id='authNone'
-                                            checked={data.authentication_type === "none"}
-                                            onChange={(e) =>
-                                                setData({
-                                                    ...data,
-                                                    authentication_type: e.target.value,
-                                                    secret_token: ''
-                                                })
-                                            }
-                                        />
-
-                                        <label htmlFor='authNone'>
-                                            <p className="text-xs font-semibold">No Authentication</p>
-                                            <p className="text-[10px] text-gray-500">
-                                                Do not authenticate the webhook.
-                                            </p>
-                                        </label>
-                                    </div>
-                                </div>
-
-                                {
-                                    ["signature", "bearer_token"].includes(data.authentication_type) && (
-                                        <div className='w-full'>
-                                            <div>
-                                                <p className='text-xs font-semibold'>Secret token *</p>
-                                                <div className='flex items-center gap-2 mt-1 relative'>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+                                            <div className='w-full'>
+                                                <div>
+                                                    <label htmlFor="webhook-url" className='text-xs font-semibold'>
+                                                        Endpoint URL*
+                                                    </label>
                                                     <input
-                                                        type={secretShow ? "text" : "password"}
-                                                        placeholder='Enter your secret token'
+                                                        type="text"
+                                                        id='webhook-url'
+                                                        placeholder='https://example.com/webhook'
                                                         className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
-                                                        value={data.secret_token}
-                                                        onChange={(e) => setData({ ...data, secret_token: e.target.value })}
+                                                        value={data.webhook_url}
+                                                        onChange={(e) => setData({ ...data, webhook_url: e.target.value })}
                                                     />
-                                                    {
-                                                        secretShow ?
-                                                            <LuEye className='absolute right-24 top-3.5 cursor-pointer' onClick={() => setSecretShow(!secretShow)} /> :
-                                                            <IoEyeOff className='absolute right-24 top-3.5 cursor-pointer' onClick={() => setSecretShow(!secretShow)} />
-                                                    }
-                                                    <button
-                                                        onClick={generateToken}
-                                                        className='mt-1 bg-yellow-50 border border-yellow-200 rounded text-yellow-600 px-3 py-2 text-xs font-semibold cursor-pointer'
-                                                    >
-                                                        Generate
-                                                    </button>
+                                                </div>
+                                                <div className='mt-3'>
+                                                    <label htmlFor="webhook-name" className='text-xs font-semibold'>
+                                                        Payload Format
+                                                    </label>
+                                                    <div className='w-full flex mt-1 gap-2'>
+                                                        <div
+                                                            className={`px-3 py-3 text-xs font-semibold border rounded w-full flex items-center gap-2 cursor-pointer transition-colors
+                                                    ${data.payload_format === 'json'
+                                                                    ? 'border-blue-500 bg-blue-50'
+                                                                    : 'border-gray-200 hover:bg-gray-100'
+                                                                }`}
+                                                            onClick={() => setData({ ...data, payload_format: 'json' })}
+                                                        >
+                                                            <LuFileJson size={20} />
+
+                                                            <div>
+                                                                JSON
+                                                                <p className="text-[10px] text-gray-500">
+                                                                    application/json
+                                                                </p>
+                                                            </div>
+                                                        </div>
+
+                                                        <div
+                                                            className={`px-3 py-3 text-xs font-semibold border rounded w-full flex items-center gap-2 cursor-pointer transition-colors
+                                                    ${data.payload_format === 'form_data'
+                                                                    ? 'border-blue-500 bg-blue-50'
+                                                                    : 'border-gray-200 hover:bg-gray-100'
+                                                                }`}
+                                                            onClick={() => setData({ ...data, payload_format: 'form_data', is_mapped: false })}
+                                                        >
+                                                            <FaWpforms size={20} />
+
+                                                            <div>
+                                                                Form Data
+                                                                <p className="text-[10px] text-gray-500">
+                                                                    multipart/form-data
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <p className='text-xs text-gray-500 mt-2'>
+                                                        The format of the data sent in the request body.
+                                                    </p>
                                                 </div>
                                             </div>
-                                            {
-                                                data.authentication_type === "signature" && (
-                                                    <div className='mt-5'>
-                                                        <p className='text-xs font-semibold'>Signature Header Name *</p>
-                                                        <input type="text"
-                                                            placeholder='Enter your signature header name'
-                                                            className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
-                                                            value={data.signature_header_name}
-                                                            onChange={(e) => setData({ ...data, signature_header_name: e.target.value })}
-                                                        />
-                                                        <p className='text-[10px] text-gray-500 mt-1'>
-                                                            The header name we will use to send the signature in the webhook request.
+                                            <div className='w-full'>
+                                                <div>
+                                                    <label htmlFor="webhook-method" className='text-xs font-semibold'>
+                                                        HTTP Method
+                                                    </label>
+                                                    <span className='text-xs text-gray-500 ml-2'>(Optional)</span>
+                                                    <select
+                                                        id='webhook-method'
+                                                        className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
+                                                        value={data.http_method}
+                                                        onChange={(e) => setData({ ...data, http_method: e.target.value })}
+                                                    >
+                                                        {HTTP_METHOD.map(m => <option key={m} value={m}>{m.toUpperCase()}</option>)}
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </section>
+
+                                    {/* Authentication */}
+                                    <section className='content__card'>
+                                        <div className='flex items-center gap-2'>
+                                            <div className='w-7 h-7 bg-blue-50 p-1 flex items-center justify-center rounded'>
+                                                <LuShieldEllipsis className='text-blue-500' size={16} />
+                                            </div>
+                                            <p className='text-sm font-semibold'>Authentication</p>
+                                        </div>
+
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+                                            <div className='w-full'>
+                                                <p className='text-xs font-semibold'>Authentication Type *</p>
+
+                                                <div className="mt-3 flex items-start gap-2">
+                                                    <input
+                                                        type="radio"
+                                                        name="authType"
+                                                        value="signature"
+                                                        id='signature'
+                                                        checked={data.authentication_type === "signature"}
+                                                        onChange={(e) =>
+                                                            setData({
+                                                                ...data,
+                                                                authentication_type: e.target.value,
+                                                                secret_token: data.secret_token?.replace(/^Bearer\s+/i, "") || ''
+                                                            })
+                                                        }
+                                                    />
+
+                                                    <label htmlFor='signature'>
+                                                        <p className="text-xs font-semibold">
+                                                            Signature (Recommended)
                                                         </p>
+                                                        <p className="text-[10px] text-gray-500">
+                                                            Secure your webhook with a signature.
+                                                        </p>
+                                                    </label>
+                                                </div>
+
+                                                <div className="mt-3 flex items-start gap-2">
+                                                    <input
+                                                        type="radio"
+                                                        name="authType"
+                                                        value="bearer_token"
+                                                        id='bearer_token'
+                                                        checked={data.authentication_type === "bearer_token"}
+                                                        onChange={(e) =>
+                                                            setData({
+                                                                ...data,
+                                                                authentication_type: e.target.value,
+                                                                secret_token: data.secret_token ? `Bearer ${data.secret_token.replace(/^Bearer\s+/i, "")}` : ''
+                                                            })
+                                                        }
+                                                    />
+
+                                                    <label htmlFor='bearer_token'>
+                                                        <p className="text-xs font-semibold">Bearer Token</p>
+                                                        <p className="text-[10px] text-gray-500">
+                                                            Send a secret token in the Authorization header of the request.
+                                                        </p>
+                                                    </label>
+                                                </div>
+
+                                                <div className="mt-3 flex items-start gap-2">
+                                                    <input
+                                                        type="radio"
+                                                        name="authType"
+                                                        value="none"
+                                                        id='authNone'
+                                                        checked={data.authentication_type === "none"}
+                                                        onChange={(e) =>
+                                                            setData({
+                                                                ...data,
+                                                                authentication_type: e.target.value,
+                                                                secret_token: ''
+                                                            })
+                                                        }
+                                                    />
+
+                                                    <label htmlFor='authNone'>
+                                                        <p className="text-xs font-semibold">No Authentication</p>
+                                                        <p className="text-[10px] text-gray-500">
+                                                            Do not authenticate the webhook.
+                                                        </p>
+                                                    </label>
+                                                </div>
+                                            </div>
+
+                                            {
+                                                ["signature", "bearer_token"].includes(data.authentication_type) && (
+                                                    <div className='w-full'>
+                                                        <div>
+                                                            <p className='text-xs font-semibold'>Secret token *</p>
+                                                            <div className='flex items-center gap-2 mt-1 relative'>
+                                                                <input
+                                                                    type={secretShow ? "text" : "password"}
+                                                                    placeholder='Enter your secret token'
+                                                                    className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
+                                                                    value={data.secret_token}
+                                                                    onChange={(e) => setData({ ...data, secret_token: e.target.value })}
+                                                                />
+                                                                {
+                                                                    secretShow ?
+                                                                        <LuEye className='absolute right-24 top-3.5 cursor-pointer' onClick={() => setSecretShow(!secretShow)} /> :
+                                                                        <IoEyeOff className='absolute right-24 top-3.5 cursor-pointer' onClick={() => setSecretShow(!secretShow)} />
+                                                                }
+                                                                <button
+                                                                    onClick={generateToken}
+                                                                    className='mt-1 bg-yellow-50 border border-yellow-200 rounded text-yellow-600 px-3 py-2 text-xs font-semibold cursor-pointer'
+                                                                >
+                                                                    Generate
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                        {
+                                                            data.authentication_type === "signature" && (
+                                                                <div className='mt-5'>
+                                                                    <p className='text-xs font-semibold'>Signature Header Name *</p>
+                                                                    <input type="text"
+                                                                        placeholder='Enter your signature header name'
+                                                                        className='w-full mt-1 border border-gray-200 rounded p-2 text-xs outline-none text-gray-600 font-semibold'
+                                                                        value={data.signature_header_name}
+                                                                        onChange={(e) => setData({ ...data, signature_header_name: e.target.value })}
+                                                                    />
+                                                                    <p className='text-[10px] text-gray-500 mt-1'>
+                                                                        The header name we will use to send the signature in the webhook request.
+                                                                    </p>
+                                                                </div>
+                                                            )
+                                                        }
                                                     </div>
                                                 )
                                             }
                                         </div>
-                                    )
-                                }
-                            </div>
-                        </section>
+                                    </section>
+                                </>
+                            )
+                        }
+
 
                         {/* Payload Schema table and Preview */}
-                        <section className='section__card'>
+                        <section className='content__card'>
                             <div className='flex items-center justify-between w-full'>
                                 <div className='flex items-center gap-2'>
                                     <div className='w-7 h-7 bg-yellow-50 p-1 flex items-center justify-center rounded'>
@@ -791,7 +851,7 @@ const AddWebhook = ({ mode }) => {
                             </div>
                             <div className='flex items-center justify-end  mt-3 gap-4'>
                                 {
-                                    data.payload_format === "json" && (
+                                    data.payload_format === "json" && data.data_destination === 'extranal' && (
                                         <label
                                             className='bg-teal-50 flex select-none items-center border-teal-500 rounded text-xs border px-1.5 py-1 text-teal-500 font-semibold cursor-pointer'>
                                             <input
@@ -814,7 +874,7 @@ const AddWebhook = ({ mode }) => {
                         {/* Payload Mapping */}
                         {
                             data.is_mapped && (
-                                <section className='section__card'>
+                                <section className='content__card'>
                                     <div className='flex items-center gap-2'>
                                         <div className='w-7 h-7 bg-blue-50 p-1 flex items-center justify-center rounded'>
                                             <RiMindMap className='text-blue-500' size={16} />
@@ -997,7 +1057,7 @@ const AddWebhook = ({ mode }) => {
                         }
 
                         {/* Form Flow */}
-                        <section className='section__card'>
+                        <section className='content__card'>
                             <div className='flex items-center gap-2'>
                                 <div className='w-7 h-7 bg-blue-50 p-1 flex items-center justify-center rounded'>
                                     <TiFlowMerge className='text-blue-500' size={16} />
@@ -1064,78 +1124,82 @@ const AddWebhook = ({ mode }) => {
                         </section>
 
                         {/* Additional Headers */}
-                        <section className='section__card'>
-                            <div className='flex items-center justify-between w-full'>
-                                <div className='flex items-center gap-2'>
-                                    <div className='w-7 h-7 bg-teal-100 p-1 flex items-center justify-center rounded'>
-                                        <MdOutlineHPlusMobiledata className='text-teal-500' size={16} />
+                        {
+                            data.data_destination === "extranal" && (
+                                <section className='content__card'>
+                                    <div className='flex items-center justify-between w-full'>
+                                        <div className='flex items-center gap-2'>
+                                            <div className='w-7 h-7 bg-teal-100 p-1 flex items-center justify-center rounded'>
+                                                <MdOutlineHPlusMobiledata className='text-teal-500' size={16} />
+                                            </div>
+                                            <div>
+                                                <p className='text-sm font-semibold'>
+                                                    Additional Headers
+                                                    <span className='text-[10px] ml-1 text-gray-500'>(Optional)</span>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <button
+                                            className='text-xs bg-blue-50 border border-blue-100 text-blue-600 px-3 py-1 rounded font-semibold cursor-pointer'
+                                            onClick={() => { setHeaderData(EMPTY_HEADER); setHeaderDrawer(true); }}
+                                        >
+                                            + Add Header
+                                        </button>
                                     </div>
-                                    <div>
-                                        <p className='text-sm font-semibold'>
-                                            Additional Headers
-                                            <span className='text-[10px] ml-1 text-gray-500'>(Optional)</span>
-                                        </p>
-                                    </div>
-                                </div>
-                                <button
-                                    className='text-xs bg-blue-50 border border-blue-100 text-blue-600 px-3 py-1 rounded font-semibold cursor-pointer'
-                                    onClick={() => { setHeaderData(EMPTY_HEADER); setHeaderDrawer(true); }}
-                                >
-                                    + Add Header
-                                </button>
-                            </div>
 
-                            {/* Table Start here */}
-                            <div className='w-full overflow-x-auto text-xs mt-6'>
-                                <table className='webhook__payload__table'>
-                                    <thead className='bg-gray-100'>
-                                        <tr>
-                                            <td className='font-semibold'>Header Name</td>
-                                            <td className='font-semibold'>Header Value</td>
-                                            <td className='font-semibold' align='center'>Action</td>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {
-                                            data.header?.map((h, index) => {
-                                                return (
-                                                    <tr key={h.header_name}>
-                                                        <td className='py-2 px-3'>{h.header_name}</td>
-                                                        <td>{h.header_value}</td>
-                                                        <td align='center'>
-                                                            <div className='flex items-center justify-center gap-4'>
-                                                                <div className='cursor-pointer'
-                                                                    onClick={() => {
-                                                                        setHeaderData({ ...h, index });
-                                                                        setHeaderDrawer(true);
-                                                                    }}
-                                                                >
-                                                                    <MdEdit
-                                                                        className='text-teal-600'
-                                                                        size={15}
-                                                                    />
-                                                                </div>
-                                                                <div className='cursor-pointer'
-                                                                    onClick={() => deleteHeaderData(index)}
-                                                                >
-                                                                    <FaRegTrashCan
-                                                                        className='text-red-400'
-                                                                        size={15}
-                                                                    />
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                )
-                                            })
-                                        }
-                                    </tbody>
-                                </table>
-                            </div>
-                        </section>
+                                    {/* Table Start here */}
+                                    <div className='w-full overflow-x-auto text-xs mt-6'>
+                                        <table className='webhook__payload__table'>
+                                            <thead className='bg-gray-100'>
+                                                <tr>
+                                                    <td className='font-semibold'>Header Name</td>
+                                                    <td className='font-semibold'>Header Value</td>
+                                                    <td className='font-semibold' align='center'>Action</td>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {
+                                                    data.header?.map((h, index) => {
+                                                        return (
+                                                            <tr key={h.header_name}>
+                                                                <td className='py-2 px-3'>{h.header_name}</td>
+                                                                <td>{h.header_value}</td>
+                                                                <td align='center'>
+                                                                    <div className='flex items-center justify-center gap-4'>
+                                                                        <div className='cursor-pointer'
+                                                                            onClick={() => {
+                                                                                setHeaderData({ ...h, index });
+                                                                                setHeaderDrawer(true);
+                                                                            }}
+                                                                        >
+                                                                            <MdEdit
+                                                                                className='text-teal-600'
+                                                                                size={15}
+                                                                            />
+                                                                        </div>
+                                                                        <div className='cursor-pointer'
+                                                                            onClick={() => deleteHeaderData(index)}
+                                                                        >
+                                                                            <FaRegTrashCan
+                                                                                className='text-red-400'
+                                                                                size={15}
+                                                                            />
+                                                                        </div>
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                        )
+                                                    })
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </section>
+                            )
+                        }
 
                         {/* Save section */}
-                        <section className='section__card flex items-center justify-end'>
+                        <section className='content__card flex items-center justify-end'>
                             <div className='flex items-center gap-4'>
                                 <button
                                     className='text-xs px-3 py-2 rounded bg-teal-400 hover:bg-teal-300 text-white cursor-pointer'
@@ -1156,7 +1220,7 @@ const AddWebhook = ({ mode }) => {
                         </section>
                     </main>
                 </div>
-            </div>
+            </div >
 
             {/* ================= [Payload Drawer] =============== */}
             {/* ================================================== */}

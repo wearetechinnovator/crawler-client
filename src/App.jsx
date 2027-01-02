@@ -23,6 +23,7 @@ const VerifyOtp = React.lazy(() => import("./pages/Auth/Otp"));
 const ChangePassword = React.lazy(() => import("./pages/Auth/ChangePassword"));
 const MasterSearch = React.lazy(()=>import("./pages/MasterSearch/MasterSearch"));
 const Integration = React.lazy(()=>import("./pages/Integration/Integration"));
+const LeadInbox = React.lazy(()=>import("./pages/Webhooks/LeadInbox"))
 
 
 // Agent Pages;
@@ -62,6 +63,7 @@ function App() {
 
 					<Route path="/embed-bot" element={<Embed />} />
 					<Route path="/webhooks" element={<Webhook />} />
+					<Route path="/webhook/lead-inbox/:id" element={<LeadInbox />} />
 					<Route path="/webhook-add" element={<AddWebhook />} />
 					<Route path="/webhook-edit/:id" element={<AddWebhook mode='edit' />} />
 					<Route path="/crawl" element={<ConsoleStreamView />} />

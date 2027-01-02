@@ -9,7 +9,7 @@ import { IoCloseCircleOutline } from "react-icons/io5";
 import { FaRegCircleCheck } from "react-icons/fa6";
 import { LuSearch } from "react-icons/lu";
 import { IoMdMore } from "react-icons/io";
-import { MdEdit } from "react-icons/md";
+import { MdEdit, MdOutlineDataThresholding } from "react-icons/md";
 import { FaRegTrashCan } from "react-icons/fa6";
 import {
     Popover,
@@ -53,6 +53,7 @@ const Webhook = () => {
     useEffect(() => {
         if (!propertyId) return;
         let cancelled = false;
+
         const load = async (request, apply, message) => {
             try {
                 const { status, res } = await request(propertyId);
@@ -67,9 +68,12 @@ const Webhook = () => {
             }
         };
 
-        load(getAllHook, res => setWebhooks(res.data), "Could not fetch webhooks.");
+        load(getAllHook, res => { setWebhooks(res.data) }, "Could not fetch webhooks.");
+
         load(getLogs, res => setLogs(res.data), "Could not fetch webhook activity.");
+
         load(getReport, setInfoCard, "Could not fetch webhook report.");
+
         return () => { cancelled = true; };
     }, [propertyId, showToast]);
 
@@ -285,8 +289,20 @@ const Webhook = () => {
                                                                 </button>
                                                             </PopoverTrigger>
 
-                                                            <PopoverContent className="w-48 p-1">
+                                                            <PopoverContent className="w-38! p-1">
                                                                 <div className="">
+                                                                    {
+                                                                        w.data_destination === "inbox" && (
+                                                                            <button
+                                                                                onClick={() => {
+                                                                                    navigate(`/webhook/lead-inbox/${w._id}`)
+                                                                                }}
+                                                                                className="w-full text-xs cursor-pointer text-left px-1 py-2 rounded-md hover:bg-muted">
+                                                                                <MdOutlineDataThresholding className='inline text-blue-500 bg-blue-100 w-5 h-5 p-1 rounded-full mr-1' /> Lead Inbox
+                                                                            </button>
+                                                                        )
+                                                                    }
+                                                                    
                                                                     <button
                                                                         onClick={() => {
                                                                             navigate(`/webhook-edit/${w._id}`)
